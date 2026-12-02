@@ -79,6 +79,11 @@ erDiagram
 
 O cadastro público (`/register`) do starter kit deve ser desligado: quem cria usuários é o administrador.
 
+Já implementado: `perfil` e `ativo` (migration `2026_12_02_000001`), o enum `App\Enums\Perfil` e o acesso total do
+administrador (`Gate::before` em `AppServiceProvider`). O administrador master é criado por `AdminSeeder`
+(`php artisan db:seed`) com `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `.env`. Sem senha definida, o seeder
+gera uma e a mostra uma única vez. Rodar de novo não troca a senha. Falta a coluna `naipe_id`, que depende de `naipes`.
+
 ### Coralistas e naipes
 
 **`naipes`**: seed com Soprano, Contralto, Tenor e Baixo.

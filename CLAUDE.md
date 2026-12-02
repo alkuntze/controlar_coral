@@ -17,6 +17,7 @@ Idioma do produto e do código voltado ao usuário: português (pt-BR).
   `docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_coral php-community-web-1 php artisan ...`
   (o mesmo vale para `composer` e `npm`).
 - Site: http://localhost:8090. Front em modo dev: `npm run dev` no container (porta 5173 publicada; `server` configurado em `vite.config.ts`). Sem o dev server, usar `npm run build`.
+- Administrador master: `php artisan db:seed` (AdminSeeder, lê `ADMIN_*` do `.env`). O perfil `admin` passa em qualquer Gate/Policy.
 - `storage/` e `bootstrap/cache/` precisam de escrita pelo grupo `www-data` (o php-fpm roda como www-data).
 
 ## Contexto do coral
