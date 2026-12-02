@@ -89,3 +89,12 @@ export function mascararTelefone(valor: string): string {
 
     return `(${ddd}) ${numero.slice(0, corte)}-${numero.slice(corte)}`;
 }
+
+/** 1536000 → "1,5 MB". */
+export function formatarTamanho(bytes: number): string {
+    if (bytes < 1024 * 1024) {
+        return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    }
+
+    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
+}

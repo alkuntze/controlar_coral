@@ -18,11 +18,13 @@ use Inertia\Response;
  */
 class WhatsappController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         Gate::authorize('enviar', GrupoWhatsapp::class);
 
         return Inertia::render('whatsapp/index', [
+            // Mensagem já montada por outra tela (ex.: links dos kits de uma obra).
+            'textoInicial' => mb_substr((string) $request->query('texto', ''), 0, 5000),
             'grupos' => GrupoWhatsapp::ativos()->orderBy('nome')->get(['id', 'nome', 'descricao', 'link_convite']),
             'envios' => Envio::query()
                 ->with(['grupo:id,nome', 'user:id,name'])

@@ -21,5 +21,6 @@ export function usePermissoes() {
         gerenciaEnsaios: admin || regente || secretaria,
         veEnsaios: admin || regente || secretaria || chefeNaipe,
         enviaWhatsapp: admin || regente || secretaria,
+        veRepertorio: admin || regente || secretaria || chefeNaipe,
     };
 }

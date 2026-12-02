@@ -4,6 +4,7 @@ import {
     ChartBar,
     Cake,
     LayoutGrid,
+    Library,
     MessageCircle,
     Music,
     UserCog,
@@ -28,6 +29,7 @@ import { index as ausenciasIndex } from '@/routes/ausencias';
 import { aniversariantes, index as coralistasIndex } from '@/routes/coralistas';
 import { index as ensaiosIndex } from '@/routes/ensaios';
 import { index as naipesIndex } from '@/routes/naipes';
+import { index as obrasIndex } from '@/routes/obras';
 import { index as usuariosIndex } from '@/routes/usuarios';
 import { index as whatsappIndex } from '@/routes/whatsapp';
 import type { NavItem } from '@/types';
@@ -58,6 +60,9 @@ export function AppSidebar() {
                   },
                   { title: 'Naipes', href: naipesIndex(), icon: Music },
               ]
+            : []),
+        ...(permissoes.veRepertorio
+            ? [{ title: 'Repertório', href: obrasIndex(), icon: Library }]
             : []),
         ...(permissoes.enviaWhatsapp
             ? [

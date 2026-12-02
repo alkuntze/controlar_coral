@@ -33,6 +33,8 @@ type EnvioAnterior = {
 };
 
 type Props = {
+    /** Mensagem já montada por outra tela (ex.: links dos kits de uma obra). */
+    textoInicial: string;
     grupos: Grupo[];
     envios: EnvioAnterior[];
 };
@@ -41,8 +43,12 @@ const LIMITE = 5000;
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'WhatsApp', href: index() }];
 
-export default function Whatsapp({ grupos: lista, envios }: Props) {
-    const [texto, setTexto] = useState('');
+export default function Whatsapp({
+    textoInicial,
+    grupos: lista,
+    envios,
+}: Props) {
+    const [texto, setTexto] = useState(textoInicial);
     const [grupoId, setGrupoId] = useState<number | null>(
         lista.length === 1 ? lista[0].id : null,
     );

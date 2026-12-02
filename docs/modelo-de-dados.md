@@ -216,7 +216,12 @@ Regras da chamada:
 | `status` | string | enum `StatusObra`: `em_estudo`, `pronta`, `arquivada` |
 | `observacoes` | text null | |
 
-Busca: extensão `pg_trgm` + índice GIN em `titulo`, `compositor` e `arranjador`, consultados com `ILIKE`.
+| `busca` | text | Título, compositor e arranjador em minúsculas e sem acento (preenchida pelo model) |
+
+Busca (decidido em 2026-12-04): a coluna `busca` é normalizada em PHP (`Obra::normalizar`), e o termo também,
+então "gloria" acha "Glória" e funciona igual no PostgreSQL e no SQLite dos testes.
+No PostgreSQL há a extensão `pg_trgm` e o índice GIN `obras_busca_trgm` em `busca`, para o `LIKE '%termo%'`.
+Sem filtro de situação, a lista mostra só as obras em uso (em estudo e prontas).
 
 **`ocasioes`**: seed com Advento, Natal, Quaresma, Semana Santa, Páscoa, Pentecostes, Tempo Comum, Casamento e Exéquias.
 
@@ -240,6 +245,14 @@ Busca: extensão `pg_trgm` + índice GIN em `titulo`, `compositor` e `arranjador
 | `mime` | string | |
 | `tamanho` | integer | Bytes |
 | `token_publico` | string(32), único | Link `/k/{token}` |
+
+**Arquivos e links** (Entrega 3, 2026-12-04):
+- Disco `local` (privado), em `obras/{obra_id}/`. Até 20 MB por arquivo (`public/.user.ini` sobe o limite do PHP; o nginx já aceita 20M).
+- Partitura: PDF, JPG ou PNG. Kit: MP3, M4A, OGG/OPUS (áudio do WhatsApp), WAV.
+- `/k/{token}` é uma página pública (sem login, `noindex`) com player de áudio ou botão para abrir a partitura, e "Baixar".
+  "Gerar link novo" troca o token e invalida o link antigo. Limite de 300 acessos por minuto por IP.
+- Apagar o arquivo ou a obra apaga também do disco. Para tirar do repertório sem apagar, usar a situação `arquivada`.
+- "Enviar no WhatsApp" na obra abre a tela de envio já com a mensagem e os links de todos os arquivos.
 
 ### Eventos e celebrações
 
@@ -347,6 +360,7 @@ Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
 | Cadastrar, editar, importar CSV, mudar situação, excluir dados (LGPD) | Sim | Sim | Sim | Não |
 | Subnaipes e líder do naipe | Sim | Sim | Só ver | Só ver |
 | Dar acesso ao sistema a um líder de naipe | Sim | Não | Não | Não |
+| Repertório (obras, partituras, kits) | Sim | Sim | Sim | Só ver e copiar links |
 | Grupos do WhatsApp e envio de mensagens | Sim | Sim | Sim | Não |
 | Ensaios (cadastrar, editar, cancelar, excluir) | Sim | Sim | Sim | Só ver |
 | Chamada e ausências avisadas | Todos | Todos | Todos | Só do próprio naipe |

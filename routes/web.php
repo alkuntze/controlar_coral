@@ -6,7 +6,10 @@ use App\Http\Controllers\EnsaioController;
 use App\Http\Controllers\FrequenciaController;
 use App\Http\Controllers\GrupoWhatsappController;
 use App\Http\Controllers\ImportacaoCoralistaController;
+use App\Http\Controllers\KitPublicoController;
 use App\Http\Controllers\NaipeController;
+use App\Http\Controllers\ObraArquivoController;
+use App\Http\Controllers\ObraController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\WhatsappController;
@@ -14,6 +17,12 @@ use Illuminate\Support\Facades\Route;
 
 // Não há página pública: a raiz leva ao painel, e quem não está logado cai no login.
 Route::redirect('/', '/dashboard')->name('home');
+
+// Links públicos de partitura e kit de áudio (coralistas não fazem login). O token é o segredo.
+Route::middleware('throttle:300,1')->group(function () {
+    Route::get('k/{token}', [KitPublicoController::class, 'show'])->name('kit.show');
+    Route::get('k/{token}/arquivo', [KitPublicoController::class, 'arquivo'])->name('kit.arquivo');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', PainelController::class)->name('dashboard');
@@ -43,6 +52,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('ausencias', [AusenciaAvisadaController::class, 'index'])->name('ausencias.index');
     Route::post('ausencias', [AusenciaAvisadaController::class, 'store'])->name('ausencias.store');
     Route::delete('ausencias/{ausencia}', [AusenciaAvisadaController::class, 'destroy'])->name('ausencias.destroy');
+
+    Route::resource('repertorio', ObraController::class)->names('obras')->parameters(['repertorio' => 'obra']);
+    Route::post('repertorio/{obra}/arquivos', [ObraArquivoController::class, 'store'])->name('obras.arquivos.store');
+    Route::get('arquivos/{arquivo}', [ObraArquivoController::class, 'show'])->name('arquivos.show');
+    Route::delete('arquivos/{arquivo}', [ObraArquivoController::class, 'destroy'])->name('arquivos.destroy');
+    Route::post('arquivos/{arquivo}/novo-link', [ObraArquivoController::class, 'novoLink'])->name('arquivos.novo-link');
 
     Route::get('whatsapp', [WhatsappController::class, 'index'])->name('whatsapp.index');
     Route::post('whatsapp/envios', [WhatsappController::class, 'registrar'])->name('whatsapp.envios.store');
