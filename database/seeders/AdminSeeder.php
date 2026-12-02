@@ -10,7 +10,7 @@ use RuntimeException;
 
 /**
  * Cria o administrador master. Pode rodar de novo sem risco:
- * se o e-mail já existe, garante perfil admin e ativo, mas não troca a senha.
+ * se o e-mail já existe, garante perfil admin, ativo e master, mas não troca a senha.
  */
 class AdminSeeder extends Seeder
 {
@@ -25,7 +25,7 @@ class AdminSeeder extends Seeder
         $user = User::where('email', $email)->first();
 
         if ($user) {
-            $user->forceFill(['perfil' => Perfil::Admin, 'ativo' => true])->save();
+            $user->forceFill(['perfil' => Perfil::Admin, 'ativo' => true, 'master' => true])->save();
             $this->command?->info("Administrador {$email} já existe: perfil e situação garantidos, senha mantida.");
 
             return;
@@ -44,6 +44,7 @@ class AdminSeeder extends Seeder
             'password' => $senha,
             'perfil' => Perfil::Admin,
             'ativo' => true,
+            'master' => true,
             'email_verified_at' => now(),
         ]);
 

@@ -5,6 +5,11 @@ export type User = {
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
+    perfil: 'admin' | 'regente' | 'chefe_naipe';
+    ativo: boolean;
+    master: boolean;
+    naipe_id: number | null;
+    coralista_id: number | null;
     created_at: string;
     updated_at: string;
     [key: string]: unknown;

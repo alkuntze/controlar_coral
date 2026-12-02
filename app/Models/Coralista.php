@@ -1,0 +1,205 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\SituacaoCoralista;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+class Coralista extends Model
+{
+    use HasFactory;
+
+    protected $table = 'coralistas';
+
+    protected $fillable = [
+        'nome',
+        'email',
+        'telefone',
+        'data_nascimento',
+        'data_entrada',
+        'observacoes',
+        'consentimento_em',
+        'consentimento_versao',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'data_nascimento' => 'date',
+            'data_entrada' => 'date',
+            'situacao' => SituacaoCoralista::class,
+            'consentimento_em' => 'datetime',
+            'anonimizado_em' => 'datetime',
+        ];
+    }
+
+    public function naipe(): BelongsTo
+    {
+        return $this->belongsTo(Naipe::class);
+    }
+
+    public function subnaipe(): BelongsTo
+    {
+        return $this->belongsTo(Subnaipe::class);
+    }
+
+    public function historicoNaipes(): HasMany
+    {
+        return $this->hasMany(CoralistaNaipe::class)->orderByDesc('inicio')->orderByDesc('id');
+    }
+
+    public function historicoSituacoes(): HasMany
+    {
+        return $this->hasMany(CoralistaSituacao::class)->orderByDesc('inicio')->orderByDesc('id');
+    }
+
+    /** Usuário do sistema ligado a este coralista (ex.: chefe de naipe que também canta). */
+    public function usuario(): HasOne
+    {
+        return $this->hasOne(User::class);
+    }
+
+    public function scopeAtivos(Builder $query): Builder
+    {
+        return $query->where('situacao', SituacaoCoralista::Ativo);
+    }
+
+    public function scopeNaoAnonimizados(Builder $query): Builder
+    {
+        return $query->whereNull('anonimizado_em');
+    }
+
+    public function scopeAniversariantesDoMes(Builder $query, int $mes): Builder
+    {
+        $expressaoMes = DB::getDriverName() === 'pgsql'
+            ? 'extract(month from data_nascimento)'
+            : "cast(strftime('%m', data_nascimento) as integer)";
+        $expressaoDia = DB::getDriverName() === 'pgsql'
+            ? 'extract(day from data_nascimento)'
+            : "cast(strftime('%d', data_nascimento) as integer)";
+
+        return $query->whereNotNull('data_nascimento')
+            ->whereRaw("{$expressaoMes} = ?", [$mes])
+            ->orderByRaw($expressaoDia);
+    }
+
+    /**
+     * Cadastra o coralista e abre o histórico de naipe e de situação na data de entrada.
+     *
+     * @param  array<string, mixed>  $dados  campos de $fillable
+     */
+    public static function cadastrar(
+        array $dados,
+        int $naipeId,
+        ?int $subnaipeId,
+        SituacaoCoralista $situacao = SituacaoCoralista::Ativo,
+        ?User $por = null,
+    ): self {
+        return DB::transaction(function () use ($dados, $naipeId, $subnaipeId, $situacao, $por) {
+            $coralista = new self($dados);
+            $coralista->naipe_id = $naipeId;
+            $coralista->subnaipe_id = $subnaipeId;
+            $coralista->situacao = $situacao;
+            $coralista->save();
+
+            $coralista->historicoNaipes()->create([
+                'naipe_id' => $naipeId,
+                'subnaipe_id' => $subnaipeId,
+                'inicio' => $coralista->data_entrada,
+                'user_id' => $por?->id,
+            ]);
+
+            $coralista->historicoSituacoes()->create([
+                'situacao' => $situacao,
+                'inicio' => $coralista->data_entrada,
+                'motivo' => 'Cadastro',
+                'user_id' => $por?->id,
+            ]);
+
+            return $coralista;
+        });
+    }
+
+    /** Troca naipe/subnaipe: fecha o registro atual do histórico e abre outro. Não faz nada se não mudou. */
+    public function trocarNaipe(int $naipeId, ?int $subnaipeId, CarbonInterface $data, ?User $por = null): void
+    {
+        if ($this->naipe_id === $naipeId && $this->subnaipe_id === $subnaipeId) {
+            return;
+        }
+
+        DB::transaction(function () use ($naipeId, $subnaipeId, $data, $por) {
+            $this->historicoNaipes()->whereNull('fim')->update(['fim' => $data->toDateString()]);
+
+            $this->historicoNaipes()->create([
+                'naipe_id' => $naipeId,
+                'subnaipe_id' => $subnaipeId,
+                'inicio' => $data,
+                'user_id' => $por?->id,
+            ]);
+
+            $this->naipe_id = $naipeId;
+            $this->subnaipe_id = $subnaipeId;
+            $this->save();
+        });
+    }
+
+    /** Muda a situação e registra no histórico. Não faz nada se não mudou. */
+    public function mudarSituacao(SituacaoCoralista $situacao, CarbonInterface $data, ?string $motivo = null, ?User $por = null): void
+    {
+        if ($this->situacao === $situacao) {
+            return;
+        }
+
+        DB::transaction(function () use ($situacao, $data, $motivo, $por) {
+            $this->historicoSituacoes()->create([
+                'situacao' => $situacao,
+                'inicio' => $data,
+                'motivo' => $motivo,
+                'user_id' => $por?->id,
+            ]);
+
+            $this->situacao = $situacao;
+            $this->save();
+        });
+    }
+
+    /**
+     * Exclusão de dados pela LGPD: apaga os dados pessoais e mantém o registro,
+     * para não distorcer presença e escalas antigas.
+     */
+    public function anonimizar(?User $por = null): void
+    {
+        DB::transaction(function () use ($por) {
+            if ($this->foto_path) {
+                Storage::disk('local')->delete($this->foto_path);
+            }
+
+            $this->mudarSituacao(SituacaoCoralista::Desligado, now(), 'Exclusão de dados (LGPD)', $por);
+
+            $this->forceFill([
+                'nome' => "Coralista removido #{$this->id}",
+                'email' => null,
+                'telefone' => null,
+                'data_nascimento' => null,
+                'foto_path' => null,
+                'observacoes' => null,
+                'anonimizado_em' => now(),
+            ])->save();
+
+            $this->usuario()->update(['coralista_id' => null]);
+        });
+    }
+
+    public function anonimizado(): bool
+    {
+        return $this->anonimizado_em !== null;
+    }
+}

@@ -16,4 +16,10 @@ enum Perfil: string
             self::ChefeNaipe => 'Chefe de naipe',
         };
     }
+
+    /** @return list<array{value: string, label: string}> */
+    public static function opcoes(): array
+    {
+        return array_map(fn (self $p) => ['value' => $p->value, 'label' => $p->label()], self::cases());
+    }
 }

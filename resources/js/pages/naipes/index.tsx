@@ -1,0 +1,126 @@
+import { Form, Head, router } from '@inertiajs/react';
+import { Plus, X } from 'lucide-react';
+import Heading from '@/components/heading';
+import InputError from '@/components/input-error';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import AppLayout from '@/layouts/app-layout';
+import { index } from '@/routes/naipes';
+import { store } from '@/routes/naipes/subnaipes';
+import { destroy } from '@/routes/subnaipes';
+import type { BreadcrumbItem } from '@/types';
+
+type Naipe = {
+    id: number;
+    nome: string;
+    sigla: string;
+    ativos: number;
+    subnaipes: { id: number; nome: string; ativos: number }[];
+};
+
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Naipes', href: index() }];
+
+export default function Naipes({
+    naipes,
+    podeEditar,
+}: {
+    naipes: Naipe[];
+    podeEditar: boolean;
+}) {
+    const remover = (subnaipe: { id: number; nome: string }) => {
+        if (confirm(`Remover o subnaipe ${subnaipe.nome}?`)) {
+            router.delete(destroy(subnaipe.id).url, { preserveScroll: true });
+        }
+    };
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="Naipes" />
+
+            <div className="space-y-6 p-4">
+                <Heading
+                    title="Naipes"
+                    description="Os quatro naipes e suas subdivisões, com o número de coralistas ativos"
+                />
+
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                    {naipes.map((naipe) => (
+                        <Card key={naipe.id}>
+                            <CardHeader>
+                                <CardTitle className="flex items-center justify-between">
+                                    {naipe.nome}
+                                    <span className="text-sm font-normal text-muted-foreground">
+                                        {naipe.ativos} ativos
+                                    </span>
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div className="flex flex-wrap gap-2">
+                                    {naipe.subnaipes.length === 0 && (
+                                        <span className="text-sm text-muted-foreground">
+                                            Sem subnaipes
+                                        </span>
+                                    )}
+                                    {naipe.subnaipes.map((s) => (
+                                        <Badge
+                                            key={s.id}
+                                            variant="secondary"
+                                            className="gap-1.5"
+                                        >
+                                            {s.nome} · {s.ativos}
+                                            {podeEditar && (
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Remover ${s.nome}`}
+                                                    onClick={() => remover(s)}
+                                                    className="cursor-pointer opacity-60 hover:opacity-100"
+                                                >
+                                                    <X className="size-3" />
+                                                </button>
+                                            )}
+                                        </Badge>
+                                    ))}
+                                </div>
+
+                                {podeEditar && (
+                                    <Form
+                                        {...store.form(naipe.id)}
+                                        resetOnSuccess
+                                        options={{ preserveScroll: true }}
+                                        className="space-y-1"
+                                    >
+                                        {({ processing, errors }) => (
+                                            <>
+                                                <div className="flex gap-2">
+                                                    <Input
+                                                        name="nome"
+                                                        placeholder={`Novo (ex.: ${naipe.sigla}3)`}
+                                                        aria-label={`Novo subnaipe de ${naipe.nome}`}
+                                                        required
+                                                    />
+                                                    <Button
+                                                        size="icon"
+                                                        variant="outline"
+                                                        disabled={processing}
+                                                        aria-label="Adicionar"
+                                                    >
+                                                        <Plus />
+                                                    </Button>
+                                                </div>
+                                                <InputError
+                                                    message={errors.nome}
+                                                />
+                                            </>
+                                        )}
+                                    </Form>
+                                )}
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        </AppLayout>
+    );
+}

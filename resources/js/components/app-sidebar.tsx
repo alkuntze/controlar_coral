@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { LayoutGrid } from 'lucide-react';
+import { Cake, LayoutGrid, Music, UserCog, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -12,18 +12,34 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { usePermissoes } from '@/hooks/use-permissoes';
 import { dashboard } from '@/routes';
+import { aniversariantes, index as coralistasIndex } from '@/routes/coralistas';
+import { index as naipesIndex } from '@/routes/naipes';
+import { index as usuariosIndex } from '@/routes/usuarios';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Painel',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
-
 export function AppSidebar() {
+    const permissoes = usePermissoes();
+
+    const mainNavItems: NavItem[] = [
+        { title: 'Painel', href: dashboard(), icon: LayoutGrid },
+        ...(permissoes.veCoralistas
+            ? [
+                  { title: 'Coralistas', href: coralistasIndex(), icon: Users },
+                  {
+                      title: 'Aniversariantes',
+                      href: aniversariantes(),
+                      icon: Cake,
+                  },
+                  { title: 'Naipes', href: naipesIndex(), icon: Music },
+              ]
+            : []),
+        ...(permissoes.gerenciaUsuarios
+            ? [{ title: 'Usuários', href: usuariosIndex(), icon: UserCog }]
+            : []),
+    ];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>

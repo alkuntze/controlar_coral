@@ -1,0 +1,349 @@
+import { Form, Head, Link } from '@inertiajs/react';
+import { Pencil, ShieldX } from 'lucide-react';
+import InputError from '@/components/input-error';
+import SituacaoBadge from '@/components/situacao-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
+import type { Opcao } from '@/components/ui/native-select';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import AppLayout from '@/layouts/app-layout';
+import { formatarData, formatarTelefone } from '@/lib/formatos';
+import {
+    anonimizar,
+    edit,
+    index,
+    situacao as rotaSituacao,
+} from '@/routes/coralistas';
+import type { BreadcrumbItem } from '@/types';
+
+type Coralista = {
+    id: number;
+    nome: string;
+    email: string | null;
+    telefone: string | null;
+    data_nascimento: string | null;
+    data_entrada: string;
+    naipe: string;
+    subnaipe: string | null;
+    situacao: string;
+    situacao_label: string;
+    observacoes: string | null;
+    foto_url: string | null;
+    consentimento_em: string | null;
+    anonimizado: boolean;
+};
+
+type HistoricoNaipe = {
+    id: number;
+    naipe: string;
+    subnaipe: string | null;
+    inicio: string;
+    fim: string | null;
+    por: string | null;
+};
+
+type HistoricoSituacao = {
+    id: number;
+    situacao: string;
+    inicio: string;
+    motivo: string | null;
+    por: string | null;
+};
+
+type Props = {
+    coralista: Coralista;
+    historicoNaipes: HistoricoNaipe[];
+    historicoSituacoes: HistoricoSituacao[];
+    situacoes: Opcao[];
+    podeGerenciar: boolean;
+};
+
+const hoje = () => new Date().toISOString().slice(0, 10);
+
+function Dado({ rotulo, valor }: { rotulo: string; valor: string | null }) {
+    return (
+        <div>
+            <dt className="text-sm text-muted-foreground">{rotulo}</dt>
+            <dd className="font-medium">{valor || '—'}</dd>
+        </div>
+    );
+}
+
+export default function CoralistaShow({
+    coralista,
+    historicoNaipes,
+    historicoSituacoes,
+    situacoes,
+    podeGerenciar,
+}: Props) {
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: 'Coralistas', href: index() },
+        { title: coralista.nome, href: '#' },
+    ];
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title={coralista.nome} />
+
+            <div className="max-w-4xl space-y-6 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                        {coralista.foto_url && (
+                            <img
+                                src={coralista.foto_url}
+                                alt={coralista.nome}
+                                className="size-16 rounded-full object-cover"
+                            />
+                        )}
+                        <div className="space-y-1">
+                            <h2 className="text-xl font-semibold tracking-tight">
+                                {coralista.nome}
+                            </h2>
+                            <SituacaoBadge
+                                situacao={coralista.situacao}
+                                label={coralista.situacao_label}
+                            />
+                        </div>
+                    </div>
+                    {podeGerenciar && (
+                        <Button asChild>
+                            <Link href={edit(coralista.id)}>
+                                <Pencil /> Editar
+                            </Link>
+                        </Button>
+                    )}
+                </div>
+
+                <Card>
+                    <CardContent>
+                        <dl className="grid gap-4 sm:grid-cols-3">
+                            <Dado
+                                rotulo="Naipe"
+                                valor={
+                                    coralista.subnaipe
+                                        ? `${coralista.naipe} (${coralista.subnaipe})`
+                                        : coralista.naipe
+                                }
+                            />
+                            <Dado
+                                rotulo="WhatsApp"
+                                valor={formatarTelefone(coralista.telefone)}
+                            />
+                            <Dado rotulo="E-mail" valor={coralista.email} />
+                            <Dado
+                                rotulo="Nascimento"
+                                valor={formatarData(coralista.data_nascimento)}
+                            />
+                            <Dado
+                                rotulo="Entrada no coral"
+                                valor={formatarData(coralista.data_entrada)}
+                            />
+                            <Dado
+                                rotulo="Consentimento LGPD"
+                                valor={
+                                    coralista.consentimento_em
+                                        ? `Registrado em ${coralista.consentimento_em}`
+                                        : 'Não registrado'
+                                }
+                            />
+                        </dl>
+                        {coralista.observacoes && (
+                            <p className="mt-4 text-sm whitespace-pre-line">
+                                {coralista.observacoes}
+                            </p>
+                        )}
+                    </CardContent>
+                </Card>
+
+                {podeGerenciar && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Mudar situação</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <Form
+                                {...rotaSituacao.form(coralista.id)}
+                                resetOnSuccess
+                                className="grid gap-4 sm:grid-cols-4 sm:items-end"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="situacao">
+                                                Nova situação
+                                            </Label>
+                                            <NativeSelect
+                                                id="situacao"
+                                                name="situacao"
+                                                opcoes={situacoes.filter(
+                                                    (s) =>
+                                                        s.value !==
+                                                        coralista.situacao,
+                                                )}
+                                            />
+                                            <InputError
+                                                message={errors.situacao}
+                                            />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="data">
+                                                A partir de
+                                            </Label>
+                                            <Input
+                                                id="data"
+                                                name="data"
+                                                type="date"
+                                                defaultValue={hoje()}
+                                                required
+                                            />
+                                            <InputError message={errors.data} />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="motivo">
+                                                Motivo
+                                            </Label>
+                                            <Input
+                                                id="motivo"
+                                                name="motivo"
+                                                placeholder="Opcional"
+                                            />
+                                            <InputError
+                                                message={errors.motivo}
+                                            />
+                                        </div>
+                                        <Button disabled={processing}>
+                                            Salvar
+                                        </Button>
+                                    </>
+                                )}
+                            </Form>
+                        </CardContent>
+                    </Card>
+                )}
+
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <section className="space-y-3">
+                        <h3 className="font-medium">Histórico de naipe</h3>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Naipe</TableHead>
+                                    <TableHead>Período</TableHead>
+                                    <TableHead>Por</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {historicoNaipes.map((h) => (
+                                    <TableRow key={h.id}>
+                                        <TableCell>
+                                            {h.subnaipe
+                                                ? `${h.naipe} (${h.subnaipe})`
+                                                : h.naipe}
+                                        </TableCell>
+                                        <TableCell className="whitespace-nowrap">
+                                            {h.inicio} – {h.fim ?? 'atual'}
+                                        </TableCell>
+                                        <TableCell>{h.por ?? '—'}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </section>
+
+                    <section className="space-y-3">
+                        <h3 className="font-medium">Histórico de situação</h3>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Situação</TableHead>
+                                    <TableHead>Desde</TableHead>
+                                    <TableHead>Motivo</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {historicoSituacoes.map((h) => (
+                                    <TableRow key={h.id}>
+                                        <TableCell>{h.situacao}</TableCell>
+                                        <TableCell>{h.inicio}</TableCell>
+                                        <TableCell>{h.motivo ?? '—'}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </section>
+                </div>
+
+                {podeGerenciar && !coralista.anonimizado && (
+                    <div className="space-y-3 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
+                        <div className="text-red-700 dark:text-red-100">
+                            <p className="font-medium">
+                                Excluir dados pessoais (LGPD)
+                            </p>
+                            <p className="text-sm">
+                                Apaga nome, contato, nascimento, foto e
+                                observações. O histórico de presença continua,
+                                sem identificar a pessoa. Não pode ser desfeito.
+                            </p>
+                        </div>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="destructive">
+                                    <ShieldX /> Excluir dados
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogTitle>
+                                    Excluir os dados de {coralista.nome}?
+                                </DialogTitle>
+                                <DialogDescription>
+                                    Os dados pessoais serão apagados
+                                    definitivamente e a situação passa para
+                                    Desligado.
+                                </DialogDescription>
+                                <Form {...anonimizar.form(coralista.id)}>
+                                    {({ processing }) => (
+                                        <DialogFooter className="gap-2">
+                                            <DialogClose asChild>
+                                                <Button
+                                                    variant="secondary"
+                                                    type="button"
+                                                >
+                                                    Cancelar
+                                                </Button>
+                                            </DialogClose>
+                                            <Button
+                                                variant="destructive"
+                                                disabled={processing}
+                                            >
+                                                Excluir dados
+                                            </Button>
+                                        </DialogFooter>
+                                    )}
+                                </Form>
+                            </DialogContent>
+                        </Dialog>
+                    </div>
+                )}
+            </div>
+        </AppLayout>
+    );
+}

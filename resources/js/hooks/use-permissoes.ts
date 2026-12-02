@@ -1,0 +1,19 @@
+import { usePage } from '@inertiajs/react';
+
+/** Atalhos de perfil para esconder/mostrar ações. O backend sempre valida de novo. */
+export function usePermissoes() {
+    const { user } = usePage().props.auth;
+
+    const admin = user.perfil === 'admin';
+    const regente = user.perfil === 'regente';
+    const chefeNaipe = user.perfil === 'chefe_naipe';
+
+    return {
+        admin,
+        regente,
+        chefeNaipe,
+        gerenciaUsuarios: admin,
+        gerenciaCoralistas: admin || regente,
+        veCoralistas: admin || regente || chefeNaipe,
+    };
+}

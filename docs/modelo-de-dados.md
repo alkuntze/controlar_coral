@@ -87,7 +87,7 @@ gera uma e a mostra uma única vez. Rodar de novo não troca a senha. Faltam as 
 
 **Proteção do master** (decidido em 2026-12-02): ninguém pode rebaixar, desativar ou excluir o administrador master,
 nem outro administrador nem ele mesmo (para o sistema nunca ficar sem acesso). Ele pode alterar nome, e-mail e senha.
-A regra fica numa Policy de `User`, e a exclusão de conta em Configurações também a respeita. O `AdminSeeder` marca `master = true`.
+A regra fica no model `User` (vale para qualquer caminho do código). Não existe exclusão da própria conta em Configurações: quem exclui usuários é o administrador. O `AdminSeeder` marca `master = true`.
 
 ### Coralistas e naipes
 
@@ -307,6 +307,18 @@ Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
   quem teve `atraso` nos **últimos 3 ensaios** realizados (não cancelados), com a quantidade, do maior para o menor. São consultas.
 - **Aniversariantes, exportação CSV/PDF:** consultas.
 - **Backup:** rotina de infraestrutura (`pg_dump` agendado), fora do banco.
+
+## Permissões por perfil
+
+| Ação | Administrador | Regente | Chefe de naipe |
+|---|---|---|---|
+| Usuários (criar, editar, excluir) | Sim | Não | Não |
+| Ver coralistas e aniversariantes | Todos | Todos | Só do próprio naipe |
+| Cadastrar, editar, importar CSV, mudar situação, excluir dados (LGPD) | Sim | Sim | Não |
+| Subnaipes (criar, remover) | Sim | Sim | Só ver |
+
+O administrador passa em qualquer permissão (`Gate::before`). As regras ficam em `app/Policies`.
+O master tem a proteção extra descrita em [Acesso](#acesso).
 
 ## Tabelas por entrega
 

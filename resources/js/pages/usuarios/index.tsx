@@ -1,0 +1,123 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import Heading from '@/components/heading';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import AppLayout from '@/layouts/app-layout';
+import { create, destroy, edit, index } from '@/routes/usuarios';
+import type { BreadcrumbItem } from '@/types';
+
+type Usuario = {
+    id: number;
+    name: string;
+    email: string;
+    perfil: string;
+    naipe: string | null;
+    coralista: string | null;
+    ativo: boolean;
+    master: boolean;
+};
+
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Usuários', href: index() }];
+
+export default function UsuariosIndex({ usuarios }: { usuarios: Usuario[] }) {
+    const excluir = (usuario: Usuario) => {
+        if (confirm(`Excluir o usuário ${usuario.name}?`)) {
+            router.delete(destroy(usuario.id).url, { preserveScroll: true });
+        }
+    };
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="Usuários" />
+
+            <div className="space-y-6 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title="Usuários"
+                        description="Quem acessa o sistema: administradores, regentes e chefes de naipe"
+                    />
+                    <Button asChild>
+                        <Link href={create()}>
+                            <Plus /> Novo usuário
+                        </Link>
+                    </Button>
+                </div>
+
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Nome</TableHead>
+                            <TableHead>E-mail</TableHead>
+                            <TableHead>Perfil</TableHead>
+                            <TableHead>Naipe</TableHead>
+                            <TableHead>Coralista</TableHead>
+                            <TableHead>Situação</TableHead>
+                            <TableHead className="w-24" />
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {usuarios.map((usuario) => (
+                            <TableRow key={usuario.id}>
+                                <TableCell className="font-medium">
+                                    {usuario.name}
+                                    {usuario.master && (
+                                        <Badge
+                                            variant="secondary"
+                                            className="ml-2"
+                                        >
+                                            Master
+                                        </Badge>
+                                    )}
+                                </TableCell>
+                                <TableCell>{usuario.email}</TableCell>
+                                <TableCell>{usuario.perfil}</TableCell>
+                                <TableCell>{usuario.naipe ?? '—'}</TableCell>
+                                <TableCell>
+                                    {usuario.coralista ?? '—'}
+                                </TableCell>
+                                <TableCell>
+                                    {usuario.ativo ? (
+                                        <Badge variant="outline">Ativo</Badge>
+                                    ) : (
+                                        <Badge variant="destructive">
+                                            Inativo
+                                        </Badge>
+                                    )}
+                                </TableCell>
+                                <TableCell className="text-right whitespace-nowrap">
+                                    <Button variant="ghost" size="icon" asChild>
+                                        <Link
+                                            href={edit(usuario.id)}
+                                            aria-label={`Editar ${usuario.name}`}
+                                        >
+                                            <Pencil />
+                                        </Link>
+                                    </Button>
+                                    {!usuario.master && (
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            aria-label={`Excluir ${usuario.name}`}
+                                            onClick={() => excluir(usuario)}
+                                        >
+                                            <Trash2 />
+                                        </Button>
+                                    )}
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+        </AppLayout>
+    );
+}

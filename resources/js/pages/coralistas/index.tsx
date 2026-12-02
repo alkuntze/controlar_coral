@@ -1,0 +1,179 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { Plus, Search, Upload } from 'lucide-react';
+import { useState } from 'react';
+import Heading from '@/components/heading';
+import Paginacao from '@/components/paginacao';
+import type { Paginado } from '@/components/paginacao';
+import SituacaoBadge from '@/components/situacao-badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import type { Opcao } from '@/components/ui/native-select';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import AppLayout from '@/layouts/app-layout';
+import { formatarTelefone } from '@/lib/formatos';
+import { create, importar, index, show } from '@/routes/coralistas';
+import type { BreadcrumbItem } from '@/types';
+
+type Linha = {
+    id: number;
+    nome: string;
+    naipe: string;
+    subnaipe: string | null;
+    telefone: string | null;
+    email: string | null;
+    situacao: string;
+    situacao_label: string;
+};
+
+type Filtros = { busca: string; naipe: string; situacao: string };
+
+type Props = {
+    coralistas: Paginado<Linha>;
+    filtros: Filtros;
+    naipes: { id: number; nome: string }[];
+    situacoes: Opcao[];
+    podeGerenciar: boolean;
+};
+
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Coralistas', href: index() }];
+
+export default function CoralistasIndex({
+    coralistas,
+    filtros,
+    naipes,
+    situacoes,
+    podeGerenciar,
+}: Props) {
+    const [busca, setBusca] = useState(filtros.busca);
+
+    const filtrar = (novos: Partial<Filtros>) => {
+        router.get(
+            index().url,
+            { ...filtros, busca, ...novos },
+            { preserveState: true, replace: true },
+        );
+    };
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="Coralistas" />
+
+            <div className="space-y-6 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title="Coralistas"
+                        description="Cadastro, naipe e situação de quem canta no coral"
+                    />
+                    {podeGerenciar && (
+                        <div className="flex gap-2">
+                            <Button variant="outline" asChild>
+                                <Link href={importar()}>
+                                    <Upload /> Importar CSV
+                                </Link>
+                            </Button>
+                            <Button asChild>
+                                <Link href={create()}>
+                                    <Plus /> Novo coralista
+                                </Link>
+                            </Button>
+                        </div>
+                    )}
+                </div>
+
+                <form
+                    className="flex flex-wrap gap-3"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        filtrar({});
+                    }}
+                >
+                    <div className="relative min-w-60 flex-1">
+                        <Search className="absolute top-2.5 left-3 size-4 text-muted-foreground" />
+                        <Input
+                            className="pl-9"
+                            placeholder="Buscar por nome"
+                            value={busca}
+                            onChange={(e) => setBusca(e.target.value)}
+                        />
+                    </div>
+                    <NativeSelect
+                        className="w-44"
+                        aria-label="Naipe"
+                        vazio="Todos os naipes"
+                        opcoes={naipes.map((n) => ({
+                            value: n.id,
+                            label: n.nome,
+                        }))}
+                        value={filtros.naipe}
+                        onChange={(e) => filtrar({ naipe: e.target.value })}
+                    />
+                    <NativeSelect
+                        className="w-44"
+                        aria-label="Situação"
+                        vazio="Todas as situações"
+                        opcoes={situacoes}
+                        value={filtros.situacao}
+                        onChange={(e) => filtrar({ situacao: e.target.value })}
+                    />
+                </form>
+
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Nome</TableHead>
+                            <TableHead>Naipe</TableHead>
+                            <TableHead>Telefone</TableHead>
+                            <TableHead>E-mail</TableHead>
+                            <TableHead>Situação</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {coralistas.data.length === 0 && (
+                            <TableRow>
+                                <TableCell
+                                    colSpan={5}
+                                    className="py-8 text-center text-muted-foreground"
+                                >
+                                    Nenhum coralista encontrado.
+                                </TableCell>
+                            </TableRow>
+                        )}
+                        {coralistas.data.map((c) => (
+                            <TableRow key={c.id}>
+                                <TableCell className="font-medium">
+                                    <Link
+                                        href={show(c.id)}
+                                        className="hover:underline"
+                                    >
+                                        {c.nome}
+                                    </Link>
+                                </TableCell>
+                                <TableCell>{c.subnaipe ?? c.naipe}</TableCell>
+                                <TableCell className="whitespace-nowrap">
+                                    {formatarTelefone(c.telefone)}
+                                </TableCell>
+                                <TableCell>{c.email}</TableCell>
+                                <TableCell>
+                                    <SituacaoBadge
+                                        situacao={c.situacao}
+                                        label={c.situacao_label}
+                                    />
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+
+                <Paginacao pagina={coralistas} />
+            </div>
+        </AppLayout>
+    );
+}
