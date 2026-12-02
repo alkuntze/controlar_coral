@@ -35,6 +35,8 @@ type EnvioAnterior = {
 type Props = {
     /** Mensagem já montada por outra tela (ex.: links dos kits de uma obra). */
     textoInicial: string;
+    /** Aviso ou evento de origem (ex.: "aviso:3"), para o histórico dele. */
+    referencia: string | null;
     grupos: Grupo[];
     envios: EnvioAnterior[];
 };
@@ -45,6 +47,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'WhatsApp', href: index() }];
 
 export default function Whatsapp({
     textoInicial,
+    referencia,
     grupos: lista,
     envios,
 }: Props) {
@@ -120,6 +123,13 @@ export default function Whatsapp({
                     >
                         {({ processing, errors }) => (
                             <>
+                                {referencia && (
+                                    <input
+                                        type="hidden"
+                                        name="referencia"
+                                        value={referencia}
+                                    />
+                                )}
                                 <div className="grid gap-2">
                                     <Label htmlFor="texto">Mensagem</Label>
                                     <textarea

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\StatusObra;
 use App\Enums\TipoArquivo;
 use App\Http\Requests\Repertorio\ObraRequest;
+use App\Models\EventoObra;
 use App\Models\GrupoWhatsapp;
 use App\Models\Naipe;
 use App\Models\Obra;
@@ -51,7 +52,7 @@ class ObraController extends Controller
             ->through(fn (Obra $o) => [
                 'id' => $o->id,
                 'titulo' => $o->titulo,
-                'autoria' => $this->autoria($o),
+                'autoria' => $o->autoria(),
                 'formacao' => $o->formacao,
                 'status' => $o->status->value,
                 'status_label' => $o->status->label(),
@@ -110,7 +111,7 @@ class ObraController extends Controller
         return Inertia::render('repertorio/show', [
             'obra' => [
                 ...$this->dados($obra),
-                'autoria' => $this->autoria($obra),
+                'autoria' => $obra->autoria(),
                 'status_label' => $obra->status->label(),
                 'ocasioes' => $obra->ocasioes->pluck('nome'),
             ],
@@ -145,16 +146,13 @@ class ObraController extends Controller
     {
         Gate::authorize('delete', $obra);
 
+        if (EventoObra::where('obra_id', $obra->id)->exists()) {
+            return back()->with('erro', 'Esta obra está no setlist de algum evento. Para tirar do repertório, use a situação “Arquivada”.');
+        }
+
         $obra->delete();
 
         return to_route('obras.index')->with('sucesso', "{$obra->titulo} foi excluída do repertório, com os arquivos.");
-    }
-
-    private function autoria(Obra $obra): ?string
-    {
-        $partes = array_filter([$obra->compositor, $obra->arranjador ? "arr. {$obra->arranjador}" : null]);
-
-        return $partes ? implode(' · ', $partes) : null;
     }
 
     /** @return array<string, mixed> */

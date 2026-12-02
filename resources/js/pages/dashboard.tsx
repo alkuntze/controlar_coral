@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { AlarmClock, CalendarDays, UserX, Users } from 'lucide-react';
+import { AlarmClock, CalendarDays, Church, UserX, Users } from 'lucide-react';
 import Percentual from '@/components/percentual';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { show as coralistaShow } from '@/routes/coralistas';
 import { index as ensaiosIndex, show as ensaioShow } from '@/routes/ensaios';
+import { index as eventosIndex, show as eventoShow } from '@/routes/eventos';
 import type { BreadcrumbItem } from '@/types';
 
 type Props =
@@ -21,6 +22,13 @@ type Props =
               data: string;
               hora_inicio: string;
               local: string | null;
+          }[];
+          proximosEventos: {
+              id: number;
+              titulo: string;
+              data: string;
+              hora_inicio: string;
+              pendentes: number;
           }[];
           ausenciasProximo: {
               id: number;
@@ -86,6 +94,7 @@ export default function Dashboard(props: Props) {
         ensaiosRecentes,
         destaqueAtrasos,
         proximosEnsaios,
+        proximosEventos,
         ausenciasProximo,
         presencaNaipes,
         atrasos,
@@ -126,6 +135,48 @@ export default function Dashboard(props: Props) {
                                             {e.hora_inicio}
                                             {e.local && ` · ${e.local}`}
                                         </span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </Bloco>
+
+                <Bloco titulo="Próximos eventos" icone={Church}>
+                    {proximosEventos.length === 0 ? (
+                        <Vazio>
+                            Nenhum evento marcado.{' '}
+                            <Link
+                                href={eventosIndex()}
+                                className="underline underline-offset-4"
+                            >
+                                Ver eventos
+                            </Link>
+                        </Vazio>
+                    ) : (
+                        <ul className="space-y-2">
+                            {proximosEventos.map((e) => (
+                                <li key={e.id}>
+                                    <Link
+                                        href={eventoShow(e.id)}
+                                        className="-mx-2 flex items-center justify-between gap-4 rounded-md p-2 hover:bg-muted/50"
+                                    >
+                                        <span className="min-w-0">
+                                            <span className="block truncate font-medium">
+                                                {e.titulo}
+                                            </span>
+                                            <span className="text-sm text-muted-foreground">
+                                                <span className="capitalize">
+                                                    {formatarDataComDia(e.data)}
+                                                </span>{' '}
+                                                · {e.hora_inicio}
+                                            </span>
+                                        </span>
+                                        {e.pendentes > 0 && (
+                                            <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                                                {e.pendentes} a confirmar
+                                            </span>
+                                        )}
                                     </Link>
                                 </li>
                             ))}

@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\TipoEvento;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/** Culto, missa ou apresentação, com setlist, escala e mapa de palco. */
+class Evento extends Model
+{
+    use HasFactory;
+
+    protected $table = 'eventos';
+
+    protected $fillable = [
+        'tipo', 'titulo', 'data', 'hora_inicio', 'horario_chegada', 'local', 'traje', 'ocasiao_id', 'observacoes',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'tipo' => TipoEvento::class,
+            'data' => 'date',
+        ];
+    }
+
+    public function ocasiao(): BelongsTo
+    {
+        return $this->belongsTo(Ocasiao::class);
+    }
+
+    public function setlist(): HasMany
+    {
+        return $this->hasMany(EventoObra::class)->orderBy('ordem');
+    }
+
+    public function escala(): HasMany
+    {
+        return $this->hasMany(EventoEscala::class);
+    }
+
+    public function posicoes(): HasMany
+    {
+        return $this->hasMany(EventoPosicao::class);
+    }
+
+    public function scopeProximos(Builder $query): Builder
+    {
+        return $query->whereDate('data', '>=', today())->orderBy('data')->orderBy('hora_inicio');
+    }
+
+    public function scopeAnteriores(Builder $query): Builder
+    {
+        return $query->whereDate('data', '<', today())->orderByDesc('data')->orderByDesc('hora_inicio');
+    }
+
+    public function temPalco(): bool
+    {
+        return $this->palco_fileiras !== null && $this->palco_colunas !== null;
+    }
+}

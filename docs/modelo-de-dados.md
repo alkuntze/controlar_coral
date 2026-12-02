@@ -303,6 +303,19 @@ Sem filtro de situação, a lista mostra só as obras em uso (em estudo e pronta
 Únicos: (`evento_id`, `fileira`, `coluna`) e (`evento_id`, `coralista_id`).
 "Copiar o mapa de outro evento" é uma ação da tela, sem tabela própria.
 
+**Regras dos eventos** (Entrega 4, 2026-12-05, migration `2026_12_05_000001`):
+- Setlist: a tela manda a lista inteira a cada mudança (a ordem é refeita de 1 a N). A mesma obra pode aparecer
+  duas vezes; obras arquivadas não aparecem para incluir. Obra que está em algum setlist não pode ser excluída (FK `restrict`).
+- Escala: só entram coralistas ativos, como `pendente`. Quem sai da escala perde a confirmação e o lugar no palco.
+  A tela marca quem tem ausência avisada cobrindo a data, e "Marcar todos" do naipe deixa essas pessoas de fora.
+- Confirmação: lançada pela diretoria a cada toque, sem botão de salvar. `recusado` ("Não vai") tira a pessoa do palco.
+- Palco: até 10 fileiras e 30 colunas. Só entra quem está na escala e não recusou.
+  Monta-se arrastando e soltando (mouse; no celular, tocar e segurar) ou tocando no nome e depois no lugar.
+  Soltar sobre alguém troca os dois. O arraste usa Pointer Events (`hooks/use-arrastar.ts`), sem biblioteca.
+  "Distribuir por naipe" preenche coluna a coluna, na ordem dos naipes (soprano à esquerda de quem olha).
+  "Copiar de outro evento" traz o tamanho da grade e só as pessoas que também cantam neste evento.
+- Excluir o evento apaga setlist, escala e palco (cascade).
+
 ### Comunicação
 
 **`avisos`**: a própria tabela é o histórico.
@@ -316,6 +329,13 @@ Sem filtro de situação, a lista mostra só as obras em uso (em estudo e pronta
 | `email_enviado_em` | timestamp null | |
 
 **`aviso_naipe`**: pivot (`aviso_id`, `naipe_id`), chave primária composta.
+
+**Regras dos avisos** (Entrega 4):
+- E-mail: um por coralista (ninguém vê o endereço dos outros), só para quem está **ativo, tem e-mail e consentimento (LGPD)**
+  e é do público do aviso. Roda depois da resposta (`dispatchAfterResponse`), sem depender de worker de fila.
+  Cada envio grava `email_enviado_em` e uma linha em `envios` (canal `email`). Dá para reenviar.
+- WhatsApp: a mensagem pronta vai para a tela WhatsApp com `ref=aviso:{id}` (ou `evento:{id}`), e o envio fica ligado ao aviso ou evento.
+- Excluir o aviso mantém as linhas de `envios`, sem o vínculo.
 
 **`grupos_whatsapp`**: grupos do coral no WhatsApp (geral, líderes, por naipe...). Criada em `2026_12_03_100000`.
 
@@ -361,6 +381,10 @@ Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
 | Subnaipes e líder do naipe | Sim | Sim | Só ver | Só ver |
 | Dar acesso ao sistema a um líder de naipe | Sim | Não | Não | Não |
 | Repertório (obras, partituras, kits) | Sim | Sim | Sim | Só ver e copiar links |
+| Eventos: cadastro, setlist, escala e mapa do palco | Sim | Sim | Sim | Só ver |
+| Confirmação da escala | Todos | Todos | Todos | Só do próprio naipe |
+| Avisos: ver | Todos | Todos | Todos | Os para todos e os do próprio naipe |
+| Avisos: criar, editar, excluir, enviar por e-mail | Sim | Sim | Sim | Só para o próprio naipe e só os que escreveu |
 | Grupos do WhatsApp e envio de mensagens | Sim | Sim | Sim | Não |
 | Ensaios (cadastrar, editar, cancelar, excluir) | Sim | Sim | Sim | Só ver |
 | Chamada e ausências avisadas | Todos | Todos | Todos | Só do próprio naipe |
@@ -380,7 +404,7 @@ O master tem a proteção extra descrita em [Acesso](#acesso).
 | 1. Base | `users` (`naipe_id`, `coralista_id`, `master`), `naipes`, `subnaipes`, `coralistas`, `coralista_naipes`, `coralista_situacoes` |
 | 2. Ensaios | `ensaios`, `presencas`, `ausencias_avisadas` |
 | 3. Repertório | `obras`, `ocasioes`, `obra_ocasiao`, `obra_arquivos` |
-| 4. Eventos e avisos | `eventos`, `evento_obras`, `evento_escalas`, `evento_posicoes`, `avisos`, `aviso_naipe` |
+| 4. Eventos e avisos | `eventos`, `evento_obras`, `evento_escalas`, `evento_posicoes`, `avisos`, `aviso_naipe` (criadas) |
 | 5. WhatsApp | `grupos_whatsapp`, `envios` (já criadas: cadastro de grupos e mensagem avulsa) |
 
 A exportação CSV/PDF e a LGPD não criam tabelas novas: as colunas de consentimento já entram na Entrega 1.

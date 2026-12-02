@@ -3,8 +3,10 @@ import {
     CalendarDays,
     ChartBar,
     Cake,
+    Church,
     LayoutGrid,
     Library,
+    Megaphone,
     MessageCircle,
     Music,
     UserCog,
@@ -26,8 +28,10 @@ import {
 import { usePermissoes } from '@/hooks/use-permissoes';
 import { dashboard, frequencia } from '@/routes';
 import { index as ausenciasIndex } from '@/routes/ausencias';
+import { index as avisosIndex } from '@/routes/avisos';
 import { aniversariantes, index as coralistasIndex } from '@/routes/coralistas';
 import { index as ensaiosIndex } from '@/routes/ensaios';
+import { index as eventosIndex } from '@/routes/eventos';
 import { index as naipesIndex } from '@/routes/naipes';
 import { index as obrasIndex } from '@/routes/obras';
 import { index as usuariosIndex } from '@/routes/usuarios';
@@ -50,6 +54,9 @@ export function AppSidebar() {
                   { title: 'Frequência', href: frequencia(), icon: ChartBar },
               ]
             : []),
+        ...(permissoes.veEventos
+            ? [{ title: 'Eventos', href: eventosIndex(), icon: Church }]
+            : []),
         ...(permissoes.veCoralistas
             ? [
                   { title: 'Coralistas', href: coralistasIndex(), icon: Users },
@@ -63,6 +70,9 @@ export function AppSidebar() {
             : []),
         ...(permissoes.veRepertorio
             ? [{ title: 'Repertório', href: obrasIndex(), icon: Library }]
+            : []),
+        ...(permissoes.veAvisos
+            ? [{ title: 'Avisos', href: avisosIndex(), icon: Megaphone }]
             : []),
         ...(permissoes.enviaWhatsapp
             ? [

@@ -2,8 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Aviso;
+use App\Models\Evento;
+use App\Models\ObraArquivo;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +33,14 @@ class AppServiceProvider extends ServiceProvider
 
         // O administrador tem acesso total: libera qualquer Gate ou Policy antes de avaliá-los.
         Gate::before(fn (User $user): ?bool => $user->isAdmin() ? true : null);
+
+        // Nomes curtos no banco (envios.enviavel_type), em vez do nome da classe.
+        Relation::enforceMorphMap([
+            'aviso' => Aviso::class,
+            'evento' => Evento::class,
+            'obra_arquivo' => ObraArquivo::class,
+            'user' => User::class,
+        ]);
     }
 
     /**

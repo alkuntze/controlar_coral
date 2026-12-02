@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Confirmacao;
 use App\Enums\StatusPresenca;
 use App\Models\AusenciaAvisada;
 use App\Models\Coralista;
 use App\Models\Ensaio;
+use App\Models\Evento;
 use App\Models\Naipe;
 use App\Models\Presenca;
 use App\Services\Frequencia;
@@ -60,6 +62,23 @@ class PainelController extends Controller
                 'hora_inicio' => Ensaio::hora($e->hora_inicio),
                 'local' => $e->local,
             ]),
+            // Confirmações a lançar: o líder vê só as do próprio naipe.
+            'proximosEventos' => Evento::query()
+                ->proximos()
+                ->limit(4)
+                ->withCount([
+                    'escala as pendentes' => fn ($q) => $q
+                        ->where('confirmacao', Confirmacao::Pendente)
+                        ->when($naipeId, fn ($q) => $q->whereHas('coralista', fn ($c) => $c->where('naipe_id', $naipeId))),
+                ])
+                ->get()
+                ->map(fn (Evento $e) => [
+                    'id' => $e->id,
+                    'titulo' => $e->titulo,
+                    'data' => $e->data->toDateString(),
+                    'hora_inicio' => Ensaio::hora($e->hora_inicio),
+                    'pendentes' => $e->pendentes,
+                ]),
             'ausenciasProximo' => $proximo
                 ? AusenciaAvisada::query()
                     ->with('coralista.naipe:id,sigla')

@@ -22,5 +22,7 @@ export function usePermissoes() {
         veEnsaios: admin || regente || secretaria || chefeNaipe,
         enviaWhatsapp: admin || regente || secretaria,
         veRepertorio: admin || regente || secretaria || chefeNaipe,
+        veEventos: admin || regente || secretaria || chefeNaipe,
+        veAvisos: admin || regente || secretaria || chefeNaipe,
     };
 }

@@ -39,6 +39,14 @@ class Obra extends Model
         return Str::of($texto)->ascii()->lower()->squish()->value();
     }
 
+    /** "Vivaldi · arr. Fulano", para listas e mensagens. */
+    public function autoria(): ?string
+    {
+        $partes = array_filter([$this->compositor, $this->arranjador ? "arr. {$this->arranjador}" : null]);
+
+        return $partes ? implode(' · ', $partes) : null;
+    }
+
     public function ocasioes(): BelongsToMany
     {
         return $this->belongsToMany(Ocasiao::class, 'obra_ocasiao')->orderBy('ordem');

@@ -1,8 +1,13 @@
 <?php
 
 use App\Http\Controllers\AusenciaAvisadaController;
+use App\Http\Controllers\AvisoController;
 use App\Http\Controllers\CoralistaController;
 use App\Http\Controllers\EnsaioController;
+use App\Http\Controllers\EventoController;
+use App\Http\Controllers\EventoEscalaController;
+use App\Http\Controllers\EventoPalcoController;
+use App\Http\Controllers\EventoSetlistController;
 use App\Http\Controllers\FrequenciaController;
 use App\Http\Controllers\GrupoWhatsappController;
 use App\Http\Controllers\ImportacaoCoralistaController;
@@ -58,6 +63,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('arquivos/{arquivo}', [ObraArquivoController::class, 'show'])->name('arquivos.show');
     Route::delete('arquivos/{arquivo}', [ObraArquivoController::class, 'destroy'])->name('arquivos.destroy');
     Route::post('arquivos/{arquivo}/novo-link', [ObraArquivoController::class, 'novoLink'])->name('arquivos.novo-link');
+
+    Route::resource('eventos', EventoController::class)->parameters(['eventos' => 'evento']);
+    Route::put('eventos/{evento}/setlist', [EventoSetlistController::class, 'update'])->name('eventos.setlist');
+    Route::get('eventos/{evento}/escala', [EventoEscalaController::class, 'edit'])->name('eventos.escala.edit');
+    Route::put('eventos/{evento}/escala', [EventoEscalaController::class, 'update'])->name('eventos.escala.update');
+    Route::post('eventos/{evento}/confirmacao', [EventoEscalaController::class, 'confirmar'])->name('eventos.confirmacao');
+    Route::get('eventos/{evento}/palco', [EventoPalcoController::class, 'show'])->name('eventos.palco.show');
+    Route::put('eventos/{evento}/palco', [EventoPalcoController::class, 'update'])->name('eventos.palco.update');
+    Route::post('eventos/{evento}/palco/copiar', [EventoPalcoController::class, 'copiar'])->name('eventos.palco.copiar');
+
+    Route::resource('avisos', AvisoController::class)->parameters(['avisos' => 'aviso']);
+    Route::post('avisos/{aviso}/email', [AvisoController::class, 'enviarEmail'])->name('avisos.email');
 
     Route::get('whatsapp', [WhatsappController::class, 'index'])->name('whatsapp.index');
     Route::post('whatsapp/envios', [WhatsappController::class, 'registrar'])->name('whatsapp.envios.store');
