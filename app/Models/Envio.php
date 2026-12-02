@@ -15,7 +15,7 @@ class Envio extends Model
 {
     protected $table = 'envios';
 
-    protected $fillable = ['canal', 'grupo_whatsapp_id', 'texto', 'user_id'];
+    protected $fillable = ['canal', 'grupo_whatsapp_id', 'coralista_id', 'texto', 'user_id'];
 
     protected function casts(): array
     {
@@ -31,6 +31,12 @@ class Envio extends Model
     public function grupo(): BelongsTo
     {
         return $this->belongsTo(GrupoWhatsapp::class, 'grupo_whatsapp_id');
+    }
+
+    /** Conversa individual (wa.me) com este coralista. */
+    public function coralista(): BelongsTo
+    {
+        return $this->belongsTo(Coralista::class);
     }
 
     public function user(): BelongsTo

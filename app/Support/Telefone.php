@@ -20,4 +20,22 @@ class Telefone
 
         return $digitos;
     }
+
+    /** 5551999998888 → (51) 99999-8888 (mesma regra de formatarTelefone no front). */
+    public static function formatar(?string $telefone): string
+    {
+        if (! $telefone) {
+            return '';
+        }
+
+        $local = str_starts_with($telefone, '55') ? substr($telefone, 2) : $telefone;
+        $ddd = substr($local, 0, 2);
+        $numero = substr($local, 2);
+
+        return match (strlen($numero)) {
+            9 => "({$ddd}) ".substr($numero, 0, 5).'-'.substr($numero, 5),
+            8 => "({$ddd}) ".substr($numero, 0, 4).'-'.substr($numero, 4),
+            default => $telefone,
+        };
+    }
 }

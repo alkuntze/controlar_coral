@@ -35,3 +35,13 @@ export function copiarTexto(texto: string): boolean {
 export function abrirGrupo(linkConvite: string): void {
     window.open(linkConvite, '_blank', 'noopener');
 }
+
+/** Conversa individual com o texto pronto (wa.me). Telefone salvo como 5551999998888. */
+export function linkConversa(telefone: string, texto: string): string {
+    return `https://wa.me/${telefone.replace(/\D/g, '')}?text=${encodeURIComponent(texto)}`;
+}
+
+/** "Maria da Silva" → "Maria". */
+export function primeiroNome(nome: string): string {
+    return nome.trim().split(/\s+/)[0] ?? nome;
+}

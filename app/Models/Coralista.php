@@ -230,6 +230,30 @@ class Coralista extends Model
         });
     }
 
+    /**
+     * Pode receber mensagem individual no WhatsApp: tem telefone e consentimento (LGPD).
+     * Mesma regra do e-mail dos avisos.
+     */
+    public function aceitaWhatsapp(): bool
+    {
+        return ! $this->anonimizado() && $this->telefone && $this->consentimento_em !== null;
+    }
+
+    /**
+     * Filtros da lista de coralistas (tela, CSV e impressão). O líder de naipe só vê o próprio naipe.
+     *
+     * @param  array{busca?: string, naipe?: string, situacao?: string}  $filtros
+     */
+    public function scopeFiltrados(Builder $query, User $user, array $filtros): Builder
+    {
+        return $query
+            ->naoAnonimizados()
+            ->when($user->isChefeNaipe(), fn ($q) => $q->where('naipe_id', $user->naipeLideradoId()))
+            ->when($filtros['naipe'] ?? null, fn ($q, $naipe) => $q->where('naipe_id', $naipe))
+            ->when($filtros['situacao'] ?? null, fn ($q, $situacao) => $q->where('situacao', $situacao))
+            ->when($filtros['busca'] ?? null, fn ($q, $busca) => $q->whereLike('nome', "%{$busca}%"));
+    }
+
     public function anonimizado(): bool
     {
         return $this->anonimizado_em !== null;

@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Pencil, ShieldX } from 'lucide-react';
+import { Download, Pencil, ShieldX } from 'lucide-react';
 import AcessoCoralista from '@/components/acesso-coralista';
 import type { Acesso } from '@/components/acesso-coralista';
 import DataInput from '@/components/data-input';
@@ -21,11 +21,14 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import WhatsappIndividual from '@/components/whatsapp-individual';
 import AppLayout from '@/layouts/app-layout';
 import { confirmar } from '@/lib/alertas';
 import { formatarData, formatarTelefone } from '@/lib/formatos';
+import { primeiroNome } from '@/lib/whatsapp';
 import {
     anonimizar,
+    dados as rotaDados,
     edit,
     index,
     situacao as rotaSituacao,
@@ -49,6 +52,8 @@ type Coralista = {
     anonimizado: boolean;
     /** Nome do naipe que lidera, se for líder. */
     lidera: string | null;
+    /** Telefone, se pode receber mensagem individual (tem consentimento). */
+    whatsapp: string | null;
 };
 
 type HistoricoNaipe = {
@@ -131,13 +136,25 @@ export default function CoralistaShow({
                             </div>
                         </div>
                     </div>
-                    {podeGerenciar && (
-                        <Button asChild>
-                            <Link href={edit(coralista.id)}>
-                                <Pencil /> Editar
-                            </Link>
-                        </Button>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                        {coralista.whatsapp && (
+                            <WhatsappIndividual
+                                coralistaId={coralista.id}
+                                telefone={coralista.whatsapp}
+                                texto={`Olá, ${primeiroNome(coralista.nome)}! `}
+                                size="default"
+                            >
+                                WhatsApp
+                            </WhatsappIndividual>
+                        )}
+                        {podeGerenciar && (
+                            <Button asChild>
+                                <Link href={edit(coralista.id)}>
+                                    <Pencil /> Editar
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 <Card>
@@ -306,6 +323,25 @@ export default function CoralistaShow({
                         </Table>
                     </section>
                 </div>
+
+                {podeGerenciar && !coralista.anonimizado && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+                        <div>
+                            <p className="font-medium">
+                                Dados do coralista (LGPD)
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                                Arquivo com tudo o que o coral guarda sobre a
+                                pessoa, para entregar quando ela pedir.
+                            </p>
+                        </div>
+                        <Button variant="outline" asChild>
+                            <a href={rotaDados(coralista.id).url} download>
+                                <Download /> Baixar dados
+                            </a>
+                        </Button>
+                    </div>
+                )}
 
                 {podeGerenciar && !coralista.anonimizado && (
                     <div className="space-y-3 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">

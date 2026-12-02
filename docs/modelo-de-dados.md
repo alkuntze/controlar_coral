@@ -355,6 +355,7 @@ Grupo que já recebeu mensagens não é excluído, só desativado (mantém o his
 | `canal` | string | enum `Canal`: `email`, `whatsapp` |
 | `enviavel_type` / `enviavel_id` | morph null | `aviso`, `evento` (escala, setlist) ou `obra_arquivo` (kit). Null em mensagem avulsa |
 | `grupo_whatsapp_id` | FK null → `grupos_whatsapp` | Grupo escolhido no envio pelo WhatsApp |
+| `coralista_id` | FK null → `coralistas` | Conversa individual (wa.me). Criada em `2026_12_06_000001` |
 | `texto` | text | Mensagem montada |
 | `user_id` | FK → `users` | |
 
@@ -362,13 +363,24 @@ Grupo que já recebeu mensagens não é excluído, só desativado (mantém o his
 O botão "Copiar e abrir o grupo" copia a mensagem e abre o link de convite do grupo; a pessoa cola e envia.
 O registro é feito nesse clique: não há como saber se a mensagem foi de fato enviada.
 A tela WhatsApp já permite mensagem avulsa; avisos, escalas e kits vão reaproveitar o mesmo fluxo.
-Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
+Usar `Relation::enforceMorphMap` com os aliases acima (mais `ensaio`, para o lembrete), em vez do nome da classe.
+
+**Mensagem individual** (Entrega 5, 2026-12-06): link `wa.me/{telefone}?text=...` abre a conversa com o texto pronto.
+Só para quem tem telefone **e consentimento** (mesma regra do e-mail) e para quem pode ver o coralista (o líder, só o próprio naipe).
+Usos: "Perguntar" a confirmação dos pendentes na escala, "Parabenizar" nos aniversariantes, botão WhatsApp na ficha do coralista.
+O lembrete de ensaio (ou aviso de cancelamento) vai para o grupo, pelo fluxo normal.
 
 ### Sem tabela própria
 
 - **Painel do regente:** próximos ensaios e eventos, presença recente, confirmações pendentes e **atrasos**:
   quem teve `atraso` nos **últimos 3 ensaios** realizados (não cancelados), com a quantidade, do maior para o menor. São consultas.
-- **Aniversariantes, exportação CSV/PDF:** consultas.
+- **Aniversariantes:** consulta.
+- **Exportação** (Entrega 5): CSV com `;` e BOM (abre direto no Excel em português; texto que começa com `=`, `+`, `-` ou `@` é neutralizado)
+  e página de impressão (`resources/views/impressao`) que o navegador salva em PDF, sem biblioteca de PDF no servidor.
+  Lista de coralistas (com os filtros da tela), frequência (período e naipe) e folha do evento (dados, setlist, escala e mapa do palco).
+  O líder de naipe exporta só o próprio naipe; a folha do evento não leva telefone nem e-mail.
+- **LGPD, direito de acesso:** "Baixar dados" na ficha do coralista gera um JSON com dados pessoais, consentimento, históricos,
+  presenças, ausências, escalas e mensagens individuais. Só regente, secretária e administrador.
 - **Backup:** rotina de infraestrutura (`pg_dump` agendado), fora do banco.
 
 ## Permissões por perfil
@@ -386,6 +398,9 @@ Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
 | Avisos: ver | Todos | Todos | Todos | Os para todos e os do próprio naipe |
 | Avisos: criar, editar, excluir, enviar por e-mail | Sim | Sim | Sim | Só para o próprio naipe e só os que escreveu |
 | Grupos do WhatsApp e envio de mensagens | Sim | Sim | Sim | Não |
+| Mensagem individual no WhatsApp | Todos | Todos | Todos | Só do próprio naipe |
+| Exportar CSV/PDF (coralistas, frequência, evento) | Todos | Todos | Todos | Só do próprio naipe |
+| Baixar dados do coralista (LGPD) | Sim | Sim | Sim | Não |
 | Ensaios (cadastrar, editar, cancelar, excluir) | Sim | Sim | Sim | Só ver |
 | Chamada e ausências avisadas | Todos | Todos | Todos | Só do próprio naipe |
 | Frequência e painel | Todos | Todos | Todos | Só do próprio naipe |

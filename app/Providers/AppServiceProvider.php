@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Aviso;
+use App\Models\Ensaio;
 use App\Models\Evento;
 use App\Models\ObraArquivo;
 use App\Models\User;
@@ -37,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
         // Nomes curtos no banco (envios.enviavel_type), em vez do nome da classe.
         Relation::enforceMorphMap([
             'aviso' => Aviso::class,
+            'ensaio' => Ensaio::class,
             'evento' => Evento::class,
             'obra_arquivo' => ObraArquivo::class,
             'user' => User::class,

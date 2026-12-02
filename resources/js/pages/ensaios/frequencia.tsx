@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import DataInput from '@/components/data-input';
+import Exportar from '@/components/exportar';
 import Heading from '@/components/heading';
 import Percentual from '@/components/percentual';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,10 @@ import {
 } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { frequencia } from '@/routes';
+import {
+    exportar as exportarFrequencia,
+    imprimir as imprimirFrequencia,
+} from '@/routes/frequencia';
 import type { BreadcrumbItem } from '@/types';
 
 type Totais = {
@@ -98,6 +103,11 @@ export default function Frequencia({
                 <Heading
                     title="Frequência"
                     description="Atraso conta como presença. Ensaios cancelados ficam de fora."
+                />
+
+                <Exportar
+                    csv={exportarFrequencia({ query: filtros }).url}
+                    imprimir={imprimirFrequencia({ query: filtros }).url}
                 />
 
                 <form

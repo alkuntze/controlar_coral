@@ -3,11 +3,13 @@
 use App\Http\Controllers\AusenciaAvisadaController;
 use App\Http\Controllers\AvisoController;
 use App\Http\Controllers\CoralistaController;
+use App\Http\Controllers\DadosPessoaisController;
 use App\Http\Controllers\EnsaioController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\EventoEscalaController;
 use App\Http\Controllers\EventoPalcoController;
 use App\Http\Controllers\EventoSetlistController;
+use App\Http\Controllers\ExportacaoController;
 use App\Http\Controllers\FrequenciaController;
 use App\Http\Controllers\GrupoWhatsappController;
 use App\Http\Controllers\ImportacaoCoralistaController;
@@ -36,12 +38,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('coralistas/aniversariantes', [CoralistaController::class, 'aniversariantes'])->name('coralistas.aniversariantes');
     Route::get('coralistas/importar', [ImportacaoCoralistaController::class, 'create'])->name('coralistas.importar');
     Route::post('coralistas/importar', [ImportacaoCoralistaController::class, 'store'])->name('coralistas.importar.store');
+    Route::get('coralistas/exportar', [ExportacaoController::class, 'coralistasCsv'])->name('coralistas.exportar');
+    Route::get('coralistas/imprimir', [ExportacaoController::class, 'coralistasImpressao'])->name('coralistas.imprimir');
     Route::get('coralistas/importar/modelo', [ImportacaoCoralistaController::class, 'modelo'])->name('coralistas.importar.modelo');
 
     Route::resource('coralistas', CoralistaController::class)->except('destroy');
     Route::post('coralistas/{coralista}/situacao', [CoralistaController::class, 'mudarSituacao'])->name('coralistas.situacao');
     Route::post('coralistas/{coralista}/anonimizar', [CoralistaController::class, 'anonimizar'])->name('coralistas.anonimizar');
     Route::post('coralistas/{coralista}/acesso', [UsuarioController::class, 'storeParaLider'])->name('coralistas.acesso');
+    Route::get('coralistas/{coralista}/dados', DadosPessoaisController::class)->name('coralistas.dados');
     Route::get('coralistas/{coralista}/foto', [CoralistaController::class, 'foto'])->name('coralistas.foto');
 
     Route::get('naipes', [NaipeController::class, 'index'])->name('naipes.index');
@@ -53,6 +58,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('ensaios/{ensaio}/cancelar', [EnsaioController::class, 'cancelar'])->name('ensaios.cancelar');
     Route::post('ensaios/{ensaio}/chamada', [EnsaioController::class, 'salvarChamada'])->name('ensaios.chamada');
     Route::get('frequencia', FrequenciaController::class)->name('frequencia');
+    Route::get('frequencia/exportar', [ExportacaoController::class, 'frequenciaCsv'])->name('frequencia.exportar');
+    Route::get('frequencia/imprimir', [ExportacaoController::class, 'frequenciaImpressao'])->name('frequencia.imprimir');
 
     Route::get('ausencias', [AusenciaAvisadaController::class, 'index'])->name('ausencias.index');
     Route::post('ausencias', [AusenciaAvisadaController::class, 'store'])->name('ausencias.store');
@@ -71,6 +78,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('eventos/{evento}/confirmacao', [EventoEscalaController::class, 'confirmar'])->name('eventos.confirmacao');
     Route::get('eventos/{evento}/palco', [EventoPalcoController::class, 'show'])->name('eventos.palco.show');
     Route::put('eventos/{evento}/palco', [EventoPalcoController::class, 'update'])->name('eventos.palco.update');
+    Route::get('eventos/{evento}/exportar', [ExportacaoController::class, 'eventoCsv'])->name('eventos.exportar');
+    Route::get('eventos/{evento}/imprimir', [ExportacaoController::class, 'eventoImpressao'])->name('eventos.imprimir');
     Route::post('eventos/{evento}/palco/copiar', [EventoPalcoController::class, 'copiar'])->name('eventos.palco.copiar');
 
     Route::resource('avisos', AvisoController::class)->parameters(['avisos' => 'aviso']);
@@ -78,6 +87,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('whatsapp', [WhatsappController::class, 'index'])->name('whatsapp.index');
     Route::post('whatsapp/envios', [WhatsappController::class, 'registrar'])->name('whatsapp.envios.store');
+    Route::post('whatsapp/conversas', [WhatsappController::class, 'conversa'])->name('whatsapp.conversas.store');
     Route::resource('whatsapp/grupos', GrupoWhatsappController::class)
         ->except('show')
         ->names('whatsapp.grupos')

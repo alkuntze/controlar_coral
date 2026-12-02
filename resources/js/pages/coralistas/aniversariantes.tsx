@@ -1,8 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Cake, MessageCircle } from 'lucide-react';
+import { Cake } from 'lucide-react';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import {
     Table,
@@ -12,7 +11,9 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import WhatsappIndividual from '@/components/whatsapp-individual';
 import AppLayout from '@/layouts/app-layout';
+import { primeiroNome } from '@/lib/whatsapp';
 import { aniversariantes as rota, index, show } from '@/routes/coralistas';
 import type { BreadcrumbItem } from '@/types';
 
@@ -22,7 +23,8 @@ type Aniversariante = {
     dia: number;
     idade: number;
     naipe: string;
-    telefone: string | null;
+    /** Só com consentimento (LGPD). */
+    whatsapp: string | null;
     hoje: boolean;
 };
 
@@ -46,11 +48,8 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Aniversariantes', href: rota() },
 ];
 
-function linkParabens(a: Aniversariante): string {
-    const primeiroNome = a.nome.split(' ')[0];
-    const texto = `Feliz aniversário, ${primeiroNome}! 🎂 Que Deus abençoe sua vida. Um abraço de todo o coral!`;
-
-    return `https://wa.me/${a.telefone}?text=${encodeURIComponent(texto)}`;
+function parabens(a: Aniversariante): string {
+    return `Feliz aniversário, ${primeiroNome(a.nome)}! 🎂 Que Deus abençoe sua vida. Um abraço de todo o coral!`;
 }
 
 export default function Aniversariantes({
@@ -131,20 +130,14 @@ export default function Aniversariantes({
                                 <TableCell>{a.naipe}</TableCell>
                                 <TableCell>{a.idade} anos</TableCell>
                                 <TableCell className="text-right">
-                                    {a.telefone && (
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            asChild
+                                    {a.whatsapp && (
+                                        <WhatsappIndividual
+                                            coralistaId={a.id}
+                                            telefone={a.whatsapp}
+                                            texto={parabens(a)}
                                         >
-                                            <a
-                                                href={linkParabens(a)}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                            >
-                                                <MessageCircle /> Parabenizar
-                                            </a>
-                                        </Button>
+                                            Parabenizar
+                                        </WhatsappIndividual>
                                     )}
                                 </TableCell>
                             </TableRow>

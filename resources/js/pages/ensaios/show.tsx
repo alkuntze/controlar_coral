@@ -5,6 +5,7 @@ import {
     CheckCheck,
     Clock,
     MapPin,
+    MessageCircle,
     Pencil,
     Trash2,
 } from 'lucide-react';
@@ -27,6 +28,7 @@ import {
     edit,
     index,
 } from '@/routes/ensaios';
+import { index as whatsapp } from '@/routes/whatsapp';
 import type { BreadcrumbItem } from '@/types';
 
 type Status = 'presente' | 'atraso' | 'falta' | 'falta_justificada';
@@ -59,7 +61,27 @@ type Props = {
     podeEditar: boolean;
     podeExcluir: boolean;
     podeFazerChamada: boolean;
+    podeEnviarWhatsapp: boolean;
 };
+
+/** Lembrete (ou aviso de cancelamento) pronto para o grupo do coral. */
+function mensagemEnsaio(ensaio: Ensaio): string {
+    const data = formatarDataComDia(ensaio.data);
+
+    if (ensaio.cancelado) {
+        return `❌ *Ensaio cancelado*\nO ensaio de ${data} não vai acontecer.`;
+    }
+
+    return [
+        '🎵 *Lembrete de ensaio*',
+        `📅 ${data}`,
+        `⏰ ${formatarHorario(ensaio.hora_inicio, ensaio.hora_fim)}`,
+        ensaio.local ? `📍 ${ensaio.local}` : null,
+        ensaio.observacoes ? `\n${ensaio.observacoes}` : null,
+    ]
+        .filter(Boolean)
+        .join('\n');
+}
 
 const opcoes: {
     valor: Status;
@@ -104,6 +126,7 @@ export default function EnsaioShow({
     podeEditar,
     podeExcluir,
     podeFazerChamada,
+    podeEnviarWhatsapp,
 }: Props) {
     // Quem avisou ausência já vem como falta justificada, se ainda não tem chamada.
     const inicial = useMemo<Marcacoes>(
@@ -231,6 +254,27 @@ export default function EnsaioShow({
                             </Badge>
                         )}
                     </div>
+
+                    {podeEnviarWhatsapp && (
+                        <Button
+                            asChild
+                            className="bg-green-600 text-white hover:bg-green-700"
+                        >
+                            <Link
+                                href={whatsapp({
+                                    query: {
+                                        texto: mensagemEnsaio(ensaio),
+                                        ref: `ensaio:${ensaio.id}`,
+                                    },
+                                })}
+                            >
+                                <MessageCircle />{' '}
+                                {ensaio.cancelado
+                                    ? 'Avisar o cancelamento'
+                                    : 'Lembrete no WhatsApp'}
+                            </Link>
+                        </Button>
+                    )}
 
                     {podeEditar && (
                         <div className="flex flex-wrap gap-2">

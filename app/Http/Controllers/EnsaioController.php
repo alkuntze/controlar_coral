@@ -8,6 +8,7 @@ use App\Http\Requests\Ensaios\EnsaioRequest;
 use App\Models\AusenciaAvisada;
 use App\Models\Coralista;
 use App\Models\Ensaio;
+use App\Models\GrupoWhatsapp;
 use App\Models\Naipe;
 use App\Models\Presenca;
 use Illuminate\Database\Eloquent\Builder;
@@ -118,6 +119,7 @@ class EnsaioController extends Controller
             'podeEditar' => $user->can('update', $ensaio),
             'podeExcluir' => $user->can('delete', $ensaio),
             'podeFazerChamada' => $user->can('chamada', $ensaio),
+            'podeEnviarWhatsapp' => $user->can('enviar', GrupoWhatsapp::class),
         ]);
     }
 

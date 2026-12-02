@@ -16,20 +16,24 @@ import {
     X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import Exportar from '@/components/exportar';
 import StatusObraBadge from '@/components/status-obra-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import WhatsappIndividual from '@/components/whatsapp-individual';
 import AppLayout from '@/layouts/app-layout';
 import { avisarErro, avisarSucesso, confirmar } from '@/lib/alertas';
 import { formatarDataComDia } from '@/lib/formatos';
 import { normalizar } from '@/lib/texto';
 import { cn } from '@/lib/utils';
-import { copiarTexto } from '@/lib/whatsapp';
+import { copiarTexto, primeiroNome } from '@/lib/whatsapp';
 import {
     confirmacao as rotaConfirmacao,
     destroy,
     edit,
+    exportar as exportarEscala,
+    imprimir as imprimirEvento,
     index,
     setlist as rotaSetlist,
 } from '@/routes/eventos';
@@ -68,6 +72,8 @@ type Escalado = {
     naipe_id: number;
     subnaipe: string | null;
     confirmacao: Confirmacao;
+    /** Telefone, se pode receber mensagem individual (consentimento + permissão). */
+    whatsapp: string | null;
 };
 
 type Confirmacao = 'pendente' | 'confirmado' | 'recusado';
@@ -205,10 +211,12 @@ export default function EventoShow({
                         <ul className="space-y-1 text-sm text-muted-foreground">
                             <li className="flex items-center gap-2">
                                 <CalendarDays className="size-4" />
-                                <span className="capitalize">
-                                    {formatarDataComDia(evento.data)}
-                                </span>{' '}
-                                às {evento.hora_inicio}
+                                <span>
+                                    <span className="capitalize">
+                                        {formatarDataComDia(evento.data)}
+                                    </span>{' '}
+                                    às {evento.hora_inicio}
+                                </span>
                             </li>
                             {evento.horario_chegada && (
                                 <li className="flex items-center gap-2">
@@ -271,6 +279,11 @@ export default function EventoShow({
                     </div>
                 </div>
 
+                <Exportar
+                    csv={exportarEscala(evento.id).url}
+                    imprimir={imprimirEvento(evento.id).url}
+                />
+
                 {evento.observacoes && (
                     <p className="rounded-lg border bg-muted/40 p-3 text-sm whitespace-pre-line">
                         {evento.observacoes}
@@ -286,6 +299,9 @@ export default function EventoShow({
 
                 <Escala
                     eventoId={evento.id}
+                    pergunta={(nome) =>
+                        `Olá, ${primeiroNome(nome)}! Você confirma presença em *${evento.titulo}*, ${formatarDataComDia(evento.data)} às ${evento.hora_inicio}${evento.horario_chegada ? ` (chegada do coral às ${evento.horario_chegada})` : ''}${evento.local ? `, em ${evento.local}` : ''}? 🎶`
+                    }
                     escala={escala}
                     naipes={naipes}
                     confirmacoes={confirmacoes}
@@ -537,6 +553,7 @@ function Setlist({
 
 function Escala({
     eventoId,
+    pergunta,
     escala: inicial,
     naipes,
     confirmacoes,
@@ -544,6 +561,8 @@ function Escala({
     naipeConfirmavel,
 }: {
     eventoId: number;
+    /** Mensagem para perguntar a confirmação no WhatsApp. */
+    pergunta: (nome: string) => string;
     escala: Escalado[];
     naipes: Naipe[];
     confirmacoes: Props['confirmacoes'];
@@ -645,6 +664,21 @@ function Escala({
                                                     </span>
                                                 )}
                                             </span>
+                                            {editavel &&
+                                                atual === 'pendente' &&
+                                                e.whatsapp && (
+                                                    <WhatsappIndividual
+                                                        coralistaId={
+                                                            e.coralista_id
+                                                        }
+                                                        telefone={e.whatsapp}
+                                                        texto={pergunta(e.nome)}
+                                                        referencia={`evento:${eventoId}`}
+                                                        className="ml-auto"
+                                                    >
+                                                        Perguntar
+                                                    </WhatsappIndividual>
+                                                )}
                                             {editavel ? (
                                                 <div
                                                     role="radiogroup"

@@ -36,12 +36,7 @@ class CoralistaController extends Controller
 
         $coralistas = Coralista::query()
             ->with(['naipe:id,nome,sigla', 'subnaipe:id,nome', 'naipeLiderado:id,lider_coralista_id'])
-            ->naoAnonimizados()
-            // Chefe de naipe só vê o próprio naipe.
-            ->when($user->isChefeNaipe(), fn ($q) => $q->where('naipe_id', $user->naipeLideradoId()))
-            ->when($filtros['naipe'], fn ($q, $naipe) => $q->where('naipe_id', $naipe))
-            ->when($filtros['situacao'], fn ($q, $situacao) => $q->where('situacao', $situacao))
-            ->when($filtros['busca'], fn ($q, $busca) => $q->whereLike('nome', "%{$busca}%"))
+            ->filtrados($user, $filtros)
             ->orderBy('nome')
             ->paginate(25)
             ->withQueryString()
@@ -87,7 +82,8 @@ class CoralistaController extends Controller
                 'dia' => $c->data_nascimento->day,
                 'idade' => now()->year - $c->data_nascimento->year,
                 'naipe' => $c->naipe->nome,
-                'telefone' => $c->telefone,
+                // Só com consentimento (LGPD) e para quem pode falar com ele.
+                'whatsapp' => $c->aceitaWhatsapp() && $user->can('contatar', $c) ? $c->telefone : null,
                 'hoje' => $c->data_nascimento->isBirthday(today()),
             ]);
 
@@ -144,6 +140,7 @@ class CoralistaController extends Controller
                 'consentimento_em' => $coralista->consentimento_em?->format('d/m/Y H:i'),
                 'anonimizado' => $coralista->anonimizado(),
                 'lidera' => $coralista->naipeLiderado?->nome,
+                'whatsapp' => $coralista->aceitaWhatsapp() && $user->can('contatar', $coralista) ? $coralista->telefone : null,
             ],
             // Acesso ao sistema: só o administrador vê e concede.
             'acesso' => $user->can('create', User::class) ? [

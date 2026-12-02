@@ -21,6 +21,11 @@ class EventoEscala extends Model
         ];
     }
 
+    public function evento(): BelongsTo
+    {
+        return $this->belongsTo(Evento::class);
+    }
+
     public function coralista(): BelongsTo
     {
         return $this->belongsTo(Coralista::class);

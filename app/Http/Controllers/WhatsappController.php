@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Canal;
+use App\Models\Coralista;
 use App\Models\Envio;
 use App\Models\GrupoWhatsapp;
 use Illuminate\Database\Eloquent\Model;
@@ -31,14 +32,14 @@ class WhatsappController extends Controller
             'referencia' => $this->referencia((string) $request->query('ref', '')) ? $request->query('ref') : null,
             'grupos' => GrupoWhatsapp::ativos()->orderBy('nome')->get(['id', 'nome', 'descricao', 'link_convite']),
             'envios' => Envio::query()
-                ->with(['grupo:id,nome', 'user:id,name'])
+                ->with(['grupo:id,nome', 'coralista:id,nome', 'user:id,name'])
                 ->where('canal', Canal::Whatsapp)
                 ->latest()
                 ->limit(20)
                 ->get()
                 ->map(fn (Envio $e) => [
                     'id' => $e->id,
-                    'grupo' => $e->grupo?->nome,
+                    'grupo' => $e->grupo?->nome ?? ($e->coralista ? "Conversa com {$e->coralista->nome}" : null),
                     'texto' => $e->texto,
                     'por' => $e->user?->name,
                     'em' => $e->created_at->format('d/m/Y H:i'),
@@ -73,10 +74,44 @@ class WhatsappController extends Controller
         return back()->with('sucesso', "Mensagem copiada. Cole no grupo {$envio->grupo->nome} e envie.");
     }
 
-    /** "aviso:3" ou "evento:5" → o registro, se existir. */
+    /**
+     * Conversa individual (wa.me): o navegador abre o WhatsApp do coralista com o texto pronto;
+     * aqui só registramos. Exige telefone e consentimento (LGPD), como o e-mail dos avisos.
+     */
+    public function conversa(Request $request): RedirectResponse
+    {
+        $dados = $request->validate([
+            'coralista_id' => ['required', 'integer'],
+            'texto' => ['required', 'string', 'max:5000'],
+            'referencia' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        $coralista = Coralista::findOrFail($dados['coralista_id']);
+        Gate::authorize('contatar', $coralista);
+        abort_unless($coralista->aceitaWhatsapp(), 422, 'Coralista sem WhatsApp ou sem consentimento.');
+
+        $envio = new Envio([
+            'canal' => Canal::Whatsapp,
+            'coralista_id' => $coralista->id,
+            'texto' => $dados['texto'],
+            'user_id' => $request->user()->id,
+        ]);
+
+        $origem = $this->referencia((string) ($dados['referencia'] ?? ''));
+
+        if ($origem && $request->user()->can('view', $origem)) {
+            $envio->enviavel()->associate($origem);
+        }
+
+        $envio->save();
+
+        return back();
+    }
+
+    /** "aviso:3", "evento:5" ou "ensaio:7" → o registro, se existir. */
     private function referencia(string $ref): ?Model
     {
-        if (! preg_match('/^(aviso|evento):(\d+)$/', $ref, $m)) {
+        if (! preg_match('/^(aviso|evento|ensaio):(\d+)$/', $ref, $m)) {
             return null;
         }
 

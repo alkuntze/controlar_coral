@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Plus, Search, Upload } from 'lucide-react';
 import { useState } from 'react';
+import Exportar from '@/components/exportar';
 import Heading from '@/components/heading';
 import LiderBadge from '@/components/lider-badge';
 import Paginacao from '@/components/paginacao';
@@ -20,7 +21,14 @@ import {
 } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { formatarTelefone } from '@/lib/formatos';
-import { create, importar, index, show } from '@/routes/coralistas';
+import {
+    create,
+    exportar,
+    imprimir,
+    importar,
+    index,
+    show,
+} from '@/routes/coralistas';
 import type { BreadcrumbItem } from '@/types';
 
 type Linha = {
@@ -89,6 +97,11 @@ export default function CoralistasIndex({
                         </div>
                     )}
                 </div>
+
+                <Exportar
+                    csv={exportar({ query: filtros }).url}
+                    imprimir={imprimir({ query: filtros }).url}
+                />
 
                 <form
                     className="flex flex-wrap gap-3"

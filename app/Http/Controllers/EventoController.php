@@ -116,6 +116,9 @@ class EventoController extends Controller
                     'naipe_id' => $e->coralista->naipe_id,
                     'subnaipe' => $e->coralista->subnaipe?->nome,
                     'confirmacao' => $e->confirmacao->value,
+                    // Para perguntar no WhatsApp: só com consentimento e para quem pode falar com a pessoa.
+                    'whatsapp' => $e->coralista->aceitaWhatsapp() && $user->can('contatar', $e->coralista)
+                        ? $e->coralista->telefone : null,
                 ])
                 ->sortBy('nome', SORT_NATURAL | SORT_FLAG_CASE)
                 ->values(),
