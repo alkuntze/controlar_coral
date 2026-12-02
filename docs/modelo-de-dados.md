@@ -1,6 +1,6 @@
 # Modelo de dados da V1
 
-Este documento lista as 21 tabelas da V1 do Gestão de Coral, para PostgreSQL.
+Este documento lista as 20 tabelas da V1 do Gestão de Coral, para PostgreSQL.
 Cada entrega cria as migrations das suas tabelas a partir dele (ver [Tabelas por entrega](#tabelas-por-entrega)).
 
 Fontes: [CLAUDE.md](../CLAUDE.md) e o [documento de funcionalidades](https://claude.ai/artifact/H8qPJuB6R5qMMTyYJjdcsm).
@@ -13,8 +13,8 @@ Fontes: [CLAUDE.md](../CLAUDE.md) e o [documento de funcionalidades](https://cla
   (por exemplo, `planos_cobranca` e `cobrancas (coralista_id, competencia, valor, vencimento, pago_em)`).
 - **Valor atual + histórico.** O naipe e a situação atuais ficam em `coralistas`, para facilitar as consultas.
   Cada troca também grava uma linha em `coralista_naipes` ou `coralista_situacoes`, na mesma transação.
-- **Agenda materializada.** Uma `recorrencia` gera as linhas de `ensaios` ou `eventos` à frente (por exemplo, 12 semanas),
-  por comando agendado. A chamada, a escala e o setlist sempre se ligam a uma ocorrência concreta.
+- **Sem recorrência automática** (decidido em 2026-12-02). Ensaios, cultos, missas e apresentações são cadastrados
+  um a um pelo administrador ou pelo regente. Não há tabela de recorrência nem geração de datas.
 - **Exclusão pela LGPD = anonimização.** Os dados pessoais são apagados e o registro continua, para não distorcer
   o % de presença nem as escalas antigas.
 - **Links públicos por token.** Os coralistas não fazem login, então partitura e kit de áudio têm um link permanente
@@ -47,8 +47,6 @@ erDiagram
     coralistas ||--o{ evento_escalas : ""
     coralistas ||--o{ evento_posicoes : ""
 
-    recorrencias |o--o{ ensaios : gera
-    recorrencias |o--o{ eventos : gera
     ensaios ||--o{ presencas : chamada
 
     obras ||--o{ obra_arquivos : ""
@@ -76,13 +74,20 @@ erDiagram
 | `perfil` | string | enum `Perfil`: `admin`, `regente`, `chefe_naipe` |
 | `naipe_id` | FK null → `naipes` | Obrigatório quando `perfil = chefe_naipe`: limita a chamada e os avisos ao naipe |
 | `ativo` | boolean, default true | Usuário inativo não faz login |
+| `coralista_id` | FK null, único → `coralistas` | O usuário também canta no coral (comum para o chefe de naipe) |
+| `master` | boolean, default false | Administrador master. Só um usuário pode ter `true` (índice único parcial `WHERE master`) |
 
 O cadastro público (`/register`) do starter kit deve ser desligado: quem cria usuários é o administrador.
 
 Já implementado: `perfil` e `ativo` (migration `2026_12_02_000001`), o enum `App\Enums\Perfil` e o acesso total do
 administrador (`Gate::before` em `AppServiceProvider`). O administrador master é criado por `AdminSeeder`
 (`php artisan db:seed`) com `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `.env`. Sem senha definida, o seeder
-gera uma e a mostra uma única vez. Rodar de novo não troca a senha. Falta a coluna `naipe_id`, que depende de `naipes`.
+gera uma e a mostra uma única vez. Rodar de novo não troca a senha. Faltam as colunas `naipe_id`, `coralista_id` e `master`
+(as duas primeiras dependem de `naipes` e `coralistas`).
+
+**Proteção do master** (decidido em 2026-12-02): ninguém pode rebaixar, desativar ou excluir o administrador master,
+nem outro administrador nem ele mesmo (para o sistema nunca ficar sem acesso). Ele pode alterar nome, e-mail e senha.
+A regra fica numa Policy de `User`, e a exclusão de conta em Configurações também a respeita. O `AdminSeeder` marca `master = true`.
 
 ### Coralistas e naipes
 
@@ -145,27 +150,11 @@ gera uma e a mostra uma única vez. Rodar de novo não troca a senha. Falta a co
 
 ### Agenda: ensaios e presença
 
-**`recorrencias`**: regra que gera ensaios ou celebrações semanais.
-
-| Coluna | Tipo | Observação |
-|---|---|---|
-| `tipo` | string | enum `TipoRecorrencia`: `ensaio`, `celebracao` |
-| `titulo` | string | "Ensaio geral", "Missa das 10h" |
-| `dia_semana` | smallint | 0 = domingo … 6 = sábado |
-| `hora_inicio` | time | |
-| `hora_fim` | time null | |
-| `local` | string null | |
-| `vigencia_inicio` | date | |
-| `vigencia_fim` | date null | Null = sem fim |
-
-Mudar uma recorrência altera só as ocorrências futuras que ainda não têm chamada ou escala.
-
 **`ensaios`**
 
 | Coluna | Tipo | Observação |
 |---|---|---|
-| `recorrencia_id` | FK null → `recorrencias` | Null = ensaio avulso |
-| `data` | date | Única por recorrência |
+| `data` | date | |
 | `hora_inicio` | time | |
 | `hora_fim` | time null | |
 | `local` | string null | |
@@ -183,7 +172,8 @@ Mudar uma recorrência altera só as ocorrências futuras que ainda não têm ch
 | `user_id` | FK null → `users` | Quem fez a chamada |
 
 O % de presença é calculado na consulta, sem coluna armazenada: (presente + atraso) / ensaios não cancelados com chamada.
-A regra de contar o atraso como presença é uma premissa a confirmar com o regente.
+O atraso conta como presença no % (decidido em 2026-12-02), mas continua registrado como `atraso`:
+o painel do regente mostra quem está chegando atrasado (ver [Sem tabela própria](#sem-tabela-própria)).
 
 **`ausencias_avisadas`**: lançadas pela diretoria antes do ensaio.
 
@@ -243,7 +233,6 @@ Busca: extensão `pg_trgm` + índice GIN em `titulo`, `compositor` e `arranjador
 | Coluna | Tipo | Observação |
 |---|---|---|
 | `tipo` | string | enum `TipoEvento`: `celebracao`, `apresentacao` |
-| `recorrencia_id` | FK null → `recorrencias` | Celebração gerada pela recorrência |
 | `titulo` | string | |
 | `data` | date | |
 | `hora_inicio` | time | |
@@ -314,7 +303,8 @@ Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
 
 ### Sem tabela própria
 
-- **Painel do regente:** próximos ensaios e eventos, presença recente, confirmações pendentes. São consultas.
+- **Painel do regente:** próximos ensaios e eventos, presença recente, confirmações pendentes e **atrasos**:
+  quem teve `atraso` nos **últimos 3 ensaios** realizados (não cancelados), com a quantidade, do maior para o menor. São consultas.
 - **Aniversariantes, exportação CSV/PDF:** consultas.
 - **Backup:** rotina de infraestrutura (`pg_dump` agendado), fora do banco.
 
@@ -322,8 +312,8 @@ Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
 
 | Entrega | Tabelas |
 |---|---|
-| 1. Base | `users` (colunas novas), `naipes`, `subnaipes`, `coralistas`, `coralista_naipes`, `coralista_situacoes` |
-| 2. Ensaios | `recorrencias`, `ensaios`, `presencas`, `ausencias_avisadas` |
+| 1. Base | `users` (`naipe_id`, `coralista_id`, `master`), `naipes`, `subnaipes`, `coralistas`, `coralista_naipes`, `coralista_situacoes` |
+| 2. Ensaios | `ensaios`, `presencas`, `ausencias_avisadas` |
 | 3. Repertório | `obras`, `ocasioes`, `obra_ocasiao`, `obra_arquivos` |
 | 4. Eventos e avisos | `eventos`, `evento_obras`, `evento_escalas`, `evento_posicoes`, `avisos`, `aviso_naipe` |
 | 5. WhatsApp | `envios` |
@@ -332,6 +322,5 @@ A exportação CSV/PDF e a LGPD não criam tabelas novas: as colunas de consenti
 
 ## Em aberto
 
-- O atraso conta como presença no %? (premissa atual: sim)
-- O chefe de naipe pode ser também um coralista? Se sim, falta a FK `users.coralista_id`.
-- Quantas semanas à frente as recorrências devem gerar? (premissa: 12)
+- Painel de atrasos: a partir de quantos atrasos (nos últimos 3 ensaios) destacar alguém?
+  Premissa: lista quem teve pelo menos 1 e destaca quem atrasou em 2 ou mais.

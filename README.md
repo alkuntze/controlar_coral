@@ -1,25 +1,28 @@
-# Laravel + React Starter Kit
+# Gestão de Coral
 
-## Introduction
+Sistema web para a regência e a diretoria de um coral de igreja gerenciarem coralistas, ensaios, repertório e celebrações.
 
-Our React starter kit provides a robust, modern starting point for building Laravel applications with a React frontend using [Inertia](https://inertiajs.com).
+- Escopo, stack e ambiente Docker: [CLAUDE.md](CLAUDE.md)
+- Modelo de dados da V1: [docs/modelo-de-dados.md](docs/modelo-de-dados.md)
 
-Inertia allows you to build modern, single-page React applications using classic server-side routing and controllers. This lets you enjoy the frontend power of React combined with the incredible backend productivity of Laravel and lightning-fast Vite compilation.
+## Primeiros passos
 
-This React starter kit utilizes React 19, TypeScript, Tailwind, and the [shadcn/ui](https://ui.shadcn.com) and [radix-ui](https://www.radix-ui.com) component libraries.
+Os comandos rodam dentro do container `php-community-web-1`, no diretório `/var/www/controlar_coral`:
 
-## Official Documentation
+```bash
+docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_coral php-community-web-1 sh -c '
+  composer install &&
+  npm install &&
+  php artisan migrate &&
+  php artisan db:seed &&
+  npm run build'
+```
 
-Documentation for all Laravel starter kits can be found on the [Laravel website](https://laravel.com/docs/starter-kits).
+O `db:seed` cria o administrador master com os dados `ADMIN_*` do `.env`.
+Acesse http://localhost:8090.
 
-## Contributing
+## Testes
 
-Thank you for considering contributing to our starter kit! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## License
-
-The Laravel + React starter kit is open-sourced software licensed under the MIT license.
+```bash
+docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_coral php-community-web-1 php artisan test
+```
