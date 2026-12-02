@@ -38,5 +38,8 @@ Idioma do produto e do código voltado ao usuário: português (pt-BR).
 ## Fora da V1 (não implementar ainda)
 Financeiro, acesso dos coralistas, API oficial do WhatsApp, push, Pix, logística de viagem, ingressos, vários corais.
 
+## Modelo de dados
+[docs/modelo-de-dados.md](docs/modelo-de-dados.md): tabelas da V1, convenções (nomes em português, enums PHP em vez de enum do PostgreSQL) e quais tabelas cada entrega cria.
+
 ## Documento completo de funcionalidades
 https://claude.ai/artifact/H8qPJuB6R5qMMTyYJjdcsm
