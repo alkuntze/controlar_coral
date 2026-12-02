@@ -167,6 +167,7 @@ A regra fica no model `User` (vale para qualquer caminho do código). Não exist
 |---|---|---|
 | `ensaio_id` | FK → `ensaios` | |
 | `coralista_id` | FK → `coralistas` | |
+| `naipe_id` | FK → `naipes` | Naipe do coralista no dia da chamada: o % por naipe não muda se ele trocar de naipe depois |
 | `status` | string | enum `StatusPresenca`: `presente`, `falta`, `falta_justificada`, `atraso` |
 | `observacao` | string null | |
 | `user_id` | FK null → `users` | Quem fez a chamada |
@@ -186,6 +187,12 @@ o painel do regente mostra quem está chegando atrasado (ver [Sem tabela própri
 | `user_id` | FK null → `users` | |
 
 Ao abrir a chamada, quem tem ausência cobrindo a data já vem marcado como `falta_justificada`.
+Se a ausência for lançada depois da chamada, as `falta` já registradas no período passam a `falta_justificada`.
+
+Regras da chamada:
+- só a partir do dia do ensaio e nunca em ensaio cancelado;
+- a lista traz os coralistas ativos, mais quem já tem registro naquele ensaio;
+- ensaio com chamada não pode ser excluído, só cancelado (senão a frequência muda sem rastro).
 
 ### Repertório
 
@@ -316,6 +323,9 @@ Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
 | Ver coralistas e aniversariantes | Todos | Todos | Só do próprio naipe |
 | Cadastrar, editar, importar CSV, mudar situação, excluir dados (LGPD) | Sim | Sim | Não |
 | Subnaipes (criar, remover) | Sim | Sim | Só ver |
+| Ensaios (cadastrar, editar, cancelar, excluir) | Sim | Sim | Só ver |
+| Chamada e ausências avisadas | Todos | Todos | Só do próprio naipe |
+| Frequência e painel | Todos | Todos | Só do próprio naipe |
 
 O administrador passa em qualquer permissão (`Gate::before`). As regras ficam em `app/Policies`.
 O master tem a proteção extra descrita em [Acesso](#acesso).

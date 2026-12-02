@@ -1,0 +1,207 @@
+import { Head, router } from '@inertiajs/react';
+import DataInput from '@/components/data-input';
+import Heading from '@/components/heading';
+import Percentual from '@/components/percentual';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
+import type { Opcao } from '@/components/ui/native-select';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import AppLayout from '@/layouts/app-layout';
+import { frequencia } from '@/routes';
+import type { BreadcrumbItem } from '@/types';
+
+type Totais = {
+    total: number;
+    presentes: number;
+    atrasos: number;
+    faltas: number;
+    justificadas: number;
+    percentual: number;
+};
+
+type Props = {
+    filtros: { de: string; ate: string; naipe: string };
+    ensaios: number;
+    porNaipe: (Totais & { naipe_id: number; naipe: string })[];
+    porCoralista: (Totais & {
+        coralista_id: number;
+        nome: string;
+        naipe: string | null;
+    })[];
+    naipes: Opcao[];
+};
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Frequência', href: frequencia() },
+];
+
+function Colunas() {
+    return (
+        <>
+            <TableHead className="text-right">P</TableHead>
+            <TableHead className="text-right">A</TableHead>
+            <TableHead className="text-right">F</TableHead>
+            <TableHead className="text-right">FJ</TableHead>
+            <TableHead>Presença</TableHead>
+        </>
+    );
+}
+
+function Celulas({ l }: { l: Totais }) {
+    return (
+        <>
+            <TableCell className="text-right tabular-nums">
+                {l.presentes}
+            </TableCell>
+            <TableCell className="text-right tabular-nums">
+                {l.atrasos}
+            </TableCell>
+            <TableCell className="text-right tabular-nums">
+                {l.faltas}
+            </TableCell>
+            <TableCell className="text-right tabular-nums">
+                {l.justificadas}
+            </TableCell>
+            <TableCell>
+                <Percentual valor={l.percentual} />
+            </TableCell>
+        </>
+    );
+}
+
+export default function Frequencia({
+    filtros,
+    ensaios,
+    porNaipe,
+    porCoralista,
+    naipes,
+}: Props) {
+    const filtrar = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const dados = Object.fromEntries(new FormData(e.currentTarget));
+        router.get(frequencia().url, dados, { preserveState: true });
+    };
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="Frequência" />
+
+            <div className="max-w-4xl space-y-6 p-4">
+                <Heading
+                    title="Frequência"
+                    description="Atraso conta como presença. Ensaios cancelados ficam de fora."
+                />
+
+                <form
+                    key={`${filtros.de}-${filtros.ate}`}
+                    onSubmit={filtrar}
+                    className="grid gap-4 sm:grid-cols-4 sm:items-end"
+                >
+                    <div className="grid gap-2">
+                        <Label htmlFor="de">De</Label>
+                        <DataInput
+                            id="de"
+                            name="de"
+                            defaultValue={filtros.de}
+                        />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="ate">Até</Label>
+                        <DataInput
+                            id="ate"
+                            name="ate"
+                            defaultValue={filtros.ate}
+                        />
+                    </div>
+                    {naipes.length > 0 && (
+                        <div className="grid gap-2">
+                            <Label htmlFor="naipe">Naipe</Label>
+                            <NativeSelect
+                                id="naipe"
+                                name="naipe"
+                                vazio="Todos"
+                                opcoes={naipes}
+                                defaultValue={filtros.naipe}
+                            />
+                        </div>
+                    )}
+                    <Button type="submit">Filtrar</Button>
+                </form>
+
+                <p className="text-sm text-muted-foreground">
+                    {ensaios === 0
+                        ? 'Nenhum ensaio com chamada no período.'
+                        : `${ensaios} ensaio(s) com chamada no período.`}
+                </p>
+
+                {porNaipe.length > 0 && (
+                    <section className="space-y-3">
+                        <h3 className="font-medium">Por naipe</h3>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Naipe</TableHead>
+                                    <Colunas />
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {porNaipe.map((l) => (
+                                    <TableRow key={l.naipe_id}>
+                                        <TableCell className="font-medium">
+                                            {l.naipe}
+                                        </TableCell>
+                                        <Celulas l={l} />
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </section>
+                )}
+
+                {porCoralista.length > 0 && (
+                    <section className="space-y-3">
+                        <h3 className="font-medium">
+                            Por coralista{' '}
+                            <span className="text-sm font-normal text-muted-foreground">
+                                (menor presença primeiro)
+                            </span>
+                        </h3>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Coralista</TableHead>
+                                    <Colunas />
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {porCoralista.map((l) => (
+                                    <TableRow key={l.coralista_id}>
+                                        <TableCell>
+                                            <span className="font-medium">
+                                                {l.nome}
+                                            </span>
+                                            {l.naipe && (
+                                                <span className="ml-2 text-xs text-muted-foreground">
+                                                    {l.naipe}
+                                                </span>
+                                            )}
+                                        </TableCell>
+                                        <Celulas l={l} />
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </section>
+                )}
+            </div>
+        </AppLayout>
+    );
+}

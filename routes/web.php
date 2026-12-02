@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\AusenciaAvisadaController;
 use App\Http\Controllers\CoralistaController;
+use App\Http\Controllers\EnsaioController;
+use App\Http\Controllers\FrequenciaController;
 use App\Http\Controllers\ImportacaoCoralistaController;
 use App\Http\Controllers\NaipeController;
+use App\Http\Controllers\PainelController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', PainelController::class)->name('dashboard');
 
     // Antes do resource, para "aniversariantes" e "importar" não serem lidos como {coralista}.
     Route::get('coralistas/aniversariantes', [CoralistaController::class, 'aniversariantes'])->name('coralistas.aniversariantes');
@@ -26,6 +30,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('naipes', [NaipeController::class, 'index'])->name('naipes.index');
     Route::post('naipes/{naipe}/subnaipes', [NaipeController::class, 'storeSubnaipe'])->name('naipes.subnaipes.store');
     Route::delete('subnaipes/{subnaipe}', [NaipeController::class, 'destroySubnaipe'])->name('subnaipes.destroy');
+
+    Route::resource('ensaios', EnsaioController::class)->parameters(['ensaios' => 'ensaio']);
+    Route::post('ensaios/{ensaio}/cancelar', [EnsaioController::class, 'cancelar'])->name('ensaios.cancelar');
+    Route::post('ensaios/{ensaio}/chamada', [EnsaioController::class, 'salvarChamada'])->name('ensaios.chamada');
+    Route::get('frequencia', FrequenciaController::class)->name('frequencia');
+
+    Route::get('ausencias', [AusenciaAvisadaController::class, 'index'])->name('ausencias.index');
+    Route::post('ausencias', [AusenciaAvisadaController::class, 'store'])->name('ausencias.store');
+    Route::delete('ausencias/{ausencia}', [AusenciaAvisadaController::class, 'destroy'])->name('ausencias.destroy');
 
     Route::resource('usuarios', UsuarioController::class)
         ->except('show')

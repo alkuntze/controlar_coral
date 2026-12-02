@@ -61,6 +61,16 @@ class Coralista extends Model
         return $this->hasMany(CoralistaSituacao::class)->orderByDesc('inicio')->orderByDesc('id');
     }
 
+    public function presencas(): HasMany
+    {
+        return $this->hasMany(Presenca::class);
+    }
+
+    public function ausenciasAvisadas(): HasMany
+    {
+        return $this->hasMany(AusenciaAvisada::class);
+    }
+
     /** Usuário do sistema ligado a este coralista (ex.: chefe de naipe que também canta). */
     public function usuario(): HasOne
     {

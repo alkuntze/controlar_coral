@@ -1,5 +1,14 @@
 import { Link } from '@inertiajs/react';
-import { Cake, LayoutGrid, Music, UserCog, Users } from 'lucide-react';
+import {
+    CalendarDays,
+    ChartBar,
+    Cake,
+    LayoutGrid,
+    Music,
+    UserCog,
+    UserX,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,8 +22,10 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { usePermissoes } from '@/hooks/use-permissoes';
-import { dashboard } from '@/routes';
+import { dashboard, frequencia } from '@/routes';
+import { index as ausenciasIndex } from '@/routes/ausencias';
 import { aniversariantes, index as coralistasIndex } from '@/routes/coralistas';
+import { index as ensaiosIndex } from '@/routes/ensaios';
 import { index as naipesIndex } from '@/routes/naipes';
 import { index as usuariosIndex } from '@/routes/usuarios';
 import type { NavItem } from '@/types';
@@ -24,6 +35,17 @@ export function AppSidebar() {
 
     const mainNavItems: NavItem[] = [
         { title: 'Painel', href: dashboard(), icon: LayoutGrid },
+        ...(permissoes.veEnsaios
+            ? [
+                  {
+                      title: 'Ensaios',
+                      href: ensaiosIndex(),
+                      icon: CalendarDays,
+                  },
+                  { title: 'Ausências', href: ausenciasIndex(), icon: UserX },
+                  { title: 'Frequência', href: frequencia(), icon: ChartBar },
+              ]
+            : []),
         ...(permissoes.veCoralistas
             ? [
                   { title: 'Coralistas', href: coralistasIndex(), icon: Users },

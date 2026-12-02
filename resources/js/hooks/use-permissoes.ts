@@ -15,5 +15,7 @@ export function usePermissoes() {
         gerenciaUsuarios: admin,
         gerenciaCoralistas: admin || regente,
         veCoralistas: admin || regente || chefeNaipe,
+        gerenciaEnsaios: admin || regente,
+        veEnsaios: admin || regente || chefeNaipe,
     };
 }
