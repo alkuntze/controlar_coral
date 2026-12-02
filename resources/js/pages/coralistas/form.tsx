@@ -1,5 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
+import DataInput from '@/components/data-input';
+import FotoInput from '@/components/foto-input';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -116,12 +118,11 @@ export default function CoralistaForm({ coralista, naipes, situacoes }: Props) {
                                     <Label htmlFor="data_nascimento">
                                         Data de nascimento
                                     </Label>
-                                    <Input
+                                    <DataInput
                                         id="data_nascimento"
                                         name="data_nascimento"
-                                        type="date"
                                         defaultValue={
-                                            coralista?.data_nascimento ?? ''
+                                            coralista?.data_nascimento
                                         }
                                     />
                                     <InputError
@@ -132,10 +133,9 @@ export default function CoralistaForm({ coralista, naipes, situacoes }: Props) {
                                     <Label htmlFor="data_entrada">
                                         Entrada no coral
                                     </Label>
-                                    <Input
+                                    <DataInput
                                         id="data_entrada"
                                         name="data_entrada"
-                                        type="date"
                                         required
                                         defaultValue={
                                             coralista?.data_entrada ?? hoje()
@@ -206,32 +206,24 @@ export default function CoralistaForm({ coralista, naipes, situacoes }: Props) {
                             )}
 
                             <div className="grid gap-2">
-                                <Label htmlFor="foto">Foto</Label>
+                                <Label>Foto</Label>
+                                <FotoInput
+                                    name="foto"
+                                    atualUrl={coralista?.foto_url}
+                                    alt={coralista?.nome ?? 'Foto do coralista'}
+                                />
                                 {coralista?.foto_url && (
-                                    <div className="flex items-center gap-3">
-                                        <img
-                                            src={coralista.foto_url}
-                                            alt={coralista.nome}
-                                            className="size-16 rounded-full object-cover"
+                                    <div className="flex items-center gap-2">
+                                        <Checkbox
+                                            id="remover_foto"
+                                            name="remover_foto"
+                                            value="1"
                                         />
-                                        <div className="flex items-center gap-2">
-                                            <Checkbox
-                                                id="remover_foto"
-                                                name="remover_foto"
-                                                value="1"
-                                            />
-                                            <Label htmlFor="remover_foto">
-                                                Remover foto
-                                            </Label>
-                                        </div>
+                                        <Label htmlFor="remover_foto">
+                                            Remover a foto atual
+                                        </Label>
                                     </div>
                                 )}
-                                <Input
-                                    id="foto"
-                                    name="foto"
-                                    type="file"
-                                    accept="image/*"
-                                />
                                 <InputError message={errors.foto} />
                             </div>
 

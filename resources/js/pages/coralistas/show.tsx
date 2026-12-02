@@ -1,5 +1,6 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Pencil, ShieldX } from 'lucide-react';
+import DataInput from '@/components/data-input';
 import InputError from '@/components/input-error';
 import SituacaoBadge from '@/components/situacao-badge';
 import { Button } from '@/components/ui/button';
@@ -208,10 +209,9 @@ export default function CoralistaShow({
                                             <Label htmlFor="data">
                                                 A partir de
                                             </Label>
-                                            <Input
+                                            <DataInput
                                                 id="data"
                                                 name="data"
-                                                type="date"
                                                 defaultValue={hoje()}
                                                 required
                                             />

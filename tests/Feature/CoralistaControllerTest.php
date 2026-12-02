@@ -66,6 +66,20 @@ class CoralistaControllerTest extends TestCase
             ->assertSessionHasErrors(['subnaipe_id' => 'O subnaipe escolhido não pertence a este naipe.']);
     }
 
+    public function test_data_digitada_invalida_volta_com_erro_em_portugues(): void
+    {
+        $naipe = Naipe::factory()->create();
+
+        // O campo de data envia o texto como está quando não forma uma data válida.
+        $this->actingAs($this->regente())
+            ->post(route('coralistas.store'), [
+                'nome' => 'X', 'naipe_id' => $naipe->id, 'situacao' => 'ativo',
+                'data_entrada' => '2024-01-01',
+                'data_nascimento' => '31/02/2000',
+            ])
+            ->assertSessionHasErrors(['data_nascimento' => 'O campo data de nascimento deve ser uma data válida.']);
+    }
+
     public function test_editar_trocando_naipe_gera_historico(): void
     {
         $coralista = Coralista::factory()->create();
