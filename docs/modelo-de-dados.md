@@ -72,7 +72,7 @@ erDiagram
 
 | Coluna | Tipo | Observação |
 |---|---|---|
-| `perfil` | string | enum `Perfil`: `admin`, `regente`, `chefe_naipe` |
+| `perfil` | string | enum `Perfil`: `admin`, `regente`, `secretaria`, `chefe_naipe` |
 | `ativo` | boolean, default true | Usuário inativo não faz login |
 | `coralista_id` | FK null, único → `coralistas` | O usuário também canta no coral. Obrigatório para o chefe de naipe |
 | `master` | boolean, default false | Administrador master. Só um usuário pode ter `true` (índice único parcial `WHERE master`) |
@@ -325,16 +325,20 @@ Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
 
 ## Permissões por perfil
 
-| Ação | Administrador | Regente | Chefe de naipe |
-|---|---|---|---|
-| Usuários (criar, editar, excluir) | Sim | Não | Não |
-| Ver coralistas e aniversariantes | Todos | Todos | Só do próprio naipe |
-| Cadastrar, editar, importar CSV, mudar situação, excluir dados (LGPD) | Sim | Sim | Não |
-| Subnaipes e líder do naipe | Sim | Sim | Só ver |
-| Dar acesso ao sistema a um líder de naipe | Sim | Não | Não |
-| Ensaios (cadastrar, editar, cancelar, excluir) | Sim | Sim | Só ver |
-| Chamada e ausências avisadas | Todos | Todos | Só do próprio naipe |
-| Frequência e painel | Todos | Todos | Só do próprio naipe |
+| Ação | Administrador | Regente | Secretária | Chefe de naipe |
+|---|---|---|---|---|
+| Usuários (criar, editar, excluir) | Sim | Não | Não | Não |
+| Ver coralistas e aniversariantes | Todos | Todos | Todos | Só do próprio naipe |
+| Cadastrar, editar, importar CSV, mudar situação, excluir dados (LGPD) | Sim | Sim | Sim | Não |
+| Subnaipes e líder do naipe | Sim | Sim | Só ver | Só ver |
+| Dar acesso ao sistema a um líder de naipe | Sim | Não | Não | Não |
+| Ensaios (cadastrar, editar, cancelar, excluir) | Sim | Sim | Sim | Só ver |
+| Chamada e ausências avisadas | Todos | Todos | Todos | Só do próprio naipe |
+| Frequência e painel | Todos | Todos | Todos | Só do próprio naipe |
+
+**Secretária** (decidido em 2026-12-03): cuida do dia a dia do coral com as mesmas permissões do regente sobre
+coralistas, agenda, chamada e ausências (`User::gerenciaCoral()`). Não mexe na estrutura dos naipes nem em usuários.
+É cadastrada pelo administrador em Usuários e pode estar ligada a um coralista, se também cantar.
 
 O administrador passa em qualquer permissão (`Gate::before`). As regras ficam em `app/Policies`.
 O master tem a proteção extra descrita em [Acesso](#acesso).

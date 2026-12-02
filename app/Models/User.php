@@ -126,6 +126,20 @@ class User extends Authenticatable
         return $this->perfil === Perfil::Regente;
     }
 
+    public function isSecretaria(): bool
+    {
+        return $this->perfil === Perfil::Secretaria;
+    }
+
+    /**
+     * Regente e secretária administram o dia a dia do coral: coralistas, agenda, chamada e ausências de todos os naipes.
+     * A estrutura dos naipes (subnaipes, líder) continua só com o regente.
+     */
+    public function gerenciaCoral(): bool
+    {
+        return $this->isRegente() || $this->isSecretaria();
+    }
+
     public function isChefeNaipe(): bool
     {
         return $this->perfil === Perfil::ChefeNaipe;

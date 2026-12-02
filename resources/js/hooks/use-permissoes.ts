@@ -6,17 +6,19 @@ export function usePermissoes() {
 
     const admin = user.perfil === 'admin';
     const regente = user.perfil === 'regente';
+    const secretaria = user.perfil === 'secretaria';
     // Chefe de naipe só acessa enquanto o coralista dele lidera um naipe.
     const chefeNaipe = user.perfil === 'chefe_naipe' && naipeLiderado !== null;
 
     return {
         admin,
         regente,
+        secretaria,
         chefeNaipe,
         gerenciaUsuarios: admin,
-        gerenciaCoralistas: admin || regente,
-        veCoralistas: admin || regente || chefeNaipe,
-        gerenciaEnsaios: admin || regente,
-        veEnsaios: admin || regente || chefeNaipe,
+        gerenciaCoralistas: admin || regente || secretaria,
+        veCoralistas: admin || regente || secretaria || chefeNaipe,
+        gerenciaEnsaios: admin || regente || secretaria,
+        veEnsaios: admin || regente || secretaria || chefeNaipe,
     };
 }

@@ -5,7 +5,7 @@ export type User = {
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
-    perfil: 'admin' | 'regente' | 'chefe_naipe';
+    perfil: 'admin' | 'regente' | 'secretaria' | 'chefe_naipe';
     ativo: boolean;
     master: boolean;
     coralista_id: number | null;

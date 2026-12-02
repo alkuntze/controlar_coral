@@ -6,6 +6,7 @@ enum Perfil: string
 {
     case Admin = 'admin';
     case Regente = 'regente';
+    case Secretaria = 'secretaria';
     case ChefeNaipe = 'chefe_naipe';
 
     public function label(): string
@@ -13,6 +14,7 @@ enum Perfil: string
         return match ($this) {
             self::Admin => 'Administrador',
             self::Regente => 'Regente',
+            self::Secretaria => 'Secretária',
             self::ChefeNaipe => 'Chefe de naipe',
         };
     }

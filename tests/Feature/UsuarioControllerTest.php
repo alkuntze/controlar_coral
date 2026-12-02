@@ -39,9 +39,9 @@ class UsuarioControllerTest extends TestCase
         $chefe = User::factory()->chefeDe(Naipe::factory()->create())->create();
 
         $this->actingAs($admin)->get(route('usuarios.create'))
-            ->assertInertia(fn (Assert $page) => $page->has('perfis', 2));
-        $this->actingAs($admin)->get(route('usuarios.edit', $chefe))
             ->assertInertia(fn (Assert $page) => $page->has('perfis', 3));
+        $this->actingAs($admin)->get(route('usuarios.edit', $chefe))
+            ->assertInertia(fn (Assert $page) => $page->has('perfis', 4));
     }
 
     public function test_coralista_nao_pode_ficar_ligado_a_dois_usuarios(): void

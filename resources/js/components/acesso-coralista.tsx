@@ -88,7 +88,7 @@ export default function AcessoCoralista({ acesso, coralista, lidera }: Props) {
                 ) : (
                     <p className="text-muted-foreground">
                         Sem acesso. Líderes de naipe recebem acesso por aqui
-                        (defina o líder na tela Naipes). Regentes e
+                        (defina o líder na tela Naipes). Regentes, secretárias e
                         administradores são cadastrados em Usuários.
                     </p>
                 )}

@@ -25,11 +25,11 @@ Idioma do produto e do código voltado ao usuário: português (pt-BR).
 ## Contexto do coral
 - 20 a 100 coralistas, 4 naipes (S, C, T, B) com subdivisões (S1/S2 etc.)
 - Uma instalação = um coral (sem multi-tenant por enquanto)
-- **Só regente e diretoria fazem login.** Coralistas não acessam o sistema na V1; recebem tudo pelo WhatsApp
+- **Só regente, secretária e diretoria fazem login.** Coralistas não acessam o sistema na V1; recebem tudo pelo WhatsApp
 - Não há mensalidade hoje, mas pode haver no futuro: o modelo de dados deve permitir adicionar cobrança depois
 
 ## Escopo da V1
-1. Login e perfis: administrador, regente, chefe de naipe
+1. Login e perfis: administrador, regente, secretária, chefe de naipe (líder do naipe, ligado ao coralista)
 2. Coralistas: cadastro, naipe/subnaipe com histórico de troca, situação (ativo/afastado/desligado), importação CSV, aniversariantes
 3. Ensaios: agenda cadastrada manualmente (sem recorrência automática), chamada por naipe (presente, falta, falta justificada, atraso), ausência avisada lançada pela diretoria, % de presença por coralista e naipe
 4. Repertório: obras (título, compositor, arranjador, formação, idioma), partitura PDF, kits de ensaio em áudio por naipe, status (em estudo/pronta/arquivada), ocasião ou tempo litúrgico, busca
