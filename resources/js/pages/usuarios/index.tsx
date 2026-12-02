@@ -12,6 +12,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
+import { confirmar } from '@/lib/alertas';
 import { create, destroy, edit, index } from '@/routes/usuarios';
 import type { BreadcrumbItem } from '@/types';
 
@@ -30,8 +31,15 @@ type Usuario = {
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Usuários', href: index() }];
 
 export default function UsuariosIndex({ usuarios }: { usuarios: Usuario[] }) {
-    const excluir = (usuario: Usuario) => {
-        if (confirm(`Excluir o usuário ${usuario.name}?`)) {
+    const excluir = async (usuario: Usuario) => {
+        const ok = await confirmar({
+            titulo: `Excluir o usuário ${usuario.name}?`,
+            texto: 'A pessoa perde o acesso ao sistema. O cadastro de coralista, se houver, continua.',
+            botao: 'Excluir usuário',
+            perigo: true,
+        });
+
+        if (ok) {
             router.delete(destroy(usuario.id).url, { preserveScroll: true });
         }
     };

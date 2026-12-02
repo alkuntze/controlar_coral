@@ -1,8 +1,9 @@
 import { Transition } from '@headlessui/react';
-import { Form, Head } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import { useRef, useState } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
+import Formulario from '@/components/formulario';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -64,7 +65,7 @@ export default function Security({
                         description="Use uma senha longa e difícil de adivinhar para manter sua conta segura"
                     />
 
-                    <Form
+                    <Formulario
                         {...SecurityController.update.form()}
                         options={{
                             preserveScroll: true,
@@ -97,6 +98,7 @@ export default function Security({
                                         id="current_password"
                                         ref={currentPasswordInput}
                                         name="current_password"
+                                        required
                                         className="mt-1 block w-full"
                                         autoComplete="current-password"
                                         placeholder="Senha atual"
@@ -114,6 +116,7 @@ export default function Security({
                                         id="password"
                                         ref={passwordInput}
                                         name="password"
+                                        required
                                         className="mt-1 block w-full"
                                         autoComplete="new-password"
                                         placeholder="Nova senha"
@@ -130,6 +133,7 @@ export default function Security({
                                     <PasswordInput
                                         id="password_confirmation"
                                         name="password_confirmation"
+                                        required
                                         className="mt-1 block w-full"
                                         autoComplete="new-password"
                                         placeholder="Confirmar senha"
@@ -162,7 +166,7 @@ export default function Security({
                                 </div>
                             </>
                         )}
-                    </Form>
+                    </Formulario>
                 </div>
 
                 {canManageTwoFactor && (
@@ -181,7 +185,7 @@ export default function Security({
                                 </p>
 
                                 <div className="relative inline">
-                                    <Form {...disable.form()}>
+                                    <Formulario {...disable.form()}>
                                         {({ processing }) => (
                                             <Button
                                                 variant="destructive"
@@ -191,7 +195,7 @@ export default function Security({
                                                 Desativar 2FA
                                             </Button>
                                         )}
-                                    </Form>
+                                    </Formulario>
                                 </div>
 
                                 <TwoFactorRecoveryCodes
@@ -220,7 +224,7 @@ export default function Security({
                                             Continuar configuração
                                         </Button>
                                     ) : (
-                                        <Form
+                                        <Formulario
                                             {...enable.form()}
                                             onSuccess={() =>
                                                 setShowSetupModal(true)
@@ -234,7 +238,7 @@ export default function Security({
                                                     Ativar 2FA
                                                 </Button>
                                             )}
-                                        </Form>
+                                        </Formulario>
                                     )}
                                 </div>
                             </div>

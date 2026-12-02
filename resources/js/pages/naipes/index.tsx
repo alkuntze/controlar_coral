@@ -1,5 +1,6 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Plus, Star, X } from 'lucide-react';
+import Formulario from '@/components/formulario';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { Opcao } from '@/components/ui/native-select';
 import AppLayout from '@/layouts/app-layout';
+import { confirmar } from '@/lib/alertas';
 import { show as coralistaShow } from '@/routes/coralistas';
 import { index, lider as rotaLider } from '@/routes/naipes';
 import { store } from '@/routes/naipes/subnaipes';
@@ -36,8 +38,14 @@ export default function Naipes({
     naipes: Naipe[];
     podeEditar: boolean;
 }) {
-    const remover = (subnaipe: { id: number; nome: string }) => {
-        if (confirm(`Remover o subnaipe ${subnaipe.nome}?`)) {
+    const remover = async (subnaipe: { id: number; nome: string }) => {
+        const ok = await confirmar({
+            titulo: `Remover o subnaipe ${subnaipe.nome}?`,
+            botao: 'Remover',
+            perigo: true,
+        });
+
+        if (ok) {
             router.delete(destroy(subnaipe.id).url, { preserveScroll: true });
         }
     };
@@ -135,8 +143,9 @@ export default function Naipes({
                                 </div>
 
                                 {podeEditar && (
-                                    <Form
+                                    <Formulario
                                         {...store.form(naipe.id)}
+                                        legenda={false}
                                         resetOnSuccess
                                         options={{ preserveScroll: true }}
                                         className="space-y-1"
@@ -164,7 +173,7 @@ export default function Naipes({
                                                 />
                                             </>
                                         )}
-                                    </Form>
+                                    </Formulario>
                                 )}
                             </CardContent>
                         </Card>

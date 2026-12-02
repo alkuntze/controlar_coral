@@ -1,4 +1,4 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     CalendarCheck,
     CalendarX,
@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import AppLayout from '@/layouts/app-layout';
+import { confirmar } from '@/lib/alertas';
 import {
     formatarData,
     formatarDataComDia,
@@ -162,6 +163,38 @@ export default function EnsaioShow({
         );
     };
 
+    const [alternando, setAlternando] = useState(false);
+
+    // Cancelar tira o ensaio do % de presença: pede confirmação. Reativar não.
+    const alternarCancelamento = async () => {
+        if (!ensaio.cancelado) {
+            const temChamada = Object.keys(chamada).length > 0;
+            const ok = await confirmar({
+                titulo: `Cancelar o ensaio de ${formatarData(ensaio.data)}?`,
+                texto: temChamada
+                    ? 'A chamada já registrada fica guardada, mas o ensaio deixa de contar no % de presença. Dá para reativar depois.'
+                    : 'O ensaio deixa de contar no % de presença e não terá chamada. Dá para reativar depois.',
+                botao: 'Cancelar ensaio',
+                botaoVoltar: 'Manter ensaio',
+                perigo: true,
+            });
+
+            if (!ok) {
+                return;
+            }
+        }
+
+        router.post(
+            cancelar(ensaio.id).url,
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => setAlternando(true),
+                onFinish: () => setAlternando(false),
+            },
+        );
+    };
+
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Ensaios', href: index() },
         { title: formatarData(ensaio.data), href: '#' },
@@ -206,33 +239,33 @@ export default function EnsaioShow({
                                     <Pencil /> Editar
                                 </Link>
                             </Button>
-                            <Form {...cancelar.form(ensaio.id)}>
-                                {({ processing }) => (
-                                    <Button
-                                        variant="outline"
-                                        disabled={processing}
-                                    >
-                                        {ensaio.cancelado ? (
-                                            <>
-                                                <CalendarCheck /> Reativar
-                                            </>
-                                        ) : (
-                                            <>
-                                                <CalendarX /> Cancelar ensaio
-                                            </>
-                                        )}
-                                    </Button>
+                            <Button
+                                variant="outline"
+                                disabled={alternando}
+                                onClick={alternarCancelamento}
+                            >
+                                {ensaio.cancelado ? (
+                                    <>
+                                        <CalendarCheck /> Reativar
+                                    </>
+                                ) : (
+                                    <>
+                                        <CalendarX /> Cancelar ensaio
+                                    </>
                                 )}
-                            </Form>
+                            </Button>
                             {podeExcluir && (
                                 <Button
                                     variant="ghost"
-                                    onClick={() => {
-                                        if (
-                                            confirm(
-                                                'Excluir este ensaio da agenda?',
-                                            )
-                                        ) {
+                                    onClick={async () => {
+                                        const ok = await confirmar({
+                                            titulo: 'Excluir este ensaio da agenda?',
+                                            texto: 'Ele ainda não tem chamada, então nada mais é afetado.',
+                                            botao: 'Excluir ensaio',
+                                            perigo: true,
+                                        });
+
+                                        if (ok) {
                                             router.delete(
                                                 destroy(ensaio.id).url,
                                             );

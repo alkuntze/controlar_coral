@@ -1,4 +1,5 @@
-import { Form, Head } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import Formulario from '@/components/formulario';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,7 @@ export default function ConfirmPassword() {
         >
             <Head title="Confirmar senha" />
 
-            <Form {...store.form()} resetOnSuccess={['password']}>
+            <Formulario {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <div className="grid gap-2">
@@ -23,6 +24,7 @@ export default function ConfirmPassword() {
                             <PasswordInput
                                 id="password"
                                 name="password"
+                                required
                                 placeholder="Senha"
                                 autoComplete="current-password"
                                 autoFocus
@@ -43,7 +45,7 @@ export default function ConfirmPassword() {
                         </div>
                     </div>
                 )}
-            </Form>
+            </Formulario>
         </AuthLayout>
     );
 }

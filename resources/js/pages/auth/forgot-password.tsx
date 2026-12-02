@@ -1,6 +1,7 @@
 // Components
-import { Form, Head } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
+import Formulario from '@/components/formulario';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -25,7 +26,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             )}
 
             <div className="space-y-6">
-                <Form {...email.form()}>
+                <Formulario {...email.form()}>
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
@@ -56,7 +57,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                             </div>
                         </>
                     )}
-                </Form>
+                </Formulario>
 
                 <div className="space-x-1 text-center text-sm text-muted-foreground">
                     <span>Ou volte para o</span>

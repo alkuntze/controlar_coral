@@ -1,6 +1,7 @@
 import { Transition } from '@headlessui/react';
-import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import Formulario from '@/components/formulario';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -42,7 +43,7 @@ export default function Profile({
                         description="Atualize seu nome e seu e-mail"
                     />
 
-                    <Form
+                    <Formulario
                         {...ProfileController.update.form()}
                         options={{
                             preserveScroll: true,
@@ -139,7 +140,7 @@ export default function Profile({
                                 </div>
                             </>
                         )}
-                    </Form>
+                    </Formulario>
                 </div>
             </SettingsLayout>
         </AppLayout>

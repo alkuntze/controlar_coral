@@ -1,5 +1,6 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
+import Formulario from '@/components/formulario';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -54,7 +55,7 @@ export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
                     }
                 />
 
-                <Form
+                <Formulario
                     {...(editando ? update.form(usuario.id) : store.form())}
                     className="space-y-6"
                 >
@@ -88,6 +89,7 @@ export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
                                 <NativeSelect
                                     id="perfil"
                                     name="perfil"
+                                    required
                                     opcoes={perfis}
                                     value={perfil}
                                     onChange={(e) => setPerfil(e.target.value)}
@@ -180,6 +182,9 @@ export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
                                     autoComplete="new-password"
                                     required={!editando}
                                 />
+                                <InputError
+                                    message={errors.password_confirmation}
+                                />
                             </div>
 
                             <div className="flex gap-3">
@@ -190,7 +195,7 @@ export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
                             </div>
                         </>
                     )}
-                </Form>
+                </Formulario>
             </div>
         </AppLayout>
     );

@@ -1,4 +1,5 @@
-import { Form, Head } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import Formulario from '@/components/formulario';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -24,7 +25,7 @@ export default function Login({ status, canResetPassword }: Props) {
         >
             <Head title="Entrar" />
 
-            <Form
+            <Formulario
                 {...store.form()}
                 resetOnSuccess={['password']}
                 className="flex flex-col gap-6"
@@ -49,7 +50,9 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <div className="grid gap-2">
                                 <div className="flex items-center">
-                                    <Label htmlFor="password">Senha</Label>
+                                    <Label htmlFor="password" data-obrigatorio>
+                                        Senha
+                                    </Label>
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
@@ -93,7 +96,7 @@ export default function Login({ status, canResetPassword }: Props) {
                         </div>
                     </>
                 )}
-            </Form>
+            </Formulario>
 
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">

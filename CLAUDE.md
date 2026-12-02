@@ -22,6 +22,14 @@ Idioma do produto e do código voltado ao usuário: português (pt-BR).
 - Administrador master: `php artisan db:seed` (AdminSeeder, lê `ADMIN_*` do `.env`). O perfil `admin` passa em qualquer Gate/Policy.
 - `storage/` e `bootstrap/cache/` precisam de escrita pelo grupo `www-data` (o php-fpm roda como www-data).
 
+## Convenções do front (formulários e alertas)
+- Formulários: usar `Formulario` (`resources/js/components/formulario.tsx`) no lugar do `<Form>` do Inertia.
+  Ele troca o balão nativo do navegador pela mensagem em vermelho abaixo do campo, leva o foco ao primeiro erro e limpa o erro ao corrigir.
+- Cada campo fica num bloco `<div>` com `<Label>`, o campo e `<InputError>`. O CSS (`resources/css/app.css`) põe o asterisco nos obrigatórios (`required`) e destaca o bloco com erro.
+  Rótulo que divide a linha com outro elemento: `data-obrigatorio` no `<Label>`. Campo composto sem `name` visível: `data-campo="<nome>"`.
+- Alertas e confirmações: sempre SweetAlert2 via `resources/js/lib/alertas.ts` (`confirmar`, `avisarSucesso`, `avisarErro`). Nunca `alert()`/`confirm()`.
+  Mensagens `->with('sucesso'|'erro')` do backend já viram toast/modal em `FlashMessages`.
+
 ## Contexto do coral
 - 20 a 100 coralistas, 4 naipes (S, C, T, B) com subdivisões (S1/S2 etc.)
 - Uma instalação = um coral (sem multi-tenant por enquanto)

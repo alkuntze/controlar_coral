@@ -1,5 +1,6 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import DataInput from '@/components/data-input';
+import Formulario from '@/components/formulario';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -53,7 +54,7 @@ export default function EnsaioForm({ ensaio, sugestao }: Props) {
                     }
                 />
 
-                <Form
+                <Formulario
                     {...(editando ? update.form(ensaio.id) : store.form())}
                     className="space-y-6"
                 >
@@ -132,7 +133,7 @@ export default function EnsaioForm({ ensaio, sugestao }: Props) {
                             </div>
                         </>
                     )}
-                </Form>
+                </Formulario>
             </div>
         </AppLayout>
     );

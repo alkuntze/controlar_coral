@@ -1,7 +1,7 @@
-import { Form } from '@inertiajs/react';
 import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AlertError from '@/components/alert-error';
+import Formulario from '@/components/formulario';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -81,7 +81,7 @@ export default function TwoFactorRecoveryCodes({
                     </Button>
 
                     {canRegenerateCodes && (
-                        <Form
+                        <Formulario
                             {...regenerateRecoveryCodes.form()}
                             options={{ preserveScroll: true }}
                             onSuccess={fetchRecoveryCodes}
@@ -96,7 +96,7 @@ export default function TwoFactorRecoveryCodes({
                                     <RefreshCw /> Gerar novos códigos
                                 </Button>
                             )}
-                        </Form>
+                        </Formulario>
                     )}
                 </div>
                 <div

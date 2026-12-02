@@ -1,6 +1,7 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
 import DataInput from '@/components/data-input';
+import Formulario from '@/components/formulario';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import Paginacao from '@/components/paginacao';
@@ -12,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { Opcao } from '@/components/ui/native-select';
 import AppLayout from '@/layouts/app-layout';
+import { confirmar } from '@/lib/alertas';
 import { formatarData } from '@/lib/formatos';
 import { cn } from '@/lib/utils';
 import { destroy, index, store } from '@/routes/ausencias';
@@ -64,7 +66,7 @@ export default function AusenciasIndex({ ausencias, aba, coralistas }: Props) {
                         <CardTitle>Registrar ausência</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <Form
+                        <Formulario
                             {...store.form()}
                             resetOnSuccess
                             options={{ preserveScroll: true }}
@@ -127,7 +129,7 @@ export default function AusenciasIndex({ ausencias, aba, coralistas }: Props) {
                                     </div>
                                 </>
                             )}
-                        </Form>
+                        </Formulario>
                     </CardContent>
                 </Card>
 
@@ -181,12 +183,15 @@ export default function AusenciasIndex({ ausencias, aba, coralistas }: Props) {
                                 variant="ghost"
                                 size="icon"
                                 aria-label="Remover ausência"
-                                onClick={() => {
-                                    if (
-                                        confirm(
-                                            `Remover a ausência de ${l.coralista}?`,
-                                        )
-                                    ) {
+                                onClick={async () => {
+                                    const ok = await confirmar({
+                                        titulo: `Remover a ausência de ${l.coralista}?`,
+                                        texto: 'Faltas já justificadas por ela continuam como estão.',
+                                        botao: 'Remover',
+                                        perigo: true,
+                                    });
+
+                                    if (ok) {
                                         router.delete(destroy(l.id).url, {
                                             preserveScroll: true,
                                         });

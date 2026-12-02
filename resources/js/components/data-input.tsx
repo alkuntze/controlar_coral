@@ -94,6 +94,7 @@ export default function DataInput({
         <div className={cn('relative', className)}>
             <Input
                 id={id}
+                data-campo={name}
                 inputMode="numeric"
                 placeholder="dd/mm/aaaa"
                 autoComplete="off"

@@ -1,5 +1,6 @@
-import { Form, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { KeyRound, Pencil } from 'lucide-react';
+import Formulario from '@/components/formulario';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Badge } from '@/components/ui/badge';
@@ -116,7 +117,7 @@ function DarAcesso({
                 <DialogDescription>
                     Entra como chefe de naipe e enxerga só o naipe {lidera}.
                 </DialogDescription>
-                <Form
+                <Formulario
                     {...rotaAcesso.form(coralista.id)}
                     options={{ preserveScroll: true }}
                     className="space-y-4"
@@ -156,6 +157,9 @@ function DarAcesso({
                                     required
                                     autoComplete="new-password"
                                 />
+                                <InputError
+                                    message={errors.password_confirmation}
+                                />
                             </div>
                             <DialogFooter className="gap-2">
                                 <DialogClose asChild>
@@ -169,7 +173,7 @@ function DarAcesso({
                             </DialogFooter>
                         </>
                     )}
-                </Form>
+                </Formulario>
             </DialogContent>
         </Dialog>
     );

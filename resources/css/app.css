@@ -141,3 +141,126 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* ------------------------------------------------------------------
+ * Formulários: campos obrigatórios e campos com erro (sistema todo).
+ * Um "bloco de campo" é a div que tem o <Label> como filho direto;
+ * a mensagem de erro (<InputError>, [data-erro]) fica no mesmo bloco.
+ * ------------------------------------------------------------------ */
+:root {
+    --campo-erro: oklch(0.577 0.245 27.325); /* red-600 */
+    --campo-erro-anel: oklch(0.577 0.245 27.325 / 0.2);
+}
+
+.dark {
+    --campo-erro: oklch(0.704 0.191 22.216); /* red-400 */
+    --campo-erro-anel: oklch(0.704 0.191 22.216 / 0.25);
+}
+
+/* Asterisco vermelho no rótulo de todo campo obrigatório. */
+div:has(> [data-slot='label']):has(:is(input, select, textarea)[required])
+    > [data-slot='label']::after,
+/* Quando o rótulo divide a linha com outro elemento (ex.: "Esqueceu a senha?"), marcar com data-obrigatorio. */
+[data-slot='label'][data-obrigatorio]::after {
+    content: '*';
+    margin-left: 0.2rem;
+    color: var(--campo-erro);
+}
+
+/* Campo com erro: borda e anel vermelhos, rótulo vermelho. */
+div:has(> [data-erro])
+    :is(
+        input:not(
+            [type='hidden'],
+            [type='checkbox'],
+            [type='radio'],
+            [type='file']
+        ),
+        select,
+        textarea
+    ) {
+    border-color: var(--campo-erro);
+}
+
+div:has(> [data-erro]) :is(input, select, textarea):focus-visible {
+    border-color: var(--campo-erro);
+    box-shadow: 0 0 0 3px var(--campo-erro-anel);
+}
+
+div:has(> [data-erro]) > [data-slot='label'] {
+    color: var(--campo-erro);
+}
+
+/* ------------------------------------------------------------------
+ * SweetAlert2 com as cores e a fonte do sistema (claro e escuro).
+ * ------------------------------------------------------------------ */
+.swal2-popup {
+    font-family: inherit;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 4px);
+}
+
+.swal2-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--popover-foreground);
+}
+
+.swal2-html-container {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+}
+
+.swal2-popup.swal2-toast {
+    border-radius: var(--radius);
+    box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.15);
+}
+
+.swal2-popup.swal2-toast .swal2-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.swal2-actions {
+    gap: 0.5rem;
+}
+
+.swal-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.25rem;
+    padding: 0 1rem;
+    border-radius: calc(var(--radius) - 2px);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.swal-botao:hover {
+    opacity: 0.9;
+}
+
+.swal-botao:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+}
+
+.swal-botao-primario {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.swal-botao-perigo {
+    background: oklch(0.577 0.245 27.325);
+    color: white;
+}
+
+.swal-botao-secundario {
+    background: transparent;
+    color: var(--foreground);
+    border: 1px solid var(--border);
+}

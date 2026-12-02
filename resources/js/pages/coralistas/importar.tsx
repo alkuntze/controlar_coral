@@ -1,5 +1,6 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { CircleAlert, CircleCheck, Download, Upload } from 'lucide-react';
+import Formulario from '@/components/formulario';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -112,7 +113,7 @@ export default function Importar({
                     </CardContent>
                 </Card>
 
-                <Form
+                <Formulario
                     {...store.form()}
                     encType="multipart/form-data"
                     className="flex flex-wrap items-start gap-3"
@@ -136,7 +137,7 @@ export default function Importar({
                             </Button>
                         </>
                     )}
-                </Form>
+                </Formulario>
             </div>
         </AppLayout>
     );

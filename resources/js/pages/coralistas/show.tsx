@@ -1,22 +1,14 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Pencil, ShieldX } from 'lucide-react';
 import AcessoCoralista from '@/components/acesso-coralista';
 import type { Acesso } from '@/components/acesso-coralista';
 import DataInput from '@/components/data-input';
+import Formulario from '@/components/formulario';
 import InputError from '@/components/input-error';
 import LiderBadge from '@/components/lider-badge';
 import SituacaoBadge from '@/components/situacao-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -30,6 +22,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
+import { confirmar } from '@/lib/alertas';
 import { formatarData, formatarTelefone } from '@/lib/formatos';
 import {
     anonimizar,
@@ -202,7 +195,7 @@ export default function CoralistaShow({
                             <CardTitle>Mudar situação</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <Form
+                            <Formulario
                                 {...rotaSituacao.form(coralista.id)}
                                 resetOnSuccess
                                 className="grid gap-4 sm:grid-cols-4 sm:items-end"
@@ -216,6 +209,7 @@ export default function CoralistaShow({
                                             <NativeSelect
                                                 id="situacao"
                                                 name="situacao"
+                                                required
                                                 opcoes={situacoes.filter(
                                                     (s) =>
                                                         s.value !==
@@ -256,7 +250,7 @@ export default function CoralistaShow({
                                         </Button>
                                     </>
                                 )}
-                            </Form>
+                            </Formulario>
                         </CardContent>
                     </Card>
                 )}
@@ -325,43 +319,23 @@ export default function CoralistaShow({
                                 sem identificar a pessoa. Não pode ser desfeito.
                             </p>
                         </div>
-                        <Dialog>
-                            <DialogTrigger asChild>
-                                <Button variant="destructive">
-                                    <ShieldX /> Excluir dados
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogTitle>
-                                    Excluir os dados de {coralista.nome}?
-                                </DialogTitle>
-                                <DialogDescription>
-                                    Os dados pessoais serão apagados
-                                    definitivamente e a situação passa para
-                                    Desligado.
-                                </DialogDescription>
-                                <Form {...anonimizar.form(coralista.id)}>
-                                    {({ processing }) => (
-                                        <DialogFooter className="gap-2">
-                                            <DialogClose asChild>
-                                                <Button
-                                                    variant="secondary"
-                                                    type="button"
-                                                >
-                                                    Cancelar
-                                                </Button>
-                                            </DialogClose>
-                                            <Button
-                                                variant="destructive"
-                                                disabled={processing}
-                                            >
-                                                Excluir dados
-                                            </Button>
-                                        </DialogFooter>
-                                    )}
-                                </Form>
-                            </DialogContent>
-                        </Dialog>
+                        <Button
+                            variant="destructive"
+                            onClick={async () => {
+                                const ok = await confirmar({
+                                    titulo: `Excluir os dados de ${coralista.nome}?`,
+                                    texto: 'Os dados pessoais serão apagados definitivamente e a situação passa para Desligado. Não pode ser desfeito.',
+                                    botao: 'Excluir dados',
+                                    perigo: true,
+                                });
+
+                                if (ok) {
+                                    router.post(anonimizar(coralista.id).url);
+                                }
+                            }}
+                        >
+                            <ShieldX /> Excluir dados
+                        </Button>
                     </div>
                 )}
             </div>

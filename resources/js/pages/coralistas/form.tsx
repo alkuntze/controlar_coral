@@ -1,6 +1,7 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import DataInput from '@/components/data-input';
+import Formulario from '@/components/formulario';
 import FotoInput from '@/components/foto-input';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -69,7 +70,7 @@ export default function CoralistaForm({ coralista, naipes, situacoes }: Props) {
             <div className="max-w-2xl space-y-6 p-4">
                 <Heading title={titulo} />
 
-                <Form
+                <Formulario
                     {...(editando ? update.form(coralista.id) : store.form())}
                     encType="multipart/form-data"
                     className="space-y-6"
@@ -147,6 +148,7 @@ export default function CoralistaForm({ coralista, naipes, situacoes }: Props) {
                                     <NativeSelect
                                         id="naipe_id"
                                         name="naipe_id"
+                                        required
                                         opcoes={naipes.map((n) => ({
                                             value: n.id,
                                             label: n.nome,
@@ -194,6 +196,7 @@ export default function CoralistaForm({ coralista, naipes, situacoes }: Props) {
                                     <NativeSelect
                                         id="situacao"
                                         name="situacao"
+                                        required
                                         opcoes={situacoes}
                                         defaultValue="ativo"
                                     />
@@ -272,7 +275,7 @@ export default function CoralistaForm({ coralista, naipes, situacoes }: Props) {
                             </div>
                         </>
                     )}
-                </Form>
+                </Formulario>
             </div>
         </AppLayout>
     );

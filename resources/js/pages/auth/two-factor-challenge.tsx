@@ -1,6 +1,7 @@
-import { Form, Head } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { useMemo, useState } from 'react';
+import Formulario from '@/components/formulario';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,7 +54,7 @@ export default function TwoFactorChallenge() {
             <Head title="Autenticação em dois fatores" />
 
             <div className="space-y-6">
-                <Form
+                <Formulario
                     {...store.form()}
                     className="space-y-4"
                     resetOnError
@@ -124,7 +125,7 @@ export default function TwoFactorChallenge() {
                             </div>
                         </>
                     )}
-                </Form>
+                </Formulario>
             </div>
         </AuthLayout>
     );

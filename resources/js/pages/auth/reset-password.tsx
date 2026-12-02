@@ -1,4 +1,5 @@
-import { Form, Head } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import Formulario from '@/components/formulario';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ export default function ResetPassword({ token, email }: Props) {
         >
             <Head title="Redefinir senha" />
 
-            <Form
+            <Formulario
                 {...update.form()}
                 transform={(data) => ({ ...data, token, email })}
                 resetOnSuccess={['password', 'password_confirmation']}
@@ -50,6 +51,7 @@ export default function ResetPassword({ token, email }: Props) {
                             <PasswordInput
                                 id="password"
                                 name="password"
+                                required
                                 autoComplete="new-password"
                                 className="mt-1 block w-full"
                                 autoFocus
@@ -65,6 +67,7 @@ export default function ResetPassword({ token, email }: Props) {
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"
+                                required
                                 autoComplete="new-password"
                                 className="mt-1 block w-full"
                                 placeholder="Confirmar senha"
@@ -86,7 +89,7 @@ export default function ResetPassword({ token, email }: Props) {
                         </Button>
                     </div>
                 )}
-            </Form>
+            </Formulario>
         </AuthLayout>
     );
 }
