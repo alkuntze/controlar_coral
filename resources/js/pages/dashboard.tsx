@@ -11,7 +11,7 @@ import { index as ensaiosIndex, show as ensaioShow } from '@/routes/ensaios';
 import type { BreadcrumbItem } from '@/types';
 
 type Props =
-    | { vazio: true }
+    | { vazio: true; mensagem: string }
     | {
           vazio: false;
           ensaiosRecentes: number;
@@ -76,7 +76,7 @@ export default function Dashboard(props: Props) {
             <AppLayout breadcrumbs={breadcrumbs}>
                 <Head title="Painel" />
                 <div className="p-4">
-                    <Vazio>Nada para mostrar no seu perfil.</Vazio>
+                    <Vazio>{props.mensagem}</Vazio>
                 </div>
             </AppLayout>
         );

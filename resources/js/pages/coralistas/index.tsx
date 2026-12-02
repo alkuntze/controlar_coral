@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Plus, Search, Upload } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
+import LiderBadge from '@/components/lider-badge';
 import Paginacao from '@/components/paginacao';
 import type { Paginado } from '@/components/paginacao';
 import SituacaoBadge from '@/components/situacao-badge';
@@ -31,6 +32,7 @@ type Linha = {
     email: string | null;
     situacao: string;
     situacao_label: string;
+    lider: boolean;
 };
 
 type Filtros = { busca: string; naipe: string; situacao: string };
@@ -155,6 +157,7 @@ export default function CoralistasIndex({
                                     >
                                         {c.nome}
                                     </Link>
+                                    {c.lider && <LiderBadge className="ml-2" />}
                                 </TableCell>
                                 <TableCell>{c.subnaipe ?? c.naipe}</TableCell>
                                 <TableCell className="whitespace-nowrap">

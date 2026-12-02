@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\SituacaoCoralista;
 use App\Models\Coralista;
 use App\Models\CoralistaNaipe;
 use App\Models\Naipe;
 use App\Models\Subnaipe;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -19,7 +21,11 @@ class NaipeController extends Controller
     {
         Gate::authorize('viewAny', Naipe::class);
 
-        $naipes = Naipe::with('subnaipes')
+        $naipes = Naipe::with(['subnaipes', 'lider:id,nome', 'coralistas' => fn ($q) => $q
+            ->naoAnonimizados()
+            ->where('situacao', '!=', SituacaoCoralista::Desligado)
+            ->orderBy('nome')
+            ->select('id', 'nome', 'naipe_id')])
             ->withCount(['coralistas' => fn ($q) => $q->ativos()])
             ->orderBy('ordem')
             ->get()
@@ -28,6 +34,8 @@ class NaipeController extends Controller
                 'nome' => $n->nome,
                 'sigla' => $n->sigla,
                 'ativos' => $n->coralistas_count,
+                'lider' => $n->lider ? ['id' => $n->lider->id, 'nome' => $n->lider->nome] : null,
+                'candidatos' => $n->coralistas->map(fn (Coralista $c) => ['value' => $c->id, 'label' => $c->nome]),
                 'subnaipes' => $n->subnaipes->map(fn (Subnaipe $s) => [
                     'id' => $s->id,
                     'nome' => $s->nome,
@@ -39,6 +47,26 @@ class NaipeController extends Controller
             'naipes' => $naipes,
             'podeEditar' => request()->user()->can('update', Naipe::class),
         ]);
+    }
+
+    /** Define (ou tira) o líder do naipe: um coralista do próprio naipe. */
+    public function definirLider(Request $request, Naipe $naipe): RedirectResponse
+    {
+        Gate::authorize('update', Naipe::class);
+
+        $dados = $request->validate([
+            'coralista_id' => ['nullable', 'integer', Rule::exists('coralistas', 'id')
+                ->where('naipe_id', $naipe->id)
+                ->whereNull('anonimizado_em')
+                ->whereNot('situacao', SituacaoCoralista::Desligado->value)],
+        ], ['coralista_id.exists' => 'O líder precisa ser um coralista deste naipe.']);
+
+        $naipe->lider_coralista_id = $dados['coralista_id'] ?? null;
+        $naipe->save();
+
+        $lider = $naipe->lider()->value('nome');
+
+        return back()->with('sucesso', $lider ? "{$lider} agora lidera o naipe {$naipe->nome}." : "O naipe {$naipe->nome} ficou sem líder.");
     }
 
     public function storeSubnaipe(Naipe $naipe): RedirectResponse

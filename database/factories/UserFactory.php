@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Enums\Perfil;
+use App\Models\Coralista;
+use App\Models\Naipe;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -47,6 +49,20 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'perfil' => Perfil::Admin,
         ]);
+    }
+
+    /**
+     * Chefe de naipe ligado a um coralista que lidera o naipe dado.
+     * Sem $lider, cria um coralista novo no naipe para liderar.
+     */
+    public function chefeDe(Naipe $naipe, ?Coralista $lider = null): static
+    {
+        return $this->state(fn () => ['perfil' => Perfil::ChefeNaipe])
+            ->afterCreating(function (User $user) use ($naipe, $lider) {
+                $coralista = $lider ?? Coralista::factory()->create(['naipe_id' => $naipe->id]);
+                $naipe->update(['lider_coralista_id' => $coralista->id]);
+                $user->update(['coralista_id' => $coralista->id]);
+            });
     }
 
     /**

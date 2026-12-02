@@ -1,13 +1,17 @@
-import { Form, Head, router } from '@inertiajs/react';
-import { Plus, X } from 'lucide-react';
+import { Form, Head, Link, router } from '@inertiajs/react';
+import { Plus, Star, X } from 'lucide-react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
+import type { Opcao } from '@/components/ui/native-select';
 import AppLayout from '@/layouts/app-layout';
-import { index } from '@/routes/naipes';
+import { show as coralistaShow } from '@/routes/coralistas';
+import { index, lider as rotaLider } from '@/routes/naipes';
 import { store } from '@/routes/naipes/subnaipes';
 import { destroy } from '@/routes/subnaipes';
 import type { BreadcrumbItem } from '@/types';
@@ -17,6 +21,9 @@ type Naipe = {
     nome: string;
     sigla: string;
     ativos: number;
+    lider: { id: number; nome: string } | null;
+    /** Coralistas do naipe que podem liderar (não desligados). */
+    candidatos: Opcao[];
     subnaipes: { id: number; nome: string; ativos: number }[];
 };
 
@@ -35,6 +42,14 @@ export default function Naipes({
         }
     };
 
+    const definirLider = (naipe: Naipe, coralistaId: string) => {
+        router.put(
+            rotaLider(naipe.id).url,
+            { coralista_id: coralistaId || null },
+            { preserveScroll: true },
+        );
+    };
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Naipes" />
@@ -42,7 +57,7 @@ export default function Naipes({
             <div className="space-y-6 p-4">
                 <Heading
                     title="Naipes"
-                    description="Os quatro naipes e suas subdivisões, com o número de coralistas ativos"
+                    description="Os quatro naipes, o líder de cada um e as subdivisões, com o número de coralistas ativos"
                 />
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -57,6 +72,41 @@ export default function Naipes({
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
+                                <div className="grid gap-2">
+                                    <Label
+                                        htmlFor={`lider-${naipe.id}`}
+                                        className="flex items-center gap-1.5"
+                                    >
+                                        <Star className="size-3.5 text-violet-600 dark:text-violet-400" />
+                                        Líder do naipe
+                                    </Label>
+                                    {podeEditar ? (
+                                        <NativeSelect
+                                            id={`lider-${naipe.id}`}
+                                            vazio="Sem líder"
+                                            opcoes={naipe.candidatos}
+                                            value={naipe.lider?.id ?? ''}
+                                            onChange={(e) =>
+                                                definirLider(
+                                                    naipe,
+                                                    e.target.value,
+                                                )
+                                            }
+                                        />
+                                    ) : naipe.lider ? (
+                                        <Link
+                                            href={coralistaShow(naipe.lider.id)}
+                                            className="text-sm font-medium hover:underline"
+                                        >
+                                            {naipe.lider.nome}
+                                        </Link>
+                                    ) : (
+                                        <span className="text-sm text-muted-foreground">
+                                            Sem líder
+                                        </span>
+                                    )}
+                                </div>
+
                                 <div className="flex flex-wrap gap-2">
                                     {naipe.subnaipes.length === 0 && (
                                         <span className="text-sm text-muted-foreground">

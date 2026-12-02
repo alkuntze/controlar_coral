@@ -22,7 +22,7 @@ class FrequenciaController extends Controller
         $user = $request->user();
         $de = $this->data($request->query('de')) ?? today()->subMonths(3);
         $ate = $this->data($request->query('ate')) ?? today();
-        $naipeId = $user->isChefeNaipe() ? $user->naipe_id : ($request->integer('naipe') ?: null);
+        $naipeId = $user->isChefeNaipe() ? $user->naipeLideradoId() : ($request->integer('naipe') ?: null);
 
         $naipes = Naipe::orderBy('ordem')->get(['id', 'nome', 'sigla', 'ordem'])->keyBy('id');
         $porCoralista = Frequencia::porCoralista($de, $ate, $naipeId);

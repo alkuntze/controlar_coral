@@ -28,7 +28,6 @@ class User extends Authenticatable
         'password',
         'perfil',
         'ativo',
-        'naipe_id',
         'coralista_id',
     ];
 
@@ -93,14 +92,28 @@ class User extends Authenticatable
         });
     }
 
-    public function naipe(): BelongsTo
-    {
-        return $this->belongsTo(Naipe::class);
-    }
-
     public function coralista(): BelongsTo
     {
         return $this->belongsTo(Coralista::class);
+    }
+
+    /**
+     * Naipe que o chefe de naipe enxerga: o que o coralista ligado a ele lidera.
+     * Null para os outros perfis, ou se ele deixou de ser líder.
+     */
+    public function naipeLideradoId(): ?int
+    {
+        if (! $this->isChefeNaipe() || ! $this->coralista_id) {
+            return null;
+        }
+
+        return Naipe::where('lider_coralista_id', $this->coralista_id)->value('id');
+    }
+
+    /** Chefe de naipe só tem acesso enquanto o coralista dele lidera um naipe. */
+    public function lideraNaipe(): bool
+    {
+        return $this->naipeLideradoId() !== null;
     }
 
     public function isMaster(): bool

@@ -26,10 +26,15 @@ class PainelController extends Controller
         $user = $request->user();
 
         if (! $user->can('viewAny', Ensaio::class)) {
-            return Inertia::render('dashboard', ['vazio' => true]);
+            return Inertia::render('dashboard', [
+                'vazio' => true,
+                'mensagem' => $user->isChefeNaipe()
+                    ? 'Você não lidera nenhum naipe no momento. Fale com o regente.'
+                    : 'Nada para mostrar no seu perfil.',
+            ]);
         }
 
-        $naipeId = $user->isChefeNaipe() ? $user->naipe_id : null;
+        $naipeId = $user->isChefeNaipe() ? $user->naipeLideradoId() : null;
         $ultimos = Frequencia::ultimosEnsaios(self::ENSAIOS_RECENTES);
         $naipes = Naipe::orderBy('ordem')->get(['id', 'nome', 'sigla', 'ordem'])->keyBy('id');
         $proximos = Ensaio::validos()->proximos()->limit(4)->get();

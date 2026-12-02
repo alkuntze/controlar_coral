@@ -71,6 +71,18 @@ class Coralista extends Model
         return $this->hasMany(AusenciaAvisada::class);
     }
 
+    /** Naipe que este coralista lidera, se for líder. */
+    public function naipeLiderado(): HasOne
+    {
+        return $this->hasOne(Naipe::class, 'lider_coralista_id');
+    }
+
+    /** Pode liderar o próprio naipe: ativo ou afastado, com dados pessoais. */
+    public function podeLiderar(): bool
+    {
+        return ! $this->anonimizado() && $this->situacao !== SituacaoCoralista::Desligado;
+    }
+
     /** Usuário do sistema ligado a este coralista (ex.: chefe de naipe que também canta). */
     public function usuario(): HasOne
     {
@@ -155,6 +167,11 @@ class Coralista extends Model
                 'user_id' => $por?->id,
             ]);
 
+            // Quem muda de naipe deixa de liderar o antigo.
+            if ($this->naipe_id !== $naipeId) {
+                Naipe::where('lider_coralista_id', $this->id)->update(['lider_coralista_id' => null]);
+            }
+
             $this->naipe_id = $naipeId;
             $this->subnaipe_id = $subnaipeId;
             $this->save();
@@ -178,6 +195,11 @@ class Coralista extends Model
 
             $this->situacao = $situacao;
             $this->save();
+
+            // Desligado não lidera naipe.
+            if ($situacao === SituacaoCoralista::Desligado) {
+                Naipe::where('lider_coralista_id', $this->id)->update(['lider_coralista_id' => null]);
+            }
         });
     }
 

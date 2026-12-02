@@ -13,13 +13,13 @@ class CoralistaPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isRegente() || $user->isChefeNaipe();
+        return $user->isRegente() || ($user->isChefeNaipe() && $user->lideraNaipe());
     }
 
     public function view(User $user, Coralista $coralista): bool
     {
         return $user->isRegente()
-            || ($user->isChefeNaipe() && $user->naipe_id === $coralista->naipe_id);
+            || ($user->isChefeNaipe() && $user->naipeLideradoId() === $coralista->naipe_id);
     }
 
     public function create(User $user): bool

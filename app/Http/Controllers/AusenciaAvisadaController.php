@@ -22,7 +22,7 @@ class AusenciaAvisadaController extends Controller
         Gate::authorize('viewAny', AusenciaAvisada::class);
 
         $user = $request->user();
-        $doNaipe = fn (Builder $q) => $q->where('naipe_id', $user->naipe_id);
+        $doNaipe = fn (Builder $q) => $q->where('naipe_id', $user->naipeLideradoId());
         $anteriores = $request->query('aba') === 'anteriores';
 
         $ausencias = AusenciaAvisada::query()
@@ -66,7 +66,7 @@ class AusenciaAvisadaController extends Controller
         $coralistaExiste = Rule::exists('coralistas', 'id')->whereNull('anonimizado_em');
 
         if ($user->isChefeNaipe()) {
-            $coralistaExiste->where('naipe_id', $user->naipe_id);
+            $coralistaExiste->where('naipe_id', $user->naipeLideradoId());
         }
 
         $dados = $request->validate([

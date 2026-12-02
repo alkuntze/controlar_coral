@@ -9,7 +9,7 @@ class NaipePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isRegente() || $user->isChefeNaipe();
+        return $user->isRegente() || ($user->isChefeNaipe() && $user->lideraNaipe());
     }
 
     public function update(User $user): bool

@@ -8,6 +8,7 @@ use App\Models\Coralista;
 use App\Models\CoralistaNaipe;
 use App\Models\CoralistaSituacao;
 use App\Models\Naipe;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -34,10 +35,10 @@ class CoralistaController extends Controller
         ];
 
         $coralistas = Coralista::query()
-            ->with(['naipe:id,nome,sigla', 'subnaipe:id,nome'])
+            ->with(['naipe:id,nome,sigla', 'subnaipe:id,nome', 'naipeLiderado:id,lider_coralista_id'])
             ->naoAnonimizados()
             // Chefe de naipe só vê o próprio naipe.
-            ->when($user->isChefeNaipe(), fn ($q) => $q->where('naipe_id', $user->naipe_id))
+            ->when($user->isChefeNaipe(), fn ($q) => $q->where('naipe_id', $user->naipeLideradoId()))
             ->when($filtros['naipe'], fn ($q, $naipe) => $q->where('naipe_id', $naipe))
             ->when($filtros['situacao'], fn ($q, $situacao) => $q->where('situacao', $situacao))
             ->when($filtros['busca'], fn ($q, $busca) => $q->whereLike('nome', "%{$busca}%"))
@@ -53,6 +54,7 @@ class CoralistaController extends Controller
                 'email' => $c->email,
                 'situacao' => $c->situacao->value,
                 'situacao_label' => $c->situacao->label(),
+                'lider' => $c->naipeLiderado !== null,
             ]);
 
         return Inertia::render('coralistas/index', [
@@ -76,7 +78,7 @@ class CoralistaController extends Controller
             ->with('naipe:id,nome')
             ->naoAnonimizados()
             ->where('situacao', '!=', SituacaoCoralista::Desligado)
-            ->when($user->isChefeNaipe(), fn ($q) => $q->where('naipe_id', $user->naipe_id))
+            ->when($user->isChefeNaipe(), fn ($q) => $q->where('naipe_id', $user->naipeLideradoId()))
             ->aniversariantesDoMes($mes)
             ->get()
             ->map(fn (Coralista $c) => [
@@ -124,11 +126,13 @@ class CoralistaController extends Controller
         return to_route('coralistas.show', $coralista)->with('sucesso', "{$coralista->nome} cadastrado(a).");
     }
 
-    public function show(Coralista $coralista): Response
+    public function show(Request $request, Coralista $coralista): Response
     {
         Gate::authorize('view', $coralista);
 
-        $coralista->load(['naipe', 'subnaipe', 'historicoNaipes.naipe', 'historicoNaipes.subnaipe', 'historicoNaipes.user', 'historicoSituacoes.user']);
+        $user = $request->user();
+
+        $coralista->load(['naipe', 'subnaipe', 'naipeLiderado', 'usuario', 'historicoNaipes.naipe', 'historicoNaipes.subnaipe', 'historicoNaipes.user', 'historicoSituacoes.user']);
 
         return Inertia::render('coralistas/show', [
             'coralista' => [
@@ -139,7 +143,17 @@ class CoralistaController extends Controller
                 'foto_url' => $coralista->foto_path ? route('coralistas.foto', $coralista) : null,
                 'consentimento_em' => $coralista->consentimento_em?->format('d/m/Y H:i'),
                 'anonimizado' => $coralista->anonimizado(),
+                'lidera' => $coralista->naipeLiderado?->nome,
             ],
+            // Acesso ao sistema: só o administrador vê e concede.
+            'acesso' => $user->can('create', User::class) ? [
+                'usuario' => $coralista->usuario ? [
+                    'id' => $coralista->usuario->id,
+                    'email' => $coralista->usuario->email,
+                    'perfil' => $coralista->usuario->perfil->label(),
+                    'ativo' => $coralista->usuario->ativo,
+                ] : null,
+            ] : null,
             'historicoNaipes' => $coralista->historicoNaipes->map(fn (CoralistaNaipe $h) => [
                 'id' => $h->id,
                 'naipe' => $h->naipe->nome,
@@ -156,7 +170,7 @@ class CoralistaController extends Controller
                 'por' => $h->user?->name,
             ]),
             'situacoes' => SituacaoCoralista::opcoes(),
-            'podeGerenciar' => request()->user()->can('update', $coralista),
+            'podeGerenciar' => $user->can('update', $coralista),
         ]);
     }
 
@@ -186,6 +200,7 @@ class CoralistaController extends Controller
         }
 
         $coralista->save();
+        $eraLider = $coralista->naipeLiderado()->value('nome');
 
         // Troca de naipe/subnaipe vira histórico com a data de hoje.
         $coralista->trocarNaipe(
@@ -197,7 +212,13 @@ class CoralistaController extends Controller
 
         $this->salvarFoto($request, $coralista);
 
-        return to_route('coralistas.show', $coralista)->with('sucesso', 'Dados atualizados.');
+        $mensagem = 'Dados atualizados.';
+
+        if ($eraLider && ! $coralista->naipeLiderado()->exists()) {
+            $mensagem .= " Como mudou de naipe, deixou de liderar o naipe {$eraLider}.";
+        }
+
+        return to_route('coralistas.show', $coralista)->with('sucesso', $mensagem);
     }
 
     public function mudarSituacao(Request $request, Coralista $coralista): RedirectResponse

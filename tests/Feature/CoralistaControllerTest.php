@@ -25,7 +25,7 @@ class CoralistaControllerTest extends TestCase
 
     private function chefe(Naipe $naipe): User
     {
-        return User::factory()->create(['perfil' => Perfil::ChefeNaipe, 'naipe_id' => $naipe->id]);
+        return User::factory()->chefeDe($naipe)->create();
     }
 
     public function test_regente_cadastra_coralista_com_telefone_normalizado_e_historico(): void
@@ -138,7 +138,7 @@ class CoralistaControllerTest extends TestCase
         $meuNaipe = Naipe::factory()->create();
         $doMeuNaipe = Coralista::factory()->create(['naipe_id' => $meuNaipe->id]);
         $deOutroNaipe = Coralista::factory()->create();
-        $chefe = $this->chefe($meuNaipe);
+        $chefe = User::factory()->chefeDe($meuNaipe, $doMeuNaipe)->create();
 
         $this->actingAs($chefe)
             ->get(route('coralistas.index'))

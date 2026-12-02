@@ -7,6 +7,7 @@ use App\Models\Coralista;
 use App\Models\Naipe;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class UsuarioControllerTest extends TestCase
@@ -19,39 +20,28 @@ class UsuarioControllerTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())->get(route('usuarios.index'))->assertOk();
     }
 
-    public function test_admin_cadastra_chefe_de_naipe_que_tambem_e_coralista(): void
+    public function test_chefe_de_naipe_novo_nao_e_cadastrado_pela_tela_de_usuarios(): void
     {
-        $naipe = Naipe::factory()->create();
-        $coralista = Coralista::factory()->create(['naipe_id' => $naipe->id]);
+        $coralista = Coralista::factory()->create();
 
-        $this->actingAs(User::factory()->admin()->create())
-            ->post(route('usuarios.store'), [
-                'name' => 'Chefe Tenor',
-                'email' => 'chefe@teste.local',
-                'perfil' => 'chefe_naipe',
-                'naipe_id' => $naipe->id,
-                'coralista_id' => $coralista->id,
-                'ativo' => '1',
-                'password' => 'senha-segura-1',
-                'password_confirmation' => 'senha-segura-1',
-            ])
-            ->assertRedirect(route('usuarios.index'));
-
-        $chefe = User::where('email', 'chefe@teste.local')->sole();
-        $this->assertSame(Perfil::ChefeNaipe, $chefe->perfil);
-        $this->assertSame($naipe->id, $chefe->naipe_id);
-        $this->assertSame($coralista->id, $chefe->coralista_id);
-        $this->assertNotNull($chefe->email_verified_at);
-    }
-
-    public function test_chefe_de_naipe_exige_naipe(): void
-    {
         $this->actingAs(User::factory()->admin()->create())
             ->post(route('usuarios.store'), [
                 'name' => 'Chefe', 'email' => 'c@teste.local', 'perfil' => 'chefe_naipe',
+                'coralista_id' => $coralista->id,
                 'password' => 'senha-segura-1', 'password_confirmation' => 'senha-segura-1',
             ])
-            ->assertSessionHasErrors(['naipe_id' => 'Informe o naipe do chefe de naipe.']);
+            ->assertSessionHasErrors(['perfil' => 'Para dar acesso a um líder de naipe, use a ficha do coralista.']);
+    }
+
+    public function test_formulario_so_oferece_chefe_de_naipe_para_quem_ja_e(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $chefe = User::factory()->chefeDe(Naipe::factory()->create())->create();
+
+        $this->actingAs($admin)->get(route('usuarios.create'))
+            ->assertInertia(fn (Assert $page) => $page->has('perfis', 2));
+        $this->actingAs($admin)->get(route('usuarios.edit', $chefe))
+            ->assertInertia(fn (Assert $page) => $page->has('perfis', 3));
     }
 
     public function test_coralista_nao_pode_ficar_ligado_a_dois_usuarios(): void

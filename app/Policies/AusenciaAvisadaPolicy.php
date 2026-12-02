@@ -10,7 +10,7 @@ class AusenciaAvisadaPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isRegente() || $user->isChefeNaipe();
+        return $user->isRegente() || ($user->isChefeNaipe() && $user->lideraNaipe());
     }
 
     public function create(User $user): bool
@@ -21,6 +21,6 @@ class AusenciaAvisadaPolicy
     public function delete(User $user, AusenciaAvisada $ausencia): bool
     {
         return $user->isRegente()
-            || ($user->isChefeNaipe() && $user->naipe_id === $ausencia->coralista->naipe_id);
+            || ($user->isChefeNaipe() && $user->naipeLideradoId() === $ausencia->coralista->naipe_id);
     }
 }

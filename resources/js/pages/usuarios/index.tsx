@@ -20,7 +20,8 @@ type Usuario = {
     name: string;
     email: string;
     perfil: string;
-    naipe: string | null;
+    /** Chefe de naipe: nome do naipe liderado, ou false se não lidera nenhum. */
+    naipe: string | false | null;
     coralista: string | null;
     ativo: boolean;
     master: boolean;
@@ -43,7 +44,7 @@ export default function UsuariosIndex({ usuarios }: { usuarios: Usuario[] }) {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Usuários"
-                        description="Quem acessa o sistema: administradores, regentes e chefes de naipe"
+                        description="Quem acessa o sistema. Líderes de naipe recebem acesso pela ficha do coralista."
                     />
                     <Button asChild>
                         <Link href={create()}>
@@ -80,7 +81,15 @@ export default function UsuariosIndex({ usuarios }: { usuarios: Usuario[] }) {
                                 </TableCell>
                                 <TableCell>{usuario.email}</TableCell>
                                 <TableCell>{usuario.perfil}</TableCell>
-                                <TableCell>{usuario.naipe ?? '—'}</TableCell>
+                                <TableCell>
+                                    {usuario.naipe === false ? (
+                                        <span className="text-amber-700 dark:text-amber-300">
+                                            Não lidera naipe
+                                        </span>
+                                    ) : (
+                                        (usuario.naipe ?? '—')
+                                    )}
+                                </TableCell>
                                 <TableCell>
                                     {usuario.coralista ?? '—'}
                                 </TableCell>

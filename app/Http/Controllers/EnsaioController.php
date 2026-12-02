@@ -74,7 +74,7 @@ class EnsaioController extends Controller
         Gate::authorize('view', $ensaio);
 
         $user = $request->user();
-        $naipeDoChefe = $user->isChefeNaipe() ? $user->naipe_id : null;
+        $naipeDoChefe = $user->isChefeNaipe() ? $user->naipeLideradoId() : null;
         $chamada = $ensaio->presencas()->get()->keyBy('coralista_id');
 
         // Lista da chamada: coralistas ativos, mais quem já tem registro neste ensaio (ex.: afastado depois).
@@ -188,7 +188,7 @@ class EnsaioController extends Controller
 
         // Chefe de naipe só marca o próprio naipe (o do dia da chamada, se já houver registro).
         $permitido = fn (Coralista $c) => ! $user->isChefeNaipe()
-            || ($existentes->get($c->id)?->naipe_id ?? $c->naipe_id) === $user->naipe_id;
+            || ($existentes->get($c->id)?->naipe_id ?? $c->naipe_id) === $user->naipeLideradoId();
 
         abort_if($coralistas->count() !== $linhas->count() || $coralistas->contains(fn ($c) => ! $permitido($c)), 403);
 

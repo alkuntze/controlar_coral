@@ -58,7 +58,7 @@ class NaipesEAniversariantesTest extends TestCase
     public function test_chefe_de_naipe_ve_naipes_mas_nao_edita(): void
     {
         $naipe = Naipe::factory()->create();
-        $chefe = User::factory()->create(['perfil' => Perfil::ChefeNaipe, 'naipe_id' => $naipe->id]);
+        $chefe = User::factory()->chefeDe($naipe)->create();
 
         $this->actingAs($chefe)->get(route('naipes.index'))->assertOk();
         $this->actingAs($chefe)->post(route('naipes.subnaipes.store', $naipe), ['nome' => 'X1'])->assertForbidden();

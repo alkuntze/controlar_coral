@@ -36,7 +36,8 @@ Fontes: [CLAUDE.md](../CLAUDE.md) e o [documento de funcionalidades](https://cla
 
 ```mermaid
 erDiagram
-    users }o--o| naipes : "chefe de"
+    users |o--o| coralistas : "também canta"
+    coralistas |o--o| naipes : "lidera"
     naipes ||--o{ subnaipes : tem
     naipes ||--o{ coralistas : "naipe atual"
     subnaipes |o--o{ coralistas : "subnaipe atual"
@@ -72,9 +73,8 @@ erDiagram
 | Coluna | Tipo | Observação |
 |---|---|---|
 | `perfil` | string | enum `Perfil`: `admin`, `regente`, `chefe_naipe` |
-| `naipe_id` | FK null → `naipes` | Obrigatório quando `perfil = chefe_naipe`: limita a chamada e os avisos ao naipe |
 | `ativo` | boolean, default true | Usuário inativo não faz login |
-| `coralista_id` | FK null, único → `coralistas` | O usuário também canta no coral (comum para o chefe de naipe) |
+| `coralista_id` | FK null, único → `coralistas` | O usuário também canta no coral. Obrigatório para o chefe de naipe |
 | `master` | boolean, default false | Administrador master. Só um usuário pode ter `true` (índice único parcial `WHERE master`) |
 
 O cadastro público (`/register`) do starter kit deve ser desligado: quem cria usuários é o administrador.
@@ -82,8 +82,7 @@ O cadastro público (`/register`) do starter kit deve ser desligado: quem cria u
 Já implementado: `perfil` e `ativo` (migration `2026_12_02_000001`), o enum `App\Enums\Perfil` e o acesso total do
 administrador (`Gate::before` em `AppServiceProvider`). O administrador master é criado por `AdminSeeder`
 (`php artisan db:seed`) com `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `.env`. Sem senha definida, o seeder
-gera uma e a mostra uma única vez. Rodar de novo não troca a senha. Faltam as colunas `naipe_id`, `coralista_id` e `master`
-(as duas primeiras dependem de `naipes` e `coralistas`).
+gera uma e a mostra uma única vez. Rodar de novo não troca a senha.
 
 **Proteção do master** (decidido em 2026-12-02): ninguém pode rebaixar, desativar ou excluir o administrador master,
 nem outro administrador nem ele mesmo (para o sistema nunca ficar sem acesso). Ele pode alterar nome, e-mail e senha.
@@ -98,6 +97,15 @@ A regra fica no model `User` (vale para qualquer caminho do código). Não exist
 | `nome` | string | Soprano |
 | `sigla` | string(3), único | S |
 | `ordem` | smallint | Ordem de exibição |
+| `lider_coralista_id` | FK null, único → `coralistas` | Líder do naipe (um por naipe), sempre um coralista do próprio naipe e não desligado |
+
+**Liderança de naipe** (decidido em 2026-12-03): liderar é um fato do coral, ligado ao coralista, e não depende de login.
+- O regente define o líder na tela Naipes. Mudar de naipe ou ser desligado tira a liderança.
+- O acesso ao sistema é opcional: o administrador dá pela ficha do coralista líder ("Dar acesso ao sistema"),
+  e o usuário nasce com perfil `chefe_naipe` ligado ao coralista. A tela Usuários não cria chefe de naipe.
+- O naipe que o chefe enxerga é sempre o que o coralista dele lidera (`User::naipeLideradoId()`).
+  Não há `users.naipe_id` (removido em `2026_12_03_000001`): assim o naipe do usuário e o do coralista nunca divergem.
+- Chefe cujo coralista deixou de liderar continua com login, mas não vê dados até voltar a liderar.
 
 **`subnaipes`**
 
@@ -322,7 +330,8 @@ Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
 | Usuários (criar, editar, excluir) | Sim | Não | Não |
 | Ver coralistas e aniversariantes | Todos | Todos | Só do próprio naipe |
 | Cadastrar, editar, importar CSV, mudar situação, excluir dados (LGPD) | Sim | Sim | Não |
-| Subnaipes (criar, remover) | Sim | Sim | Só ver |
+| Subnaipes e líder do naipe | Sim | Sim | Só ver |
+| Dar acesso ao sistema a um líder de naipe | Sim | Não | Não |
 | Ensaios (cadastrar, editar, cancelar, excluir) | Sim | Sim | Só ver |
 | Chamada e ausências avisadas | Todos | Todos | Só do próprio naipe |
 | Frequência e painel | Todos | Todos | Só do próprio naipe |

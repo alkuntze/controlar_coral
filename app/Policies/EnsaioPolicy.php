@@ -13,7 +13,7 @@ class EnsaioPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isRegente() || $user->isChefeNaipe();
+        return $user->isRegente() || ($user->isChefeNaipe() && $user->lideraNaipe());
     }
 
     public function view(User $user, Ensaio $ensaio): bool
@@ -39,6 +39,6 @@ class EnsaioPolicy
 
     public function chamada(User $user, Ensaio $ensaio): bool
     {
-        return $user->isRegente() || ($user->isChefeNaipe() && $user->naipe_id !== null);
+        return $this->viewAny($user);
     }
 }

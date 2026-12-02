@@ -1,7 +1,10 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Pencil, ShieldX } from 'lucide-react';
+import AcessoCoralista from '@/components/acesso-coralista';
+import type { Acesso } from '@/components/acesso-coralista';
 import DataInput from '@/components/data-input';
 import InputError from '@/components/input-error';
+import LiderBadge from '@/components/lider-badge';
 import SituacaoBadge from '@/components/situacao-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -51,6 +54,8 @@ type Coralista = {
     foto_url: string | null;
     consentimento_em: string | null;
     anonimizado: boolean;
+    /** Nome do naipe que lidera, se for líder. */
+    lidera: string | null;
 };
 
 type HistoricoNaipe = {
@@ -76,6 +81,8 @@ type Props = {
     historicoSituacoes: HistoricoSituacao[];
     situacoes: Opcao[];
     podeGerenciar: boolean;
+    /** Só para o administrador. */
+    acesso: Acesso | null;
 };
 
 const hoje = () => new Date().toISOString().slice(0, 10);
@@ -95,6 +102,7 @@ export default function CoralistaShow({
     historicoSituacoes,
     situacoes,
     podeGerenciar,
+    acesso,
 }: Props) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Coralistas', href: index() },
@@ -119,10 +127,15 @@ export default function CoralistaShow({
                             <h2 className="text-xl font-semibold tracking-tight">
                                 {coralista.nome}
                             </h2>
-                            <SituacaoBadge
-                                situacao={coralista.situacao}
-                                label={coralista.situacao_label}
-                            />
+                            <div className="flex flex-wrap gap-2">
+                                <SituacaoBadge
+                                    situacao={coralista.situacao}
+                                    label={coralista.situacao_label}
+                                />
+                                {coralista.lidera && (
+                                    <LiderBadge naipe={coralista.lidera} />
+                                )}
+                            </div>
                         </div>
                     </div>
                     {podeGerenciar && (
@@ -174,6 +187,14 @@ export default function CoralistaShow({
                         )}
                     </CardContent>
                 </Card>
+
+                {acesso && !coralista.anonimizado && (
+                    <AcessoCoralista
+                        acesso={acesso}
+                        coralista={coralista}
+                        lidera={coralista.lidera}
+                    />
+                )}
 
                 {podeGerenciar && (
                     <Card>

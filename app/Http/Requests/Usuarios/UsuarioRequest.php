@@ -24,7 +24,6 @@ class UsuarioRequest extends FormRequest
     {
         $this->merge([
             'ativo' => $this->boolean('ativo'),
-            'naipe_id' => $this->input('naipe_id') ?: null,
             'coralista_id' => $this->input('coralista_id') ?: null,
         ]);
     }
@@ -39,12 +38,9 @@ class UsuarioRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($usuario)],
             'perfil' => ['required', Rule::enum(Perfil::class)],
-            'naipe_id' => [
+            'coralista_id' => [
                 Rule::requiredIf($this->input('perfil') === Perfil::ChefeNaipe->value),
-                'nullable',
-                'exists:naipes,id',
-            ],
-            'coralista_id' => ['nullable', 'exists:coralistas,id', Rule::unique('users')->ignore($usuario)],
+                'nullable', 'exists:coralistas,id', Rule::unique('users')->ignore($usuario)],
             'ativo' => ['boolean'],
             'password' => [$usuario ? 'nullable' : 'required', 'string', Password::default(), 'confirmed'],
         ];
@@ -55,7 +51,6 @@ class UsuarioRequest extends FormRequest
     {
         return [
             'perfil' => 'perfil',
-            'naipe_id' => 'naipe',
             'coralista_id' => 'coralista',
             'password' => 'senha',
         ];
@@ -65,7 +60,7 @@ class UsuarioRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'naipe_id.required' => 'Informe o naipe do chefe de naipe.',
+            'coralista_id.required' => 'O chefe de naipe precisa estar ligado ao coralista que lidera o naipe.',
             'coralista_id.unique' => 'Este coralista já está ligado a outro usuário.',
         ];
     }
@@ -77,6 +72,11 @@ class UsuarioRequest extends FormRequest
             function (Validator $validator) {
                 /** @var User|null $usuario */
                 $usuario = $this->route('usuario');
+
+                // Novo chefe de naipe nasce na ficha do coralista líder, não aqui.
+                if ($this->input('perfil') === Perfil::ChefeNaipe->value && ! $usuario?->isChefeNaipe()) {
+                    $validator->errors()->add('perfil', 'Para dar acesso a um líder de naipe, use a ficha do coralista.');
+                }
 
                 if (! $usuario?->isMaster()) {
                     return;

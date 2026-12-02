@@ -40,6 +40,8 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                // Naipe que o chefe de naipe lidera (null para os outros perfis ou sem liderança).
+                'naipeLiderado' => fn () => $request->user()?->naipeLideradoId(),
             ],
             'flash' => [
                 'sucesso' => fn () => $request->session()->get('sucesso'),

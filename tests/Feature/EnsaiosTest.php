@@ -25,7 +25,7 @@ class EnsaiosTest extends TestCase
 
     private function chefe(Naipe $naipe): User
     {
-        return User::factory()->create(['perfil' => Perfil::ChefeNaipe, 'naipe_id' => $naipe->id]);
+        return User::factory()->chefeDe($naipe)->create();
     }
 
     /** @param  array<int, string|null>  $marcacoes  coralista_id => status */
@@ -115,7 +115,7 @@ class EnsaiosTest extends TestCase
         $ensaio = Ensaio::factory()->create(['data' => today()]);
         $soprano = Coralista::factory()->create();
         $baixo = Coralista::factory()->create();
-        $chefe = $this->chefe($soprano->naipe);
+        $chefe = User::factory()->chefeDe($soprano->naipe, $soprano)->create();
 
         $this->actingAs($chefe)->get(route('ensaios.show', $ensaio))
             ->assertInertia(fn (Assert $page) => $page

@@ -25,9 +25,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('coralistas', CoralistaController::class)->except('destroy');
     Route::post('coralistas/{coralista}/situacao', [CoralistaController::class, 'mudarSituacao'])->name('coralistas.situacao');
     Route::post('coralistas/{coralista}/anonimizar', [CoralistaController::class, 'anonimizar'])->name('coralistas.anonimizar');
+    Route::post('coralistas/{coralista}/acesso', [UsuarioController::class, 'storeParaLider'])->name('coralistas.acesso');
     Route::get('coralistas/{coralista}/foto', [CoralistaController::class, 'foto'])->name('coralistas.foto');
 
     Route::get('naipes', [NaipeController::class, 'index'])->name('naipes.index');
+    Route::put('naipes/{naipe}/lider', [NaipeController::class, 'definirLider'])->name('naipes.lider');
     Route::post('naipes/{naipe}/subnaipes', [NaipeController::class, 'storeSubnaipe'])->name('naipes.subnaipes.store');
     Route::delete('subnaipes/{subnaipe}', [NaipeController::class, 'destroySubnaipe'])->name('subnaipes.destroy');
 

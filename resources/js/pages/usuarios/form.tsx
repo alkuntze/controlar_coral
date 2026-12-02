@@ -18,7 +18,6 @@ type Usuario = {
     name: string;
     email: string;
     perfil: string;
-    naipe_id: number | null;
     coralista_id: number | null;
     ativo: boolean;
     master: boolean;
@@ -27,16 +26,10 @@ type Usuario = {
 type Props = {
     usuario?: Usuario;
     perfis: Opcao[];
-    naipes: { id: number; nome: string }[];
     coralistas: { id: number; nome: string }[];
 };
 
-export default function UsuarioForm({
-    usuario,
-    perfis,
-    naipes,
-    coralistas,
-}: Props) {
+export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
     const editando = usuario !== undefined;
     const titulo = editando ? `Editar ${usuario.name}` : 'Novo usuário';
     const [perfil, setPerfil] = useState(usuario?.perfil ?? 'regente');
@@ -110,21 +103,18 @@ export default function UsuarioForm({
                                 <InputError message={errors.perfil} />
                             </div>
 
+                            {!editando && (
+                                <p className="-mt-3 text-sm text-muted-foreground">
+                                    Líder de naipe não é cadastrado aqui: defina
+                                    o líder na tela Naipes e dê o acesso pela
+                                    ficha do coralista.
+                                </p>
+                            )}
                             {perfil === 'chefe_naipe' && (
-                                <div className="grid gap-2">
-                                    <Label htmlFor="naipe_id">Naipe</Label>
-                                    <NativeSelect
-                                        id="naipe_id"
-                                        name="naipe_id"
-                                        vazio="Selecione"
-                                        opcoes={naipes.map((n) => ({
-                                            value: n.id,
-                                            label: n.nome,
-                                        }))}
-                                        defaultValue={usuario?.naipe_id ?? ''}
-                                    />
-                                    <InputError message={errors.naipe_id} />
-                                </div>
+                                <p className="-mt-3 text-sm text-muted-foreground">
+                                    O naipe vem da liderança do coralista ligado
+                                    abaixo (tela Naipes).
+                                </p>
                             )}
 
                             <div className="grid gap-2">

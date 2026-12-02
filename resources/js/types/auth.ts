@@ -8,7 +8,6 @@ export type User = {
     perfil: 'admin' | 'regente' | 'chefe_naipe';
     ativo: boolean;
     master: boolean;
-    naipe_id: number | null;
     coralista_id: number | null;
     created_at: string;
     updated_at: string;
@@ -17,6 +16,8 @@ export type User = {
 
 export type Auth = {
     user: User;
+    /** Naipe que o chefe de naipe lidera; null para os outros perfis ou sem liderança. */
+    naipeLiderado: number | null;
 };
 
 export type TwoFactorSetupData = {
