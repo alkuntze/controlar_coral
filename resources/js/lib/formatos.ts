@@ -59,3 +59,33 @@ export function formatarHorario(
 
     return fim ? `${inicio}–${fim}` : inicio;
 }
+
+/**
+ * Máscara de telefone enquanto digita: 49999042632 → (49) 99904-2632.
+ * Aceita número colado com DDI (+55 49 99904-2632) e fixo de 8 dígitos ((49) 3333-4444).
+ */
+export function mascararTelefone(valor: string): string {
+    let digitos = valor.replace(/\D/g, '');
+
+    if (digitos.length > 11 && digitos.startsWith('55')) {
+        digitos = digitos.slice(2);
+    }
+
+    digitos = digitos.slice(0, 11);
+
+    if (digitos.length <= 2) {
+        return digitos.length ? `(${digitos}` : '';
+    }
+
+    const ddd = digitos.slice(0, 2);
+    const numero = digitos.slice(2);
+
+    if (numero.length <= 4) {
+        return `(${ddd}) ${numero}`;
+    }
+
+    // Até 8 dígitos o hífen fica depois do 4º; com 9 (celular), depois do 5º.
+    const corte = numero.length === 9 ? 5 : 4;
+
+    return `(${ddd}) ${numero.slice(0, corte)}-${numero.slice(corte)}`;
+}

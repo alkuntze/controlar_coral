@@ -4,6 +4,7 @@ import DataInput from '@/components/data-input';
 import FotoInput from '@/components/foto-input';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import TelefoneInput from '@/components/telefone-input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,6 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { Opcao } from '@/components/ui/native-select';
 import AppLayout from '@/layouts/app-layout';
-import { formatarTelefone } from '@/lib/formatos';
 import { index, show, store, update } from '@/routes/coralistas';
 import type { BreadcrumbItem } from '@/types';
 
@@ -90,14 +90,10 @@ export default function CoralistaForm({ coralista, naipes, situacoes }: Props) {
                             <div className="grid gap-6 sm:grid-cols-2">
                                 <div className="grid gap-2">
                                     <Label htmlFor="telefone">WhatsApp</Label>
-                                    <Input
+                                    <TelefoneInput
                                         id="telefone"
                                         name="telefone"
-                                        inputMode="tel"
-                                        placeholder="(51) 99999-8888"
-                                        defaultValue={formatarTelefone(
-                                            coralista?.telefone ?? null,
-                                        )}
+                                        defaultValue={coralista?.telefone}
                                     />
                                     <InputError message={errors.telefone} />
                                 </div>
