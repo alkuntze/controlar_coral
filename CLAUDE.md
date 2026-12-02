@@ -8,6 +8,17 @@ Idioma do produto e do código voltado ao usuário: português (pt-BR).
 - PostgreSQL
 - Git/GitHub
 
+## Ambiente (Docker)
+- Roda no docker-compose em `/var/www/html/004-urnau-php-community` (projeto `php-community`).
+  O container `php-community-web-1` (PHP 8.2 + nginx + Node 22) monta `applications/` em `/var/www`, então o projeto fica em `/var/www/controlar_coral`.
+- nginx: `docker/nginx/sites/controlar_coral.conf`, porta 8090. Banco: serviço `postgres` (PostgreSQL 14), base `controlar_coral`.
+- O PHP é 8.2: **não subir para Laravel 13** (exige 8.3). O front veio do `laravel/react-starter-kit` no commit `8f79a71`, o último no Laravel 12.
+- Rodar comandos dentro do container, com o uid do host, para os arquivos não ficarem com dono root:
+  `docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_coral php-community-web-1 php artisan ...`
+  (o mesmo vale para `composer` e `npm`).
+- Site: http://localhost:8090. Front em modo dev: `npm run dev` no container (porta 5173 publicada; `server` configurado em `vite.config.ts`). Sem o dev server, usar `npm run build`.
+- `storage/` e `bootstrap/cache/` precisam de escrita pelo grupo `www-data` (o php-fpm roda como www-data).
+
 ## Contexto do coral
 - 20 a 100 coralistas, 4 naipes (S, C, T, B) com subdivisões (S1/S2 etc.)
 - Uma instalação = um coral (sem multi-tenant por enquanto)
