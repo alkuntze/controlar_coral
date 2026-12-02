@@ -4,10 +4,12 @@ use App\Http\Controllers\AusenciaAvisadaController;
 use App\Http\Controllers\CoralistaController;
 use App\Http\Controllers\EnsaioController;
 use App\Http\Controllers\FrequenciaController;
+use App\Http\Controllers\GrupoWhatsappController;
 use App\Http\Controllers\ImportacaoCoralistaController;
 use App\Http\Controllers\NaipeController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\WhatsappController;
 use Illuminate\Support\Facades\Route;
 
 // Não há página pública: a raiz leva ao painel, e quem não está logado cai no login.
@@ -41,6 +43,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('ausencias', [AusenciaAvisadaController::class, 'index'])->name('ausencias.index');
     Route::post('ausencias', [AusenciaAvisadaController::class, 'store'])->name('ausencias.store');
     Route::delete('ausencias/{ausencia}', [AusenciaAvisadaController::class, 'destroy'])->name('ausencias.destroy');
+
+    Route::get('whatsapp', [WhatsappController::class, 'index'])->name('whatsapp.index');
+    Route::post('whatsapp/envios', [WhatsappController::class, 'registrar'])->name('whatsapp.envios.store');
+    Route::resource('whatsapp/grupos', GrupoWhatsappController::class)
+        ->except('show')
+        ->names('whatsapp.grupos')
+        ->parameters(['grupos' => 'grupo']);
 
     Route::resource('usuarios', UsuarioController::class)
         ->except('show')

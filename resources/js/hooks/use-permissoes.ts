@@ -20,5 +20,6 @@ export function usePermissoes() {
         veCoralistas: admin || regente || secretaria || chefeNaipe,
         gerenciaEnsaios: admin || regente || secretaria,
         veEnsaios: admin || regente || secretaria || chefeNaipe,
+        enviaWhatsapp: admin || regente || secretaria,
     };
 }

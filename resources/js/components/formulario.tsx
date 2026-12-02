@@ -21,6 +21,10 @@ function mensagem(campo: Campo): string {
     const v = campo.validity;
 
     if (v.valueMissing) {
+        if (campo.type === 'radio') {
+            return 'Escolha uma opção.';
+        }
+
         return campo instanceof HTMLSelectElement
             ? 'Selecione uma opção.'
             : campo.type === 'file'
@@ -103,7 +107,11 @@ export default function Formulario({
         if (invalidos.current.push(campo) === 1) {
             setTimeout(() => {
                 focar(invalidos.current[0]);
-                avisarCamposInvalidos(invalidos.current.length);
+                // Opções de um mesmo grupo (radio) contam como um campo só.
+                avisarCamposInvalidos(
+                    new Set(invalidos.current.map((c) => nomeDoCampo(c) ?? c))
+                        .size,
+                );
                 invalidos.current = [];
             });
         }

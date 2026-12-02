@@ -304,16 +304,31 @@ Busca: extensão `pg_trgm` + índice GIN em `titulo`, `compositor` e `arranjador
 
 **`aviso_naipe`**: pivot (`aviso_id`, `naipe_id`), chave primária composta.
 
-**`envios`**: registro do que foi mandado por e-mail ou compartilhado no WhatsApp.
+**`grupos_whatsapp`**: grupos do coral no WhatsApp (geral, líderes, por naipe...). Criada em `2026_12_03_100000`.
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `nome` | string, único | Ex.: Coral – Geral |
+| `descricao` | string null | Para quem é o grupo |
+| `link_convite` | string | `https://chat.whatsapp.com/...`: abre a conversa do grupo para quem já participa |
+| `ativo` | boolean, default true | Inativo não aparece na hora de enviar |
+
+Grupo que já recebeu mensagens não é excluído, só desativado (mantém o histórico).
+
+**`envios`**: registro do que foi mandado por e-mail ou compartilhado no WhatsApp. Criada em `2026_12_03_100000`.
 
 | Coluna | Tipo | Observação |
 |---|---|---|
 | `canal` | string | enum `Canal`: `email`, `whatsapp` |
-| `enviavel_type` / `enviavel_id` | morph | `aviso`, `evento` (escala, setlist) ou `obra_arquivo` (kit) |
+| `enviavel_type` / `enviavel_id` | morph null | `aviso`, `evento` (escala, setlist) ou `obra_arquivo` (kit). Null em mensagem avulsa |
+| `grupo_whatsapp_id` | FK null → `grupos_whatsapp` | Grupo escolhido no envio pelo WhatsApp |
 | `texto` | text | Mensagem montada |
 | `user_id` | FK → `users` | |
 
-No WhatsApp, o registro é feito quando a diretoria clica em "abrir WhatsApp". Não há como saber se a mensagem foi de fato enviada.
+**Envio pelo WhatsApp** (decidido em 2026-12-03): sem API oficial, nenhum link abre um grupo com o texto já escrito.
+O botão "Copiar e abrir o grupo" copia a mensagem e abre o link de convite do grupo; a pessoa cola e envia.
+O registro é feito nesse clique: não há como saber se a mensagem foi de fato enviada.
+A tela WhatsApp já permite mensagem avulsa; avisos, escalas e kits vão reaproveitar o mesmo fluxo.
 Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
 
 ### Sem tabela própria
@@ -332,6 +347,7 @@ Usar `Relation::enforceMorphMap` com os aliases acima, em vez do nome da classe.
 | Cadastrar, editar, importar CSV, mudar situação, excluir dados (LGPD) | Sim | Sim | Sim | Não |
 | Subnaipes e líder do naipe | Sim | Sim | Só ver | Só ver |
 | Dar acesso ao sistema a um líder de naipe | Sim | Não | Não | Não |
+| Grupos do WhatsApp e envio de mensagens | Sim | Sim | Sim | Não |
 | Ensaios (cadastrar, editar, cancelar, excluir) | Sim | Sim | Sim | Só ver |
 | Chamada e ausências avisadas | Todos | Todos | Todos | Só do próprio naipe |
 | Frequência e painel | Todos | Todos | Todos | Só do próprio naipe |
@@ -351,7 +367,7 @@ O master tem a proteção extra descrita em [Acesso](#acesso).
 | 2. Ensaios | `ensaios`, `presencas`, `ausencias_avisadas` |
 | 3. Repertório | `obras`, `ocasioes`, `obra_ocasiao`, `obra_arquivos` |
 | 4. Eventos e avisos | `eventos`, `evento_obras`, `evento_escalas`, `evento_posicoes`, `avisos`, `aviso_naipe` |
-| 5. WhatsApp | `envios` |
+| 5. WhatsApp | `grupos_whatsapp`, `envios` (já criadas: cadastro de grupos e mensagem avulsa) |
 
 A exportação CSV/PDF e a LGPD não criam tabelas novas: as colunas de consentimento já entram na Entrega 1.
 
