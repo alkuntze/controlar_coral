@@ -42,6 +42,7 @@ class EventoPalcoController extends Controller
                 ->map(fn (EventoEscala $e) => [
                     'id' => $e->coralista_id,
                     'nome' => $e->coralista->nome,
+                    'miniatura' => $e->coralista->miniaturaUrl(),
                     'naipe_id' => $e->coralista->naipe_id,
                     'subnaipe' => $e->coralista->subnaipe?->nome,
                     'confirmacao' => $e->confirmacao->value,

@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Copy, Minus, Plus, Shuffle, UserMinus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import Heading from '@/components/heading';
+import MiniaturaCoralista from '@/components/miniatura-coralista';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { Opcao } from '@/components/ui/native-select';
@@ -18,6 +19,7 @@ import type { BreadcrumbItem } from '@/types';
 type Cantor = {
     id: number;
     nome: string;
+    miniatura: string | null;
     naipe_id: number;
     subnaipe: string | null;
     confirmacao: 'pendente' | 'confirmado';
@@ -466,7 +468,7 @@ export default function PalcoEvento({
                                 <div
                                     className="mx-auto grid w-max gap-1.5"
                                     style={{
-                                        gridTemplateColumns: `repeat(${colunas}, minmax(4.75rem, 1fr))`,
+                                        gridTemplateColumns: `repeat(${colunas}, minmax(5.25rem, 1fr))`,
                                     }}
                                 >
                                     {Array.from(
@@ -511,7 +513,7 @@ export default function PalcoEvento({
                                                             : `Fileira ${f}, coluna ${c}: vazio`
                                                     }
                                                     className={cn(
-                                                        'flex h-14 flex-col items-center justify-center rounded-md border px-1 text-center text-xs leading-tight transition-shadow disabled:cursor-default',
+                                                        'flex h-28 flex-col items-center justify-center gap-0.5 rounded-md border px-1 text-center text-xs leading-tight transition-shadow disabled:cursor-default',
                                                         arrastavel,
                                                         podeEditar &&
                                                             (cantor
@@ -539,7 +541,16 @@ export default function PalcoEvento({
                                                 >
                                                     {cantor ? (
                                                         <>
-                                                            <span className="line-clamp-2 font-medium">
+                                                            <MiniaturaCoralista
+                                                                nome={
+                                                                    cantor.nome
+                                                                }
+                                                                src={
+                                                                    cantor.miniatura
+                                                                }
+                                                                className="size-14 shrink-0 bg-background/60"
+                                                            />
+                                                            <span className="line-clamp-1 font-medium">
                                                                 {nomeCurto(
                                                                     cantor.nome,
                                                                 )}

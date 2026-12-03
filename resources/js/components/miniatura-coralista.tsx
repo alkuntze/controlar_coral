@@ -15,12 +15,13 @@ export default function MiniaturaCoralista({
     const iniciais = useInitials();
 
     return (
-        <Avatar className={cn('size-9', className)}>
+        <Avatar className={cn('pointer-events-none size-9', className)}>
             {src && (
                 <AvatarImage
                     src={src}
                     alt=""
                     loading="lazy"
+                    draggable={false}
                     className="object-cover"
                 />
             )}
