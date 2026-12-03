@@ -6,6 +6,7 @@ import DataInput from '@/components/data-input';
 import Formulario from '@/components/formulario';
 import InputError from '@/components/input-error';
 import LiderBadge from '@/components/lider-badge';
+import LinkHistorico from '@/components/link-historico';
 import SituacaoBadge from '@/components/situacao-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -147,6 +148,7 @@ export default function CoralistaShow({
                                 WhatsApp
                             </WhatsappIndividual>
                         )}
+                        <LinkHistorico tipo="coralista" id={coralista.id} />
                         {podeGerenciar && (
                             <Button asChild>
                                 <Link href={edit(coralista.id)}>

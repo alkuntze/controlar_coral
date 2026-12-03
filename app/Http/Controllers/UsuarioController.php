@@ -6,6 +6,7 @@ use App\Enums\Perfil;
 use App\Http\Requests\Usuarios\UsuarioRequest;
 use App\Models\Coralista;
 use App\Models\User;
+use App\Support\Paginacao;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,15 +18,17 @@ use Inertia\Response;
 /** Usuários do sistema (administrador, regente, chefe de naipe). Só o administrador acessa. */
 class UsuarioController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         Gate::authorize('viewAny', User::class);
 
         $usuarios = User::with(['coralista:id,nome', 'coralista.naipeLiderado:id,nome,lider_coralista_id'])
             ->orderByDesc('master')
             ->orderBy('name')
-            ->get()
-            ->map(fn (User $u) => [
+            ->paginate(Paginacao::porPagina($request))
+            ->onEachSide(1)
+            ->withQueryString()
+            ->through(fn (User $u) => [
                 'id' => $u->id,
                 'name' => $u->name,
                 'email' => $u->email,

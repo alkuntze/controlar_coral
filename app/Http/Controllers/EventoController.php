@@ -14,6 +14,7 @@ use App\Models\GrupoWhatsapp;
 use App\Models\Naipe;
 use App\Models\Obra;
 use App\Models\Ocasiao;
+use App\Support\Paginacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,8 @@ class EventoController extends Controller
                 'escala as pendentes' => fn (Builder $q) => $q->where('confirmacao', Confirmacao::Pendente),
             ])
             ->when($aba === 'anteriores', fn (Builder $q) => $q->anteriores(), fn (Builder $q) => $q->proximos())
-            ->paginate(20)
+            ->paginate(Paginacao::porPagina($request))
+            ->onEachSide(1)
             ->withQueryString()
             ->through(fn (Evento $e) => [
                 ...self::dados($e),

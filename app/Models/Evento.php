@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TipoEvento;
+use App\Models\Concerns\Auditavel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Culto, missa ou apresentação, com setlist, escala e mapa de palco. */
 class Evento extends Model
 {
-    use HasFactory;
+    use Auditavel, HasFactory;
 
     protected $table = 'eventos';
 
@@ -61,5 +62,10 @@ class Evento extends Model
     public function temPalco(): bool
     {
         return $this->palco_fileiras !== null && $this->palco_colunas !== null;
+    }
+
+    public function descricaoAuditoria(): string
+    {
+        return "{$this->titulo} (".$this->data?->format('d/m/Y').')';
     }
 }

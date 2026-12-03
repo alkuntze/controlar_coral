@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AcaoAtividade;
 use App\Models\Coralista;
 use App\Services\ImportacaoCoralistas;
+use App\Support\Auditoria\Auditoria;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -37,6 +39,13 @@ class ImportacaoCoralistaController extends Controller
             file_get_contents($request->file('arquivo')->getRealPath()),
             $request->user(),
         );
+
+        Auditoria::registrar(AcaoAtividade::Importou, detalhes: [
+            'Arquivo' => $request->file('arquivo')->getClientOriginalName(),
+            'Importados' => $resultado['importados'],
+            'Ignorados' => $resultado['ignorados'] ?: null,
+            'Erros' => $resultado['erros'] ?: null,
+        ], descricao: 'Importação de coralistas (CSV)');
 
         return to_route('coralistas.importar')->with('resultado', $resultado);
     }

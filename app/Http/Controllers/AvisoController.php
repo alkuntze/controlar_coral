@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AcaoAtividade;
 use App\Enums\Canal;
 use App\Http\Requests\Avisos\AvisoRequest;
 use App\Jobs\EnviarAvisoPorEmail;
@@ -9,6 +10,8 @@ use App\Models\Aviso;
 use App\Models\Envio;
 use App\Models\GrupoWhatsapp;
 use App\Models\Naipe;
+use App\Support\Auditoria\Auditoria;
+use App\Support\Paginacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,7 +38,8 @@ class AvisoController extends Controller
                 ->whereLike('titulo', "%{$busca}%")
                 ->orWhereLike('corpo', "%{$busca}%")))
             ->latest()
-            ->paginate(20)
+            ->paginate(Paginacao::porPagina($request))
+            ->onEachSide(1)
             ->withQueryString()
             ->through(fn (Aviso $a) => [
                 'id' => $a->id,
@@ -69,6 +73,7 @@ class AvisoController extends Controller
                 'user_id' => $request->user()->id,
             ]);
             $aviso->naipes()->sync($aviso->para_todos ? [] : $request->validated('naipes'));
+            Auditoria::complementar($aviso, [], ['Naipes' => $aviso->naipes()->orderBy('ordem')->pluck('nome')->all()]);
 
             return $aviso;
         });
@@ -136,8 +141,10 @@ class AvisoController extends Controller
     public function update(AvisoRequest $request, Aviso $aviso): RedirectResponse
     {
         DB::transaction(function () use ($request, $aviso) {
+            $antes = $aviso->naipes()->orderBy('ordem')->pluck('nome')->all();
             $aviso->update($request->safe()->only(['titulo', 'corpo', 'para_todos']));
             $aviso->naipes()->sync($aviso->para_todos ? [] : $request->validated('naipes'));
+            Auditoria::complementar($aviso, ['Naipes' => $antes], ['Naipes' => $aviso->naipes()->orderBy('ordem')->pluck('nome')->all()]);
         });
 
         return to_route('avisos.show', $aviso)->with('sucesso', 'Aviso atualizado.');
@@ -167,14 +174,20 @@ class AvisoController extends Controller
             return back()->with('erro', 'Nenhum coralista desse público tem e-mail cadastrado com consentimento.');
         }
 
-        DB::transaction(function () use ($aviso, $request) {
+        Auditoria::semRegistro(fn () => DB::transaction(function () use ($aviso, $request) {
             $aviso->forceFill(['email_enviado_em' => now()])->save();
             $aviso->envios()->create([
                 'canal' => Canal::Email,
                 'texto' => "{$aviso->titulo}\n\n{$aviso->corpo}",
                 'user_id' => $request->user()->id,
             ]);
-        });
+        }));
+
+        Auditoria::registrar(AcaoAtividade::EnviouEmail, $aviso, detalhes: [
+            'Público' => $this->publico($aviso),
+            'Destinatários' => $total,
+            'Texto' => "{$aviso->titulo}\n\n{$aviso->corpo}",
+        ]);
 
         EnviarAvisoPorEmail::dispatchAfterResponse($aviso);
 

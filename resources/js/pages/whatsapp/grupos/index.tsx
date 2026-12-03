@@ -1,6 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { ExternalLink, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import Heading from '@/components/heading';
+import Paginacao from '@/components/paginacao';
+import type { Paginado } from '@/components/paginacao';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -25,7 +27,11 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Grupos', href: index() },
 ];
 
-export default function GruposWhatsapp({ grupos }: { grupos: Grupo[] }) {
+export default function GruposWhatsapp({
+    grupos,
+}: {
+    grupos: Paginado<Grupo>;
+}) {
     const excluir = async (grupo: Grupo) => {
         const ok = await confirmar({
             titulo: `Excluir o grupo ${grupo.nome}?`,
@@ -56,7 +62,7 @@ export default function GruposWhatsapp({ grupos }: { grupos: Grupo[] }) {
                     </Button>
                 </div>
 
-                {grupos.length === 0 && (
+                {grupos.total === 0 && (
                     <Card>
                         <CardContent className="flex flex-col items-center gap-2 py-8 text-center text-muted-foreground">
                             <Users className="size-8" />
@@ -66,7 +72,7 @@ export default function GruposWhatsapp({ grupos }: { grupos: Grupo[] }) {
                 )}
 
                 <ul className="space-y-3">
-                    {grupos.map((g) => (
+                    {grupos.data.map((g) => (
                         <li
                             key={g.id}
                             className={cn(
@@ -125,6 +131,8 @@ export default function GruposWhatsapp({ grupos }: { grupos: Grupo[] }) {
                         </li>
                     ))}
                 </ul>
+
+                <Paginacao pagina={grupos} />
             </div>
         </AppLayout>
     );

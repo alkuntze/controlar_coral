@@ -11,6 +11,8 @@ use App\Models\Naipe;
 use App\Models\Obra;
 use App\Models\ObraArquivo;
 use App\Models\Ocasiao;
+use App\Support\Auditoria\Auditoria;
+use App\Support\Paginacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,7 +49,8 @@ class ObraController extends Controller
             )
             ->when($filtros['ocasiao'], fn (Builder $q, $id) => $q->whereHas('ocasioes', fn ($o) => $o->whereKey($id)))
             ->orderBy('titulo')
-            ->paginate(25)
+            ->paginate(Paginacao::porPagina($request))
+            ->onEachSide(1)
             ->withQueryString()
             ->through(fn (Obra $o) => [
                 'id' => $o->id,
@@ -82,6 +85,7 @@ class ObraController extends Controller
         $obra = DB::transaction(function () use ($request) {
             $obra = Obra::create($request->safe()->except('ocasioes'));
             $obra->ocasioes()->sync($request->validated('ocasioes', []));
+            Auditoria::complementar($obra, [], ['Ocasiões' => $obra->ocasioes()->orderBy('ordem')->pluck('nome')->all()]);
 
             return $obra;
         });
@@ -135,8 +139,10 @@ class ObraController extends Controller
     public function update(ObraRequest $request, Obra $obra): RedirectResponse
     {
         DB::transaction(function () use ($request, $obra) {
+            $antes = $obra->ocasioes()->orderBy('ordem')->pluck('nome')->all();
             $obra->update($request->safe()->except('ocasioes'));
             $obra->ocasioes()->sync($request->validated('ocasioes', []));
+            Auditoria::complementar($obra, ['Ocasiões' => $antes], ['Ocasiões' => $obra->ocasioes()->orderBy('ordem')->pluck('nome')->all()]);
         });
 
         return to_route('obras.show', $obra)->with('sucesso', 'Obra atualizada.');

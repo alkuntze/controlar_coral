@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditavel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ensaio extends Model
 {
-    use HasFactory;
+    use Auditavel, HasFactory;
 
     protected $table = 'ensaios';
 
@@ -53,5 +54,10 @@ class Ensaio extends Model
     public static function hora(?string $hora): ?string
     {
         return $hora ? substr($hora, 0, 5) : null;
+    }
+
+    public function descricaoAuditoria(): string
+    {
+        return 'Ensaio de '.$this->data?->format('d/m/Y');
     }
 }

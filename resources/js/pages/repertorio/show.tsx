@@ -9,6 +9,7 @@ import {
     RefreshCw,
     Trash2,
 } from 'lucide-react';
+import LinkHistorico from '@/components/link-historico';
 import StatusObraBadge from '@/components/status-obra-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -157,6 +158,7 @@ export default function ObraShow({
                                 </Link>
                             </Button>
                         )}
+                        <LinkHistorico tipo="obra" id={obra.id} />
                         {podeEditar && (
                             <>
                                 <Button variant="outline" asChild>

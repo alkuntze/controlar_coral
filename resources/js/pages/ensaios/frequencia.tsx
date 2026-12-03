@@ -2,6 +2,8 @@ import { Head, router } from '@inertiajs/react';
 import DataInput from '@/components/data-input';
 import Exportar from '@/components/exportar';
 import Heading from '@/components/heading';
+import Paginacao from '@/components/paginacao';
+import type { Paginado } from '@/components/paginacao';
 import Percentual from '@/components/percentual';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -36,11 +38,13 @@ type Props = {
     filtros: { de: string; ate: string; naipe: string };
     ensaios: number;
     porNaipe: (Totais & { naipe_id: number; naipe: string })[];
-    porCoralista: (Totais & {
-        coralista_id: number;
-        nome: string;
-        naipe: string | null;
-    })[];
+    porCoralista: Paginado<
+        Totais & {
+            coralista_id: number;
+            nome: string;
+            naipe: string | null;
+        }
+    >;
     naipes: Opcao[];
 };
 
@@ -176,7 +180,7 @@ export default function Frequencia({
                     </section>
                 )}
 
-                {porCoralista.length > 0 && (
+                {porCoralista.total > 0 && (
                     <section className="space-y-3">
                         <h3 className="font-medium">
                             Por coralista{' '}
@@ -192,7 +196,7 @@ export default function Frequencia({
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {porCoralista.map((l) => (
+                                {porCoralista.data.map((l) => (
                                     <TableRow key={l.coralista_id}>
                                         <TableCell>
                                             <span className="font-medium">
@@ -209,6 +213,7 @@ export default function Frequencia({
                                 ))}
                             </TableBody>
                         </Table>
+                        <Paginacao pagina={porCoralista} />
                     </section>
                 )}
             </div>

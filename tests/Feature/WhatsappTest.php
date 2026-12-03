@@ -66,8 +66,8 @@ class WhatsappTest extends TestCase
         $this->actingAs($secretaria)->get(route('whatsapp.index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->has('grupos', 1)
-                ->where('envios.0.grupo', 'Líderes')
-                ->where('envios.0.texto', 'Reunião de líderes amanhã às 19h.'));
+                ->where('envios.data.0.grupo', 'Líderes')
+                ->where('envios.data.0.texto', 'Reunião de líderes amanhã às 19h.'));
     }
 
     public function test_grupo_inativo_nao_aparece_nem_recebe(): void

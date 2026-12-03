@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SituacaoCoralista;
+use App\Models\Concerns\Auditavel;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Coralista extends Model
 {
-    use HasFactory;
+    use Auditavel, HasFactory;
 
     protected $table = 'coralistas';
 

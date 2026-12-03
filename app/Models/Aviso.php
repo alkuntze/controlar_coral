@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SituacaoCoralista;
+use App\Models\Concerns\Auditavel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 /** Aviso para todo o coral ou para alguns naipes. A tabela é o próprio histórico. */
 class Aviso extends Model
 {
-    use HasFactory;
+    use Auditavel, HasFactory;
 
     protected $table = 'avisos';
 

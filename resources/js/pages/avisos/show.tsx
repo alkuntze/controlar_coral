@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Copy, Mail, MessageCircle, Pencil, Trash2 } from 'lucide-react';
+import LinkHistorico from '@/components/link-historico';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -113,6 +114,7 @@ export default function AvisoShow({
                     </div>
                     {podeEditar && (
                         <div className="flex gap-2">
+                            <LinkHistorico tipo="aviso" id={aviso.id} />
                             <Button variant="outline" asChild>
                                 <Link href={edit(aviso.id)}>
                                     <Pencil /> Editar

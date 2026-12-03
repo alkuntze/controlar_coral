@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AcaoAtividade;
 use App\Enums\Confirmacao;
 use App\Enums\SituacaoCoralista;
 use App\Models\Coralista;
@@ -10,8 +11,11 @@ use App\Models\Evento;
 use App\Models\EventoEscala;
 use App\Models\EventoObra;
 use App\Models\Naipe;
+use App\Support\Auditoria\Auditoria;
 use App\Support\Csv;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -26,6 +30,7 @@ class ExportacaoController extends Controller
     public function coralistasCsv(Request $request): StreamedResponse
     {
         $coralistas = $this->coralistas($request);
+        $this->registrar('Lista de coralistas', 'CSV', $coralistas->count(), $this->filtros($request));
 
         return Csv::baixar('coralistas-'.today()->format('Y-m-d').'.csv',
             ['Nome', 'Naipe', 'Subnaipe', 'Situação', 'WhatsApp', 'E-mail', 'Nascimento', 'Entrada', 'Consentimento LGPD'],
@@ -46,6 +51,7 @@ class ExportacaoController extends Controller
     public function coralistasImpressao(Request $request): View
     {
         $coralistas = $this->coralistas($request);
+        $this->registrar('Lista de coralistas', 'PDF / impressão', $coralistas->count(), $this->filtros($request));
         $situacao = SituacaoCoralista::tryFrom((string) $request->query('situacao', SituacaoCoralista::Ativo->value));
 
         return view('impressao.coralistas', [
@@ -63,6 +69,7 @@ class ExportacaoController extends Controller
 
         [$de, $ate, $naipeId] = FrequenciaController::periodo($request);
         $relatorio = FrequenciaController::relatorio($de, $ate, $naipeId);
+        $this->registrar('Frequência', 'CSV', $relatorio['porCoralista']->count(), $this->periodo($de, $ate, $naipeId));
 
         return Csv::baixar("frequencia-{$de->format('Y-m-d')}-a-{$ate->format('Y-m-d')}.csv",
             ['Coralista', 'Naipe', 'Chamadas', 'Presenças', 'Atrasos', 'Faltas', 'Faltas justificadas', '% de presença'],
@@ -84,6 +91,7 @@ class ExportacaoController extends Controller
         Gate::authorize('viewAny', Ensaio::class);
 
         [$de, $ate, $naipeId] = FrequenciaController::periodo($request);
+        $this->registrar('Frequência', 'PDF / impressão', null, $this->periodo($de, $ate, $naipeId));
 
         return view('impressao.frequencia', [
             'titulo' => 'Frequência nos ensaios',
@@ -96,6 +104,7 @@ class ExportacaoController extends Controller
     public function eventoCsv(Evento $evento): StreamedResponse
     {
         Gate::authorize('view', $evento);
+        $this->registrar('Escala do evento', 'CSV', null, alvo: $evento);
 
         return Csv::baixar("escala-{$evento->data->format('Y-m-d')}.csv",
             ['Naipe', 'Coralista', 'Subnaipe', 'Confirmação'],
@@ -113,6 +122,7 @@ class ExportacaoController extends Controller
     {
         Gate::authorize('view', $evento);
 
+        $this->registrar('Folha do evento', 'PDF / impressão', null, alvo: $evento);
         $evento->load(['ocasiao', 'setlist.obra']);
         $escala = $this->escala($evento);
         $nomes = $escala->mapWithKeys(fn (EventoEscala $e) => [$e->coralista_id => $e->coralista]);
@@ -136,6 +146,38 @@ class ExportacaoController extends Controller
                     ->mapWithKeys(fn ($p) => ["{$p->fileira}-{$p->coluna}" => $nomes[$p->coralista_id] ?? null]),
             ] : null,
         ]);
+    }
+
+    /** @param array<string, mixed> $filtros */
+    private function registrar(string $oque, string $formato, ?int $linhas, array $filtros = [], ?Model $alvo = null): void
+    {
+        Auditoria::registrar(AcaoAtividade::Exportou, $alvo, detalhes: [
+            'O quê' => $oque,
+            'Formato' => $formato,
+            'Linhas' => $linhas,
+            ...$filtros,
+        ], descricao: $alvo ? null : $oque);
+    }
+
+    /** @return array<string, string|null> */
+    private function filtros(Request $request): array
+    {
+        $situacao = (string) $request->query('situacao', SituacaoCoralista::Ativo->value);
+
+        return [
+            'Busca' => $request->query('busca') ?: null,
+            'Naipe' => $request->query('naipe') ? Naipe::find((int) $request->query('naipe'))?->nome : null,
+            'Situação' => $situacao === '' ? 'Todas' : (SituacaoCoralista::tryFrom($situacao)?->label() ?? $situacao),
+        ];
+    }
+
+    /** @return array<string, string|null> */
+    private function periodo(CarbonInterface $de, CarbonInterface $ate, ?int $naipeId): array
+    {
+        return [
+            'Período' => "{$de->format('d/m/Y')} a {$ate->format('d/m/Y')}",
+            'Naipe' => $naipeId ? Naipe::find($naipeId)?->nome : 'Todos',
+        ];
     }
 
     /** @return Collection<int, Coralista> */

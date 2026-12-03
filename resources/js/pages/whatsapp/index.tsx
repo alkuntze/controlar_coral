@@ -5,6 +5,8 @@ import type { FormEvent } from 'react';
 import Formulario from '@/components/formulario';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import Paginacao from '@/components/paginacao';
+import type { Paginado } from '@/components/paginacao';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -38,7 +40,7 @@ type Props = {
     /** Aviso ou evento de origem (ex.: "aviso:3"), para o histórico dele. */
     referencia: string | null;
     grupos: Grupo[];
-    envios: EnvioAnterior[];
+    envios: Paginado<EnvioAnterior>;
 };
 
 const LIMITE = 5000;
@@ -223,7 +225,7 @@ export default function Whatsapp({
                     </Formulario>
                 )}
 
-                {envios.length > 0 && (
+                {envios.total > 0 && (
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-base">
@@ -233,7 +235,7 @@ export default function Whatsapp({
                         </CardHeader>
                         <CardContent>
                             <ul className="divide-y">
-                                {envios.map((e) => (
+                                {envios.data.map((e) => (
                                     <li key={e.id} className="space-y-1 py-3">
                                         <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
                                             <span className="font-medium">
@@ -264,6 +266,11 @@ export default function Whatsapp({
                                     </li>
                                 ))}
                             </ul>
+                            <Paginacao
+                                pagina={envios}
+                                apenas={['envios']}
+                                className="mt-3 border-t pt-3"
+                            />
                         </CardContent>
                     </Card>
                 )}

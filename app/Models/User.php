@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\Perfil;
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\Auditavel;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use Auditavel, HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * The attributes that are mass assignable.
@@ -148,5 +149,10 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->perfil === Perfil::Admin;
+    }
+
+    public function descricaoAuditoria(): string
+    {
+        return "{$this->name} ({$this->email})";
     }
 }

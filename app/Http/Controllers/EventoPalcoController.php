@@ -7,6 +7,7 @@ use App\Models\Evento;
 use App\Models\EventoEscala;
 use App\Models\EventoPosicao;
 use App\Models\Naipe;
+use App\Support\Auditoria\Auditoria;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -88,7 +89,9 @@ class EventoPalcoController extends Controller
             throw ValidationException::withMessages(['posicoes' => 'Duas pessoas no mesmo lugar.']);
         }
 
-        DB::transaction(function () use ($evento, $dados, $posicoes) {
+        $antes = $this->mapa($evento);
+
+        Auditoria::semRegistro(fn () => DB::transaction(function () use ($evento, $dados, $posicoes) {
             $evento->forceFill(['palco_fileiras' => $dados['fileiras'], 'palco_colunas' => $dados['colunas']])->save();
             $evento->posicoes()->delete();
             $evento->posicoes()->createMany($posicoes->map(fn ($p) => [
@@ -96,7 +99,10 @@ class EventoPalcoController extends Controller
                 'fileira' => $p['fileira'],
                 'coluna' => $p['coluna'],
             ])->all());
-        });
+        }));
+
+        $depois = $this->mapa($evento->refresh());
+        Auditoria::complementar($evento, $antes, $depois, 'Mapa do palco');
 
         return back()->with('sucesso', 'Mapa do palco salvo.');
     }
@@ -114,7 +120,9 @@ class EventoPalcoController extends Controller
         $cantores = $this->cantores($evento)->pluck('coralista_id');
         $copiadas = $origem->posicoes()->whereIn('coralista_id', $cantores)->get();
 
-        DB::transaction(function () use ($evento, $origem, $copiadas) {
+        $antes = $this->mapa($evento);
+
+        Auditoria::semRegistro(fn () => DB::transaction(function () use ($evento, $origem, $copiadas) {
             $evento->forceFill([
                 'palco_fileiras' => $origem->palco_fileiras,
                 'palco_colunas' => $origem->palco_colunas,
@@ -125,12 +133,30 @@ class EventoPalcoController extends Controller
                 'fileira' => $p->fileira,
                 'coluna' => $p->coluna,
             ])->all());
-        });
+        }));
+
+        $depois = $this->mapa($evento->refresh());
+        Auditoria::complementar($evento, $antes, $depois, "Mapa do palco copiado de {$origem->descricaoAuditoria()}");
 
         $faltam = $cantores->count() - $copiadas->count();
 
         return back()->with('sucesso', "Mapa copiado de {$origem->titulo}: {$copiadas->count()} posicionado(s)"
             .($faltam > 0 ? ", {$faltam} para posicionar." : '.'));
+    }
+
+    /**
+     * Tamanho do palco e lugar de cada um, para o log.
+     *
+     * @return array{'Tamanho do palco': string|null, 'Posições': list<string>}
+     */
+    private function mapa(Evento $evento): array
+    {
+        return [
+            'Tamanho do palco' => $evento->palco_fileiras ? "{$evento->palco_fileiras} fileira(s) × {$evento->palco_colunas} coluna(s)" : null,
+            'Posições' => $evento->posicoes()->with('coralista:id,nome')->orderBy('fileira')->orderBy('coluna')->get()
+                ->map(fn (EventoPosicao $p) => "Fileira {$p->fileira}, coluna {$p->coluna}: {$p->coralista->nome}")
+                ->all(),
+        ];
     }
 
     /** @return Collection<int, EventoEscala> */

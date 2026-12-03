@@ -10,6 +10,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import LinkHistorico from '@/components/link-historico';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -278,6 +279,7 @@ export default function EnsaioShow({
 
                     {podeEditar && (
                         <div className="flex flex-wrap gap-2">
+                            <LinkHistorico tipo="ensaio" id={ensaio.id} />
                             <Button variant="outline" asChild>
                                 <Link href={edit(ensaio.id)}>
                                     <Pencil /> Editar

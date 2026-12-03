@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Whatsapp\GrupoWhatsappRequest;
 use App\Models\GrupoWhatsapp;
+use App\Support\Paginacao;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -12,7 +14,7 @@ use Inertia\Response;
 /** Cadastro dos grupos do coral no WhatsApp. */
 class GrupoWhatsappController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         Gate::authorize('viewAny', GrupoWhatsapp::class);
 
@@ -20,8 +22,10 @@ class GrupoWhatsappController extends Controller
             'grupos' => GrupoWhatsapp::withCount('envios')
                 ->orderByDesc('ativo')
                 ->orderBy('nome')
-                ->get()
-                ->map(fn (GrupoWhatsapp $g) => [
+                ->paginate(Paginacao::porPagina($request))
+                ->onEachSide(1)
+                ->withQueryString()
+                ->through(fn (GrupoWhatsapp $g) => [
                     ...$this->dados($g),
                     'envios' => $g->envios_count,
                 ]),

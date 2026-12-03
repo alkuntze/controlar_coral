@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AtividadeController;
 use App\Http\Controllers\AusenciaAvisadaController;
 use App\Http\Controllers\AvisoController;
 use App\Http\Controllers\CoralistaController;
@@ -96,6 +97,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('usuarios', UsuarioController::class)
         ->except('show')
         ->parameters(['usuarios' => 'usuario']);
+
+    Route::get('log', [AtividadeController::class, 'index'])->name('atividades.index');
+    Route::get('log/exportar', [AtividadeController::class, 'exportar'])->name('atividades.exportar');
 });
 
 require __DIR__.'/settings.php';

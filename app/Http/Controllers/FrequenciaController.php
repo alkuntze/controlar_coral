@@ -6,6 +6,7 @@ use App\Models\Coralista;
 use App\Models\Ensaio;
 use App\Models\Naipe;
 use App\Services\Frequencia;
+use App\Support\Paginacao;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -24,6 +25,7 @@ class FrequenciaController extends Controller
         $user = $request->user();
         [$de, $ate, $naipeId] = self::periodo($request);
         $naipes = Naipe::orderBy('ordem')->get(['id', 'nome']);
+        $relatorio = self::relatorio($de, $ate, $naipeId);
 
         return Inertia::render('ensaios/frequencia', [
             'filtros' => [
@@ -31,7 +33,8 @@ class FrequenciaController extends Controller
                 'ate' => $ate->toDateString(),
                 'naipe' => $naipeId ? (string) $naipeId : '',
             ],
-            ...self::relatorio($de, $ate, $naipeId),
+            ...$relatorio,
+            'porCoralista' => Paginacao::colecao($relatorio['porCoralista'], $request),
             'naipes' => $user->isChefeNaipe() ? [] : $naipes->map(fn (Naipe $n) => ['value' => $n->id, 'label' => $n->nome]),
         ]);
     }

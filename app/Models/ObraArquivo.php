@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TipoArquivo;
+use App\Models\Concerns\Auditavel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +16,7 @@ use Illuminate\Support\Str;
  */
 class ObraArquivo extends Model
 {
-    use HasFactory;
+    use Auditavel, HasFactory;
 
     protected $table = 'obra_arquivos';
 
@@ -80,5 +81,10 @@ class ObraArquivo extends Model
         }
 
         return $this->subnaipe ? "{$this->naipe->nome} ({$this->subnaipe->nome})" : $this->naipe->nome;
+    }
+
+    public function descricaoAuditoria(): string
+    {
+        return $this->tipo?->label().': '.$this->titulo.' — '.($this->obra?->titulo ?? 'obra');
     }
 }

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Formulario from '@/components/formulario';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import LinkHistorico from '@/components/link-historico';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -54,6 +55,12 @@ export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
                             : undefined
                     }
                 />
+
+                {editando && (
+                    <div>
+                        <LinkHistorico tipo="user" id={usuario.id} />
+                    </div>
+                )}
 
                 <Formulario
                     {...(editando ? update.form(usuario.id) : store.form())}

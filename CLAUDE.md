@@ -31,6 +31,10 @@ Idioma do produto e do código voltado ao usuário: português (pt-BR).
   Rótulo que divide a linha com outro elemento: `data-obrigatorio` no `<Label>`. Campo composto sem `name` visível: `data-campo="<nome>"`.
 - Alertas e confirmações: sempre SweetAlert2 via `resources/js/lib/alertas.ts` (`confirmar`, `avisarSucesso`, `avisarErro`). Nunca `alert()`/`confirm()`.
   Mensagens `->with('sucesso'|'erro')` do backend já viram toast/modal em `FlashMessages`.
+- Listas: paginar com `App\Support\Paginacao::porPagina($request)` + `->onEachSide(1)->withQueryString()` e mostrar `<Paginacao>`
+  (`resources/js/components/paginacao.tsx`). Os itens por página (10/25/50/100) ficam na sessão e valem para todas as listas.
+- Log do sistema: model novo que guarda dados do coral leva o trait `Auditavel` e um alias no morph map;
+  operação em massa registra um resumo com `Auditoria` (ver "Log do sistema" em docs/modelo-de-dados.md).
 
 ## Contexto do coral
 - 20 a 100 coralistas, 4 naipes (S, C, T, B) com subdivisões (S1/S2 etc.)

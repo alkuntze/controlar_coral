@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
+use App\Enums\AcaoAtividade;
 use App\Models\User;
+use App\Support\Auditoria\Auditoria;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -57,6 +59,11 @@ class FortifyServiceProvider extends ServiceProvider
             }
 
             if (! $user->ativo) {
+                Auditoria::registrar(AcaoAtividade::LoginFalhou, $user, detalhes: [
+                    'E-mail digitado' => $user->email,
+                    'Motivo' => 'Acesso desativado',
+                ]);
+
                 throw ValidationException::withMessages([
                     Fortify::username() => 'Seu acesso está desativado. Fale com o administrador do coral.',
                 ]);

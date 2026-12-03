@@ -370,6 +370,37 @@ Só para quem tem telefone **e consentimento** (mesma regra do e-mail) e para qu
 Usos: "Perguntar" a confirmação dos pendentes na escala, "Parabenizar" nos aniversariantes, botão WhatsApp na ficha do coralista.
 O lembrete de ensaio (ou aviso de cancelamento) vai para o grupo, pelo fluxo normal.
 
+### Log do sistema
+
+**`atividades`**: o que foi feito, por quem, quando e de onde. Criada em `2026_12_07_000001`. Só recebe inserções.
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `user_id` | FK null → `users` | Quem fez. Null em comando de terminal, seed e tentativa de login (`nullOnDelete`) |
+| `usuario_nome` | string null | Nome de quem fez, guardado na hora |
+| `acao` | string | enum `AcaoAtividade`: `criou`, `alterou`, `excluiu`, `entrou`, `saiu`, `login_falhou`, `login_bloqueado`, `senha_redefinida`, `visualizou`, `exportou`, `importou`, `enviou_whatsapp`, `enviou_email` |
+| `alvo_tipo` / `alvo_id` | alias do morph map + id, null | Registro afetado (não é FK: o registro pode ter sido excluído) |
+| `alvo_descricao` | string null | Como o registro se chamava na hora (ex.: "Maria Silva", "Missa de Natal (24/12/2026)") |
+| `antes` / `depois` | jsonb null | Só os campos que mudaram. Na inclusão, só `depois`; na exclusão, só `antes` |
+| `detalhes` | jsonb null | Contexto (`contexto`: "Chamada", "Escala", "Setlist", "Mapa do palco"…) e dados da ação (formato da exportação, texto do WhatsApp, e-mail digitado no login…) |
+| `ip`, `user_agent`, `metodo`, `url` | | De onde veio. No terminal, `metodo` = `CLI` e `url` = o comando |
+| `created_at` | timestamp | Sem `updated_at` |
+
+Decisões (2026-12-03):
+- **Guardado para sempre** e **intacto**: a anonimização LGPD de um coralista não apaga os valores antigos do log.
+- Senhas, tokens e segredos de dois fatores aparecem só como `••••••` (registra que mudou, não o valor).
+- Só o administrador vê (`Gate verLog`). Tela em **Log do sistema**, com filtros, exportação CSV e o botão **Histórico** nas páginas dos registros.
+
+Como registrar:
+- Models com o trait `Auditavel` (`app/Models/Concerns`) registram sozinhos inclusão, alteração e exclusão.
+  Hoje: `User`, `Coralista`, `Naipe`, `Subnaipe`, `Ensaio`, `AusenciaAvisada`, `Obra`, `ObraArquivo`, `Evento`, `EventoEscala`, `Aviso`, `GrupoWhatsapp`.
+  Todo model com trait precisa de alias no morph map e pode sobrescrever `descricaoAuditoria()`.
+- Operações em massa (query builder, `sync`, apagar e recriar listas) não disparam eventos: o controller usa
+  `Auditoria::semRegistro()` e registra um resumo com `Auditoria::complementar()` (junta na alteração do mesmo registro na mesma requisição)
+  ou `Auditoria::registrar()`. Exemplos: chamada (só quem mudou), escala, setlist, mapa do palco, ocasiões da obra, naipes do aviso.
+- Login, saída, falhas e bloqueio: listener `App\Listeners\RegistrarAcesso`.
+- Nomes legíveis de tipos, campos, enums e chaves estrangeiras: `App\Support\Auditoria\Catalogo`. Campo novo em tabela auditada → acrescentar lá.
+
 ### Sem tabela própria
 
 - **Painel do regente:** próximos ensaios e eventos, presença recente, confirmações pendentes e **atrasos**:
@@ -404,6 +435,7 @@ O lembrete de ensaio (ou aviso de cancelamento) vai para o grupo, pelo fluxo nor
 | Ensaios (cadastrar, editar, cancelar, excluir) | Sim | Sim | Sim | Só ver |
 | Chamada e ausências avisadas | Todos | Todos | Todos | Só do próprio naipe |
 | Frequência e painel | Todos | Todos | Todos | Só do próprio naipe |
+| Log do sistema | Sim | Não | Não | Não |
 
 **Secretária** (decidido em 2026-12-03): cuida do dia a dia do coral com as mesmas permissões do regente sobre
 coralistas, agenda, chamada e ausências (`User::gerenciaCoral()`). Não mexe na estrutura dos naipes nem em usuários.
@@ -421,6 +453,7 @@ O master tem a proteção extra descrita em [Acesso](#acesso).
 | 3. Repertório | `obras`, `ocasioes`, `obra_ocasiao`, `obra_arquivos` |
 | 4. Eventos e avisos | `eventos`, `evento_obras`, `evento_escalas`, `evento_posicoes`, `avisos`, `aviso_naipe` (criadas) |
 | 5. WhatsApp | `grupos_whatsapp`, `envios` (já criadas: cadastro de grupos e mensagem avulsa) |
+| Log do sistema | `atividades` |
 
 A exportação CSV/PDF e a LGPD não criam tabelas novas: as colunas de consentimento já entram na Entrega 1.
 

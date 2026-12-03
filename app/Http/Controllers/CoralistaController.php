@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AcaoAtividade;
 use App\Enums\SituacaoCoralista;
 use App\Http\Requests\Coralistas\CoralistaRequest;
 use App\Models\Coralista;
@@ -9,6 +10,8 @@ use App\Models\CoralistaNaipe;
 use App\Models\CoralistaSituacao;
 use App\Models\Naipe;
 use App\Models\User;
+use App\Support\Auditoria\Auditoria;
+use App\Support\Paginacao;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -38,7 +41,8 @@ class CoralistaController extends Controller
             ->with(['naipe:id,nome,sigla', 'subnaipe:id,nome', 'naipeLiderado:id,lider_coralista_id'])
             ->filtrados($user, $filtros)
             ->orderBy('nome')
-            ->paginate(25)
+            ->paginate(Paginacao::porPagina($request))
+            ->onEachSide(1)
             ->withQueryString()
             ->through(fn (Coralista $c) => [
                 'id' => $c->id,
@@ -125,6 +129,11 @@ class CoralistaController extends Controller
     public function show(Request $request, Coralista $coralista): Response
     {
         Gate::authorize('view', $coralista);
+
+        // Visualização da ficha (LGPD). Não conta a volta para a mesma ficha depois de uma ação nela.
+        if ($request->headers->get('referer') !== $request->fullUrl() && ! $request->header('X-Inertia-Partial-Data')) {
+            Auditoria::registrar(AcaoAtividade::Visualizou, $coralista);
+        }
 
         $user = $request->user();
 

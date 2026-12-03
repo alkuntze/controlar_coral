@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\StatusObra;
+use App\Models\Concerns\Auditavel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ use Illuminate\Support\Str;
 
 class Obra extends Model
 {
-    use HasFactory;
+    use Auditavel, HasFactory;
 
     protected $table = 'obras';
 

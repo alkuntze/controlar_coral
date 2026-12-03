@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AcaoAtividade;
 use App\Models\AusenciaAvisada;
 use App\Models\Coralista;
 use App\Models\CoralistaNaipe;
@@ -9,6 +10,7 @@ use App\Models\CoralistaSituacao;
 use App\Models\Envio;
 use App\Models\EventoEscala;
 use App\Models\Presenca;
+use App\Support\Auditoria\Auditoria;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -76,6 +78,11 @@ class DadosPessoaisController extends Controller
             'mensagens_individuais' => Envio::where('coralista_id', $coralista->id)->orderBy('created_at')->get()
                 ->map(fn (Envio $e) => ['em' => $e->created_at->format('d/m/Y H:i'), 'canal' => $e->canal->value, 'texto' => $e->texto]),
         ];
+
+        Auditoria::registrar(AcaoAtividade::Exportou, $coralista, detalhes: [
+            'O quê' => 'Dados pessoais (LGPD)',
+            'Formato' => 'JSON',
+        ]);
 
         return response()->json($dados, 200, [
             'Content-Disposition' => 'attachment; filename="dados-'.Str::slug($coralista->nome).'.json"',

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Evento;
+use App\Models\EventoObra;
+use App\Support\Auditoria\Auditoria;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +24,8 @@ class EventoSetlistController extends Controller
             'itens.*.observacao' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $antes = $this->setlist($evento);
+
         DB::transaction(function () use ($evento, $dados) {
             $evento->setlist()->delete();
 
@@ -34,6 +38,16 @@ class EventoSetlistController extends Controller
             }
         });
 
+        Auditoria::complementar($evento, ['Setlist' => $antes], ['Setlist' => $this->setlist($evento)], 'Setlist');
+
         return back()->with('sucesso', 'Setlist salvo.');
+    }
+
+    /** @return list<string> "1. Glória (só 1ª estrofe)" */
+    private function setlist(Evento $evento): array
+    {
+        return $evento->setlist()->with('obra:id,titulo')->orderBy('ordem')->get()
+            ->map(fn (EventoObra $i) => "{$i->ordem}. {$i->obra->titulo}".($i->observacao ? " ({$i->observacao})" : ''))
+            ->all();
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditavel;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AusenciaAvisada extends Model
 {
-    use HasFactory;
+    use Auditavel, HasFactory;
 
     protected $table = 'ausencias_avisadas';
 
@@ -37,5 +38,13 @@ class AusenciaAvisada extends Model
     public function scopeCobrindo(Builder $query, CarbonInterface $data): Builder
     {
         return $query->whereDate('data_inicio', '<=', $data)->whereDate('data_fim', '>=', $data);
+    }
+
+    public function descricaoAuditoria(): string
+    {
+        $periodo = $this->data_inicio?->format('d/m/Y')
+            .($this->data_fim && ! $this->data_fim->equalTo($this->data_inicio) ? ' a '.$this->data_fim->format('d/m/Y') : '');
+
+        return ($this->coralista?->nome ?? 'Coralista').' — '.$periodo;
     }
 }

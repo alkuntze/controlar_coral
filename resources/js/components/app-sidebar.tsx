@@ -9,6 +9,7 @@ import {
     Megaphone,
     MessageCircle,
     Music,
+    ScrollText,
     UserCog,
     UserX,
     Users,
@@ -27,6 +28,7 @@ import {
 } from '@/components/ui/sidebar';
 import { usePermissoes } from '@/hooks/use-permissoes';
 import { dashboard, frequencia } from '@/routes';
+import { index as atividadesIndex } from '@/routes/atividades';
 import { index as ausenciasIndex } from '@/routes/ausencias';
 import { index as avisosIndex } from '@/routes/avisos';
 import { aniversariantes, index as coralistasIndex } from '@/routes/coralistas';
@@ -84,7 +86,14 @@ export function AppSidebar() {
               ]
             : []),
         ...(permissoes.gerenciaUsuarios
-            ? [{ title: 'Usuários', href: usuariosIndex(), icon: UserCog }]
+            ? [
+                  { title: 'Usuários', href: usuariosIndex(), icon: UserCog },
+                  {
+                      title: 'Log do sistema',
+                      href: atividadesIndex(),
+                      icon: ScrollText,
+                  },
+              ]
             : []),
     ];
 

@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AcaoAtividade;
 use App\Enums\Canal;
 use App\Models\Coralista;
 use App\Models\Envio;
 use App\Models\GrupoWhatsapp;
+use App\Support\Auditoria\Auditoria;
+use App\Support\Paginacao;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\RedirectResponse;
@@ -35,9 +38,11 @@ class WhatsappController extends Controller
                 ->with(['grupo:id,nome', 'coralista:id,nome', 'user:id,name'])
                 ->where('canal', Canal::Whatsapp)
                 ->latest()
-                ->limit(20)
-                ->get()
-                ->map(fn (Envio $e) => [
+                ->latest('id')
+                ->paginate(Paginacao::porPagina($request))
+                ->onEachSide(1)
+                ->withQueryString()
+                ->through(fn (Envio $e) => [
                     'id' => $e->id,
                     'grupo' => $e->grupo?->nome ?? ($e->coralista ? "Conversa com {$e->coralista->nome}" : null),
                     'texto' => $e->texto,
@@ -70,6 +75,12 @@ class WhatsappController extends Controller
         }
 
         $envio->save();
+
+        Auditoria::registrar(AcaoAtividade::EnviouWhatsapp, $envio->grupo, detalhes: [
+            'Destino' => "Grupo {$envio->grupo->nome}",
+            'Origem' => $origem ? Auditoria::descrever($origem) : null,
+            'Texto' => $envio->texto,
+        ]);
 
         return back()->with('sucesso', "Mensagem copiada. Cole no grupo {$envio->grupo->nome} e envie.");
     }
@@ -104,6 +115,12 @@ class WhatsappController extends Controller
         }
 
         $envio->save();
+
+        Auditoria::registrar(AcaoAtividade::EnviouWhatsapp, $coralista, detalhes: [
+            'Destino' => "Conversa com {$coralista->nome}",
+            'Origem' => $origem ? Auditoria::descrever($origem) : null,
+            'Texto' => $envio->texto,
+        ]);
 
         return back();
     }

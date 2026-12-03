@@ -1,6 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import Heading from '@/components/heading';
+import Paginacao from '@/components/paginacao';
+import type { Paginado } from '@/components/paginacao';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,7 +32,11 @@ type Usuario = {
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Usuários', href: index() }];
 
-export default function UsuariosIndex({ usuarios }: { usuarios: Usuario[] }) {
+export default function UsuariosIndex({
+    usuarios,
+}: {
+    usuarios: Paginado<Usuario>;
+}) {
     const excluir = async (usuario: Usuario) => {
         const ok = await confirmar({
             titulo: `Excluir o usuário ${usuario.name}?`,
@@ -74,7 +80,7 @@ export default function UsuariosIndex({ usuarios }: { usuarios: Usuario[] }) {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {usuarios.map((usuario) => (
+                        {usuarios.data.map((usuario) => (
                             <TableRow key={usuario.id}>
                                 <TableCell className="font-medium">
                                     {usuario.name}
@@ -134,6 +140,8 @@ export default function UsuariosIndex({ usuarios }: { usuarios: Usuario[] }) {
                         ))}
                     </TableBody>
                 </Table>
+
+                <Paginacao pagina={usuarios} />
             </div>
         </AppLayout>
     );

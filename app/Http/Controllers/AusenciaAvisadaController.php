@@ -7,6 +7,8 @@ use App\Enums\StatusPresenca;
 use App\Models\AusenciaAvisada;
 use App\Models\Coralista;
 use App\Models\Presenca;
+use App\Support\Auditoria\Auditoria;
+use App\Support\Paginacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +35,8 @@ class AusenciaAvisadaController extends Controller
                 fn ($q) => $q->whereDate('data_fim', '<', today())->orderByDesc('data_inicio'),
                 fn ($q) => $q->whereDate('data_fim', '>=', today())->orderBy('data_inicio'),
             )
-            ->paginate(25)
+            ->paginate(Paginacao::porPagina($request))
+            ->onEachSide(1)
             ->withQueryString()
             ->through(fn (AusenciaAvisada $a) => [
                 'id' => $a->id,
@@ -90,6 +93,10 @@ class AusenciaAvisadaController extends Controller
                 ->whereDate('data', '>=', $ausencia->data_inicio)
                 ->whereDate('data', '<=', $ausencia->data_fim))
             ->update(['status' => StatusPresenca::FaltaJustificada]);
+
+        if ($ajustadas > 0) {
+            Auditoria::complementar($ausencia, [], ['Faltas que passaram a justificadas' => $ajustadas]);
+        }
 
         $mensagem = 'Ausência registrada.'.($ajustadas > 0 ? " {$ajustadas} falta(s) já lançada(s) passaram a justificada(s)." : '');
 

@@ -8,6 +8,7 @@ use App\Models\AusenciaAvisada;
 use App\Models\Coralista;
 use App\Models\Evento;
 use App\Models\Naipe;
+use App\Support\Auditoria\Auditoria;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,7 +77,7 @@ class EventoEscalaController extends Controller
             throw ValidationException::withMessages(['coralistas' => 'Só coralistas ativos entram na escala.']);
         }
 
-        DB::transaction(function () use ($evento, $ids, $atuais, $novos, $request) {
+        Auditoria::semRegistro(fn () => DB::transaction(function () use ($evento, $ids, $atuais, $novos, $request) {
             $saem = $atuais->diff($ids);
             $evento->escala()->whereIn('coralista_id', $saem)->delete();
             $evento->posicoes()->whereIn('coralista_id', $saem)->delete();
@@ -88,7 +89,15 @@ class EventoEscalaController extends Controller
                     'user_id' => $request->user()->id,
                 ]);
             }
-        });
+        }));
+
+        $nomes = Coralista::whereIn('id', $atuais->merge($ids))->orderBy('nome')->pluck('nome', 'id');
+        Auditoria::complementar(
+            $evento,
+            ['Escala' => $nomes->only($atuais->all())->values()->all()],
+            ['Escala' => $nomes->only($ids->all())->values()->all()],
+            'Escala',
+        );
 
         return to_route('eventos.show', $evento)->with('sucesso', "Escala salva: {$ids->count()} coralista(s).");
     }

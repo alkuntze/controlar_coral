@@ -11,6 +11,8 @@ use App\Models\Ensaio;
 use App\Models\GrupoWhatsapp;
 use App\Models\Naipe;
 use App\Models\Presenca;
+use App\Support\Auditoria\Auditoria;
+use App\Support\Paginacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,7 +33,8 @@ class EnsaioController extends Controller
         $ensaios = Ensaio::query()
             ->withCount('presencas')
             ->when($aba === 'anteriores', fn (Builder $q) => $q->anteriores(), fn (Builder $q) => $q->proximos())
-            ->paginate(20)
+            ->paginate(Paginacao::porPagina($request))
+            ->onEachSide(1)
             ->withQueryString()
             ->through(fn (Ensaio $e) => [
                 ...$this->dados($e),
@@ -194,7 +197,9 @@ class EnsaioController extends Controller
 
         abort_if($coralistas->count() !== $linhas->count() || $coralistas->contains(fn ($c) => ! $permitido($c)), 403);
 
-        DB::transaction(function () use ($linhas, $ensaio, $existentes, $coralistas, $user) {
+        $antes = $existentes->mapWithKeys(fn (Presenca $p) => [$p->coralista_id => $p->status->label()]);
+
+        Auditoria::semRegistro(fn () => DB::transaction(function () use ($linhas, $ensaio, $existentes, $coralistas, $user) {
             foreach ($linhas as $linha) {
                 $id = (int) $linha['coralista_id'];
                 $existente = $existentes->get($id);
@@ -214,7 +219,19 @@ class EnsaioController extends Controller
                     ],
                 );
             }
-        });
+        }));
+
+        // Um registro por chamada, só com quem mudou: "Maria Silva" → Falta / Presente.
+        $depois = $ensaio->presencas()->get()->mapWithKeys(fn (Presenca $p) => [$p->coralista_id => $p->status->label()]);
+        $nomes = Coralista::whereIn('id', $antes->keys()->merge($depois->keys()))->pluck('nome', 'id');
+        $mudou = $antes->keys()->merge($depois->keys())->unique()->filter(fn ($id) => $antes->get($id) !== $depois->get($id));
+
+        Auditoria::complementar(
+            $ensaio,
+            $mudou->mapWithKeys(fn ($id) => [$nomes[$id] ?? "#{$id}" => $antes->get($id)])->all(),
+            $mudou->mapWithKeys(fn ($id) => [$nomes[$id] ?? "#{$id}" => $depois->get($id)])->all(),
+            'Chamada',
+        );
 
         return back()->with('sucesso', 'Chamada salva.');
     }

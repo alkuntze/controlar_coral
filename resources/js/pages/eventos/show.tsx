@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import Exportar from '@/components/exportar';
+import LinkHistorico from '@/components/link-historico';
 import StatusObraBadge from '@/components/status-obra-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -264,6 +265,7 @@ export default function EventoShow({
                                 <Copy /> Copiar mensagem
                             </Button>
                         )}
+                        <LinkHistorico tipo="evento" id={evento.id} />
                         {podeEditar && (
                             <Button variant="outline" asChild>
                                 <Link href={edit(evento.id)}>
