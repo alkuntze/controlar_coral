@@ -17,9 +17,10 @@ export default defineConfig({
             },
         }),
         tailwindcss(),
-        wayfinder({
-            formVariants: true,
-        }),
+        // No build do Docker as rotas já vêm geradas pela etapa do PHP (a imagem do Node não tem PHP).
+        ...(process.env.WAYFINDER_PRONTO
+            ? []
+            : [wayfinder({ formVariants: true })]),
     ],
     esbuild: {
         jsx: 'automatic',

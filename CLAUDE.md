@@ -21,6 +21,8 @@ Idioma do produto e do código voltado ao usuário: português (pt-BR).
 - Site: http://localhost:8090. Front em modo dev: `npm run dev` no container (porta 5173 publicada; `server` configurado em `vite.config.ts`). Sem o dev server, usar `npm run build`.
 - Administrador master: `php artisan db:seed` (AdminSeeder, lê `ADMIN_*` do `.env`). O perfil `admin` passa em qualquer Gate/Policy.
 - `storage/` e `bootstrap/cache/` precisam de escrita pelo grupo `www-data` (o php-fpm roda como www-data).
+- Produção: VPS com EasyPanel, imagem do `Dockerfile` (serversideup/php 8.2, porta 8080, migrations no boot). Roteiro em [docs/implantacao.md](docs/implantacao.md).
+  No build do Docker o Vite roda com `WAYFINDER_PRONTO=1` (as rotas vêm da etapa do PHP). Volume obrigatório em `storage/app`.
 
 ## Convenções do front (formulários e alertas)
 - Formulários: usar `Formulario` (`resources/js/components/formulario.tsx`) no lugar do `<Form>` do Inertia.
