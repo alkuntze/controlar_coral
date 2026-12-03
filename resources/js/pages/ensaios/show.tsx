@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import LinkHistorico from '@/components/link-historico';
+import MiniaturaCoralista from '@/components/miniatura-coralista';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -48,6 +49,7 @@ type Ensaio = {
 type Coralista = {
     id: number;
     nome: string;
+    miniatura: string | null;
     naipe_id: number;
     subnaipe: string | null;
 };
@@ -504,20 +506,27 @@ function LinhaChamada({
 }) {
     return (
         <li className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-                <p className="truncate font-medium">
-                    {coralista.nome}
-                    {coralista.subnaipe && (
-                        <span className="ml-2 text-xs text-muted-foreground">
-                            {coralista.subnaipe}
-                        </span>
-                    )}
-                </p>
-                {ausencia && (
-                    <p className="text-xs text-sky-700 dark:text-sky-300">
-                        Avisou: {ausencia}
+            <div className="flex min-w-0 items-center gap-3">
+                <MiniaturaCoralista
+                    nome={coralista.nome}
+                    src={coralista.miniatura}
+                    className="size-10"
+                />
+                <div className="min-w-0">
+                    <p className="truncate font-medium">
+                        {coralista.nome}
+                        {coralista.subnaipe && (
+                            <span className="ml-2 text-xs text-muted-foreground">
+                                {coralista.subnaipe}
+                            </span>
+                        )}
                     </p>
-                )}
+                    {ausencia && (
+                        <p className="text-xs text-sky-700 dark:text-sky-300">
+                            Avisou: {ausencia}
+                        </p>
+                    )}
+                </div>
             </div>
             <ToggleGroup
                 type="single"

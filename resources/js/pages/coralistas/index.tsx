@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Exportar from '@/components/exportar';
 import Heading from '@/components/heading';
 import LiderBadge from '@/components/lider-badge';
+import MiniaturaCoralista from '@/components/miniatura-coralista';
 import Paginacao from '@/components/paginacao';
 import type { Paginado } from '@/components/paginacao';
 import SituacaoBadge from '@/components/situacao-badge';
@@ -34,6 +35,7 @@ import type { BreadcrumbItem } from '@/types';
 type Linha = {
     id: number;
     nome: string;
+    miniatura: string | null;
     naipe: string;
     subnaipe: string | null;
     telefone: string | null;
@@ -164,13 +166,23 @@ export default function CoralistasIndex({
                         {coralistas.data.map((c) => (
                             <TableRow key={c.id}>
                                 <TableCell className="font-medium">
-                                    <Link
-                                        href={show(c.id)}
-                                        className="hover:underline"
-                                    >
-                                        {c.nome}
-                                    </Link>
-                                    {c.lider && <LiderBadge className="ml-2" />}
+                                    <div className="flex items-center gap-3">
+                                        <MiniaturaCoralista
+                                            nome={c.nome}
+                                            src={c.miniatura}
+                                        />
+                                        <div>
+                                            <Link
+                                                href={show(c.id)}
+                                                className="hover:underline"
+                                            >
+                                                {c.nome}
+                                            </Link>
+                                            {c.lider && (
+                                                <LiderBadge className="ml-2" />
+                                            )}
+                                        </div>
+                                    </div>
                                 </TableCell>
                                 <TableCell>{c.subnaipe ?? c.naipe}</TableCell>
                                 <TableCell className="whitespace-nowrap">

@@ -59,6 +59,9 @@ ENV PHP_OPCACHE_ENABLE=1 \
 
 USER root
 
+# GD gera as miniaturas das fotos dos coralistas.
+RUN install-php-extensions gd
+
 WORKDIR /var/www/html
 
 COPY --chown=www-data:www-data . .

@@ -93,6 +93,7 @@ class EnsaioController extends Controller
             ->map(fn (Coralista $c) => [
                 'id' => $c->id,
                 'nome' => $c->nome,
+                'miniatura' => $c->miniaturaUrl(),
                 // Quem já tem chamada aparece no naipe em que estava naquele dia.
                 'naipe_id' => $chamada->get($c->id)?->naipe_id ?? $c->naipe_id,
                 'subnaipe' => $c->subnaipe?->nome,

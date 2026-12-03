@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Enums\Perfil;
 use App\Enums\SituacaoCoralista;
 use App\Models\Coralista;
+use App\Models\Ensaio;
 use App\Models\Naipe;
 use App\Models\Subnaipe;
 use App\Models\User;
+use App\Support\Miniatura;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -51,6 +53,39 @@ class CoralistaControllerTest extends TestCase
         $this->assertNotNull($coralista->consentimento_em);
         $this->assertCount(1, $coralista->historicoNaipes);
         Storage::disk('local')->assertExists($coralista->foto_path);
+    }
+
+    public function test_miniatura_da_foto_aparece_na_lista_e_na_chamada_e_sai_junto_com_a_foto(): void
+    {
+        Storage::fake('local');
+        $regente = $this->regente();
+        $coralista = Coralista::factory()->create();
+        $coralista->forceFill(['foto_path' => UploadedFile::fake()->image('maria.png', 400, 300)->store('coralistas/fotos', 'local')])->save();
+        $ensaio = Ensaio::factory()->create(['data' => today()]);
+
+        $this->actingAs($regente)->get(route('coralistas.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('coralistas.data.0.miniatura', $coralista->miniaturaUrl()));
+        $this->actingAs($regente)->get(route('ensaios.show', $ensaio))
+            ->assertInertia(fn (Assert $page) => $page->where('coralistas.0.miniatura', $coralista->miniaturaUrl()));
+
+        $this->actingAs($regente)->get($coralista->miniaturaUrl())->assertOk();
+        $miniatura = Miniatura::caminho($coralista->foto_path);
+
+        if (function_exists('imagejpeg')) {
+            Storage::disk('local')->assertExists($miniatura);
+            $this->assertSame([Miniatura::LADO, Miniatura::LADO], array_slice(getimagesizefromstring(Storage::disk('local')->get($miniatura)), 0, 2));
+        } else {
+            // Sem JPEG no GD: entrega a foto original e não cria arquivo.
+            Storage::disk('local')->assertMissing($miniatura);
+        }
+
+        // Trocar a foto apaga a miniatura antiga.
+        $this->actingAs($regente)->put(route('coralistas.update', $coralista), [
+            'nome' => $coralista->nome, 'data_entrada' => $coralista->data_entrada->toDateString(),
+            'naipe_id' => $coralista->naipe_id, 'situacao' => 'ativo', 'remover_foto' => '1',
+        ])->assertRedirect();
+        Storage::disk('local')->assertMissing($miniatura);
+        $this->assertNull($coralista->fresh()->miniaturaUrl());
     }
 
     public function test_subnaipe_precisa_ser_do_naipe(): void

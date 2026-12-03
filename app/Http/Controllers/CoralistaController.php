@@ -11,6 +11,7 @@ use App\Models\CoralistaSituacao;
 use App\Models\Naipe;
 use App\Models\User;
 use App\Support\Auditoria\Auditoria;
+use App\Support\Miniatura;
 use App\Support\Paginacao;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,6 +48,7 @@ class CoralistaController extends Controller
             ->through(fn (Coralista $c) => [
                 'id' => $c->id,
                 'nome' => $c->nome,
+                'miniatura' => $c->miniaturaUrl(),
                 'naipe' => $c->naipe->sigla,
                 'subnaipe' => $c->subnaipe?->nome,
                 'telefone' => $c->telefone,
@@ -266,12 +268,25 @@ class CoralistaController extends Controller
         return Storage::disk('local')->response($coralista->foto_path);
     }
 
+    /** Miniatura da foto, para a lista de coralistas e a chamada. */
+    public function miniatura(Coralista $coralista): StreamedResponse
+    {
+        Gate::authorize('view', $coralista);
+
+        abort_unless($coralista->foto_path && Storage::disk('local')->exists($coralista->foto_path), 404);
+        // Se o servidor não conseguir gerar a miniatura, vai a foto original (o navegador reduz).
+        $caminho = Miniatura::obter($coralista->foto_path) ?? $coralista->foto_path;
+
+        // O endereço muda junto com a foto (?v=), então pode ficar no cache do navegador.
+        return Storage::disk('local')->response($caminho, headers: ['Cache-Control' => 'private, max-age=2592000']);
+    }
+
     private function salvarFoto(CoralistaRequest $request, Coralista $coralista): void
     {
         $removerAnterior = $request->hasFile('foto') || $request->boolean('remover_foto');
 
         if ($removerAnterior && $coralista->foto_path) {
-            Storage::disk('local')->delete($coralista->foto_path);
+            Miniatura::apagar($coralista->foto_path);
             $coralista->foto_path = null;
         }
 

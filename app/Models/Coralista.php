@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\SituacaoCoralista;
 use App\Models\Concerns\Auditavel;
+use App\Support\Miniatura;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class Coralista extends Model
 {
@@ -212,7 +212,7 @@ class Coralista extends Model
     {
         DB::transaction(function () use ($por) {
             if ($this->foto_path) {
-                Storage::disk('local')->delete($this->foto_path);
+                Miniatura::apagar($this->foto_path);
             }
 
             $this->mudarSituacao(SituacaoCoralista::Desligado, now(), 'Exclusão de dados (LGPD)', $por);
@@ -229,6 +229,14 @@ class Coralista extends Model
 
             $this->usuario()->update(['coralista_id' => null]);
         });
+    }
+
+    /** Endereço da miniatura da foto (lista e chamada). Muda quando a foto muda, para o navegador não usar a antiga. */
+    public function miniaturaUrl(): ?string
+    {
+        return $this->foto_path
+            ? route('coralistas.miniatura', ['coralista' => $this->id, 'v' => substr(md5($this->foto_path), 0, 8)])
+            : null;
     }
 
     /**

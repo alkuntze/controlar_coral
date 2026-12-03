@@ -49,6 +49,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('coralistas/{coralista}/acesso', [UsuarioController::class, 'storeParaLider'])->name('coralistas.acesso');
     Route::get('coralistas/{coralista}/dados', DadosPessoaisController::class)->name('coralistas.dados');
     Route::get('coralistas/{coralista}/foto', [CoralistaController::class, 'foto'])->name('coralistas.foto');
+    Route::get('coralistas/{coralista}/miniatura', [CoralistaController::class, 'miniatura'])->name('coralistas.miniatura');
 
     Route::get('naipes', [NaipeController::class, 'index'])->name('naipes.index');
     Route::put('naipes/{naipe}/lider', [NaipeController::class, 'definirLider'])->name('naipes.lider');
