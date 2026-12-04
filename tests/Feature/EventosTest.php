@@ -136,6 +136,21 @@ class EventosTest extends TestCase
         $this->assertSame(0, $evento->posicoes()->count());
     }
 
+    public function test_mapa_do_palco_mostra_fora_do_palco_quem_nao_vai(): void
+    {
+        [$ana, $bia] = Coralista::factory()->count(2)->sequence(['nome' => 'Ana'], ['nome' => 'Bia'])->create();
+        $evento = $this->eventoComEscala($ana, $bia);
+        $evento->escala()->where('coralista_id', $bia->id)->update(['confirmacao' => Confirmacao::Recusado]);
+
+        $this->actingAs($this->secretaria())->get(route('eventos.palco.show', $evento))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('cantores.0.nome', 'Ana')
+                ->has('cantores', 1)
+                ->has('naoVao', 1)
+                ->where('naoVao.0.nome', 'Bia')
+                ->where('naoVao.0.id', $bia->id));
+    }
+
     public function test_palco_salva_e_valida_quem_pode_entrar(): void
     {
         $naipe = Naipe::factory()->create();

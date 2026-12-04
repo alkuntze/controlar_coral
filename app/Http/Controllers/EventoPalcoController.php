@@ -50,6 +50,20 @@ class EventoPalcoController extends Controller
                 ->sortBy('nome', SORT_NATURAL | SORT_FLAG_CASE)
                 ->values(),
             'posicoes' => $evento->posicoes()->get(['coralista_id', 'fileira', 'coluna']),
+            // Quem recusou: fica fora do palco, mas à vista de quem monta o mapa.
+            'naoVao' => $evento->escala()
+                ->with('coralista:id,nome,foto_path,naipe_id,subnaipe_id', 'coralista.subnaipe:id,nome')
+                ->where('confirmacao', Confirmacao::Recusado)
+                ->get()
+                ->map(fn (EventoEscala $e) => [
+                    'id' => $e->coralista_id,
+                    'nome' => $e->coralista->nome,
+                    'miniatura' => $e->coralista->miniaturaUrl(),
+                    'naipe_id' => $e->coralista->naipe_id,
+                    'subnaipe' => $e->coralista->subnaipe?->nome,
+                ])
+                ->sortBy('nome', SORT_NATURAL | SORT_FLAG_CASE)
+                ->values(),
             // Eventos com mapa salvo, para copiar a arrumação.
             'outros' => Evento::query()
                 ->whereKeyNot($evento->id)

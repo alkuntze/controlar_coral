@@ -37,6 +37,8 @@ type Props = {
     naipes: { id: number; nome: string; sigla: string }[];
     cantores: Cantor[];
     posicoes: { coralista_id: number; fileira: number; coluna: number }[];
+    /** Recusaram a escala: não entram no palco. */
+    naoVao: Omit<Cantor, 'confirmacao'>[];
     outros: Opcao[];
     podeEditar: boolean;
     limites: { fileiras: number; colunas: number };
@@ -51,11 +53,56 @@ function lugarDe(mapa: Mapa, id: number): string | undefined {
     return Object.keys(mapa).find((k) => mapa[k] === id);
 }
 
+/** Quem recusou a escala: fica fora do palco, mas à vista de quem monta o mapa. */
+function ListaNaoVao({
+    lista,
+    naipes,
+}: {
+    lista: Props['naoVao'];
+    naipes: Props['naipes'];
+}) {
+    if (lista.length === 0) {
+        return null;
+    }
+
+    const sigla = (id: number) => naipes.find((n) => n.id === id)?.sigla;
+
+    return (
+        <section className="space-y-2 rounded-lg border border-dashed p-3">
+            <h3 className="text-sm font-medium">
+                Não vão ({lista.length})
+                <span className="ml-2 font-normal text-muted-foreground">
+                    Recusaram a escala; ficam fora do palco.
+                </span>
+            </h3>
+            <ul className="flex flex-wrap gap-2">
+                {lista.map((c) => (
+                    <li
+                        key={c.id}
+                        className="flex items-center gap-2 rounded-full border bg-muted/50 py-1 pr-3 pl-1 text-sm text-muted-foreground"
+                    >
+                        <MiniaturaCoralista
+                            nome={c.nome}
+                            src={c.miniatura}
+                            className="size-7 grayscale"
+                        />
+                        {nomeCurto(c.nome)}
+                        <span className="text-xs opacity-70">
+                            {c.subnaipe ?? sigla(c.naipe_id)}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
 export default function PalcoEvento({
     evento,
     naipes,
     cantores,
     posicoes,
+    naoVao,
     outros,
     podeEditar,
     limites,
@@ -321,10 +368,13 @@ export default function PalcoEvento({
                 />
 
                 {cantores.length === 0 ? (
-                    <p className="max-w-3xl rounded-lg border border-dashed p-8 text-center text-muted-foreground">
-                        Monte a escala do evento primeiro: só entra no palco
-                        quem está na escala e não recusou.
-                    </p>
+                    <>
+                        <p className="max-w-3xl rounded-lg border border-dashed p-8 text-center text-muted-foreground">
+                            Monte a escala do evento primeiro: só entra no palco
+                            quem está na escala e não recusou.
+                        </p>
+                        <ListaNaoVao lista={naoVao} naipes={naipes} />
+                    </>
                 ) : (
                     <>
                         {podeEditar && (
@@ -590,6 +640,8 @@ export default function PalcoEvento({
                                 Borda tracejada = presença ainda a confirmar.
                             </span>
                         </div>
+
+                        <ListaNaoVao lista={naoVao} naipes={naipes} />
 
                         {podeEditar && (
                             <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t bg-background/95 p-4 backdrop-blur">
