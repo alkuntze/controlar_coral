@@ -125,9 +125,13 @@ docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_coral php-community-
    - `APP_URL=https://coral.allkbyte.com.br`
    - `APP_ENV=production` e `APP_DEBUG=false`
    - `MAIL_MAILER=log` (e-mail desligado por enquanto; os avisos vão pelo WhatsApp)
-5. Clique em **Save**.
+5. **Valores com símbolos vão entre aspas duplas.** Sem aspas, um `#` vira comentário e o resto da linha some
+   (a senha chega vazia e o deploy fica em "Waiting on default database connection"). Exemplo:
+   `DB_PASSWORD="#$@abc123%(*)"`. Vale para senhas, nome do banco com hífen e `ADMIN_PASSWORD`.
+6. Clique em **Save**.
 
 - [ ] Nenhuma das variáveis acima ficou vazia (exceto `ADMIN_PASSWORD`, se preferir a senha gerada).
+- [ ] Senhas e valores com símbolos (`#`, `$`, `%`, espaço) estão entre aspas duplas.
 
 ### 4.3 Volume dos arquivos (obrigatório)
 

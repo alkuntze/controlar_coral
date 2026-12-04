@@ -136,6 +136,8 @@ Enquanto o SMTP não estiver pronto, use `MAIL_MAILER=log`: o sistema funciona e
 | Página branca ou CSS sem carregar, com erro de "mixed content" | `APP_URL` sem `https://`, ou domínio sem HTTPS no EasyPanel |
 | Erro 500 logo depois do deploy | Falta `APP_KEY`, ou os dados do banco estão errados. Veja a aba **Logs** (`LOG_CHANNEL=stderr`) |
 | Migration falha em `pg_trgm` | O usuário do banco não é superusuário. Crie a extensão como `postgres` (passo 2) |
+| Deploy para em "Waiting on default database connection" | Senha ou nome do banco com símbolos (`#`, `$`, `%`) sem aspas: o `#` vira comentário. Use aspas duplas: `DB_PASSWORD="..."`. Confira também se a base existe no Postgres |
+| "invalid mount target, must be an absolute path" | Espaço antes ou depois do caminho do volume. Digite `/var/www/html/storage/app` sem copiar |
 | Partituras e fotos somem depois de um deploy | Falta o volume em `/var/www/html/storage/app` (passo 3.5) |
 | Upload de arquivo grande falha | O limite é 20 MB por arquivo, de propósito. Áudios maiores: exporte em MP3 |
 | Link de partitura mandado no WhatsApp não abre | O link usa o endereço por onde o sistema foi acessado. Gere as mensagens acessando pelo domínio público |
