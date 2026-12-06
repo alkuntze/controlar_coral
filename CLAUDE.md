@@ -48,6 +48,11 @@ Detalhes em docs/modelo-de-dados.md ("Corais e isolamento" e "Perfis de acesso")
 - Testes: a `TestCase` cria o "Coral de Teste" com os perfis padrão (sem naipes nem ocasiões); `User::factory()` cria o vínculo
   (atributo `perfil` ou `comPerfil('Pastor')`); `noOutroCoral(fn …)` cria dados em outro coral.
 
+## Versão
+- Fonte única: arquivo `VERSION` na raiz (semver), lido em `config('app.version')` e mostrado no rodapé (`components/rodape.tsx`).
+- Histórico em `CHANGELOG.md`. Quem decide o número e atualiza os dois é o agente `versionador` (`.claude/agents/versionador.md`):
+  usar ao fechar uma entrega ou correção que vai para produção.
+
 ## Contexto do coral
 - 20 a 100 coralistas, 4 naipes (S, C, T, B) com subdivisões (S1/S2 etc.)
 - Uma instalação atende vários corais, cada um isolado dos outros. Uma conta pode estar em vários corais, com um perfil em cada

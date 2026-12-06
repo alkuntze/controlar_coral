@@ -1,0 +1,49 @@
+# Histórico de versões
+
+Todas as mudanças que chegam a quem usa o sistema ficam registradas aqui.
+O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o
+[versionamento semântico](https://semver.org/lang/pt-BR/) (`MAIOR.MENOR.CORREÇÃO`), com as regras do
+agente [versionador](.claude/agents/versionador.md).
+
+A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do sistema.
+
+## [Não lançado]
+
+## [2.0.0] - 2026-12-06
+
+### Adicionado
+- Vários corais na mesma instalação, cada um isolado: usuários, coralistas, agenda, repertório, avisos e log de um coral não aparecem em outro.
+- Escolha e troca de coral no topo do menu, para quem participa de mais de um coral.
+- Administrador geral: cadastra corais (com naipes, ocasiões e perfis padrão) e entra em qualquer coral.
+- Perfis de acesso configuráveis por coral, com a grade de permissões e a opção "só o próprio naipe". Perfis padrão: Administrador, Regente, Secretária, Chefe de naipe e Pastor.
+- Usuários do coral: uma conta pode estar em vários corais, com um perfil em cada um.
+- Comando `php artisan coral:conferir-migracao`, para conferir os dados depois do deploy.
+- Rodapé com os direitos reservados à ALLKByte Digital Solution e a versão do sistema.
+
+### Alterado
+- Os dados existentes passam a ser do coral 1, e cada usuário mantém o acesso que tinha, agora como perfil do coral.
+- O log do sistema mostra só o coral atual. Logins e ações sobre corais aparecem só para o administrador geral.
+- `php artisan db:seed` cria só o administrador geral. Naipes e ocasiões nascem com cada coral.
+
+## [1.1.0] - 2026-12-06
+
+### Adicionado
+- Solistas: marca "Solista" no coralista, solistas por obra (com observação, ex.: "estrofe 2") e a indicação dos solos no evento, na impressão e na mensagem do WhatsApp.
+
+## [1.0.0] - 2026-12-04
+
+Primeira versão em produção.
+
+### Adicionado
+- Login e perfis (administrador, regente, secretária, chefe de naipe).
+- Coralistas: cadastro, naipes e subnaipes com histórico, situação, importação CSV, aniversariantes e foto.
+- Ensaios: agenda, chamada por naipe, ausências avisadas e frequência.
+- Repertório: obras, partituras, kits de ensaio por naipe e links públicos.
+- Eventos: setlist, escala, confirmação e mapa do palco (com foto e a lista de quem não vai).
+- Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
+- Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
+
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/alkuntze/controlar_coral/compare/v1.1.0...v2.0.0
+[1.1.0]: https://github.com/alkuntze/controlar_coral/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/alkuntze/controlar_coral/releases/tag/v1.0.0
