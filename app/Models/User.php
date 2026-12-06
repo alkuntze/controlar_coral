@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use App\Enums\Perfil;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\Auditavel;
+use App\Support\CoralAtual;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -17,6 +17,12 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use Auditavel, HasFactory, Notifiable, TwoFactorAuthenticatable;
+
+    /** @var array<int, Vinculo|null> */
+    private array $vinculoPorCoral = [];
+
+    /** @var array<int, int|null> */
+    private array $naipeRestritoPorCoral = [];
 
     /**
      * The attributes that are mass assignable.
@@ -27,9 +33,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'perfil',
         'ativo',
-        'coralista_id',
     ];
 
     /**
@@ -38,6 +42,8 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $hidden = [
+        'perfil',
+        'coralista_id',
         'password',
         'two_factor_secret',
         'two_factor_recovery_codes',
@@ -55,14 +61,13 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
-            'perfil' => Perfil::class,
             'ativo' => 'boolean',
             'master' => 'boolean',
         ];
     }
 
     /**
-     * Trava de segurança do administrador master: ninguém (nem ele mesmo) pode rebaixá-lo,
+     * Trava de segurança do administrador master (administrador geral): ninguém (nem ele mesmo) pode
      * desativá-lo, tirar a marca de master ou excluí-lo. As telas já escondem essas ações;
      * isto garante a regra em qualquer caminho do código.
      */
@@ -77,10 +82,6 @@ class User extends Authenticatable
                 throw new AuthorizationException('Não é possível remover a marca de administrador master.');
             }
 
-            if ($user->isDirty('perfil') && $user->perfil !== Perfil::Admin) {
-                throw new AuthorizationException('O administrador master não pode mudar de perfil.');
-            }
-
             if ($user->isDirty('ativo') && ! $user->ativo) {
                 throw new AuthorizationException('O administrador master não pode ser desativado.');
             }
@@ -93,28 +94,16 @@ class User extends Authenticatable
         });
     }
 
-    public function coralista(): BelongsTo
+    /** Participações nos corais (um vínculo por coral). */
+    public function vinculos(): HasMany
     {
-        return $this->belongsTo(Coralista::class);
+        return $this->hasMany(Vinculo::class);
     }
 
-    /**
-     * Naipe que o chefe de naipe enxerga: o que o coralista ligado a ele lidera.
-     * Null para os outros perfis, ou se ele deixou de ser líder.
-     */
-    public function naipeLideradoId(): ?int
+    /** Vínculos que dão entrada: ativos, em coral ativo. */
+    public function vinculosAtivos(): HasMany
     {
-        if (! $this->isChefeNaipe() || ! $this->coralista_id) {
-            return null;
-        }
-
-        return Naipe::where('lider_coralista_id', $this->coralista_id)->value('id');
-    }
-
-    /** Chefe de naipe só tem acesso enquanto o coralista dele lidera um naipe. */
-    public function lideraNaipe(): bool
-    {
-        return $this->naipeLideradoId() !== null;
+        return $this->vinculos()->ativos();
     }
 
     public function isMaster(): bool
@@ -122,33 +111,113 @@ class User extends Authenticatable
         return (bool) $this->master;
     }
 
-    public function isRegente(): bool
+    /** O administrador geral (master) cria corais e entra em qualquer um com acesso total. */
+    public function isAdministradorGeral(): bool
     {
-        return $this->perfil === Perfil::Regente;
+        return $this->isMaster();
     }
 
-    public function isSecretaria(): bool
+    /** Vínculo com o coral atual (cacheado por coral, durante a requisição). */
+    public function vinculoAtual(): ?Vinculo
     {
-        return $this->perfil === Perfil::Secretaria;
+        $coralId = CoralAtual::id();
+
+        if ($coralId === null) {
+            return null;
+        }
+
+        if (! array_key_exists($coralId, $this->vinculoPorCoral)) {
+            $vinculo = CoralAtual::vinculo();
+
+            $this->vinculoPorCoral[$coralId] = $vinculo && $vinculo->user_id === $this->id
+                ? $vinculo
+                : $this->vinculos()->with('perfil')->where('coral_id', $coralId)->first();
+        }
+
+        return $this->vinculoPorCoral[$coralId];
+    }
+
+    /** Esquece o vínculo cacheado (depois de mudar perfil ou trocar de coral). */
+    public function esquecerVinculo(): void
+    {
+        $this->vinculoPorCoral = [];
+        $this->naipeRestritoPorCoral = [];
+    }
+
+    /** Acesso total no coral atual: administrador geral ou perfil administrador. */
+    public function administraCoral(): bool
+    {
+        if (CoralAtual::id() === null) {
+            return false;
+        }
+
+        if ($this->isAdministradorGeral()) {
+            return true;
+        }
+
+        $vinculo = $this->vinculoAtual();
+
+        return $vinculo !== null && $vinculo->ativo && $vinculo->perfil->administrador;
+    }
+
+    /** Tem a permissão no coral atual (chave do catálogo App\Support\Acesso\Permissoes). */
+    public function pode(string $permissao): bool
+    {
+        if ($this->administraCoral()) {
+            return true;
+        }
+
+        $vinculo = $this->vinculoAtual();
+
+        if ($vinculo === null || ! $vinculo->ativo) {
+            return false;
+        }
+
+        // Perfil de um naipe só: sem naipe liderado, não enxerga nada.
+        if ($vinculo->perfil->so_proprio_naipe && $this->naipeRestrito() === null) {
+            return false;
+        }
+
+        return $vinculo->perfil->permite($permissao);
+    }
+
+    /** O perfil vale só para o naipe que o coralista ligado lidera (antigo chefe de naipe). */
+    public function restritoAoNaipe(): bool
+    {
+        if ($this->administraCoral()) {
+            return false;
+        }
+
+        return (bool) $this->vinculoAtual()?->perfil->so_proprio_naipe;
     }
 
     /**
-     * Regente e secretária administram o dia a dia do coral: coralistas, agenda, chamada e ausências de todos os naipes.
-     * A estrutura dos naipes (subnaipes, líder) continua só com o regente.
+     * Naipe que um perfil restrito enxerga: o que o coralista ligado ao vínculo lidera.
+     * Null para quem não é restrito, ou se o coralista deixou de liderar.
      */
-    public function gerenciaCoral(): bool
+    public function naipeRestrito(): ?int
     {
-        return $this->isRegente() || $this->isSecretaria();
+        $coralId = CoralAtual::id();
+
+        if ($coralId === null || ! $this->restritoAoNaipe()) {
+            return null;
+        }
+
+        if (! array_key_exists($coralId, $this->naipeRestritoPorCoral)) {
+            $coralistaId = $this->vinculoAtual()?->coralista_id;
+
+            $this->naipeRestritoPorCoral[$coralId] = $coralistaId
+                ? Naipe::where('lider_coralista_id', $coralistaId)->value('id')
+                : null;
+        }
+
+        return $this->naipeRestritoPorCoral[$coralId];
     }
 
-    public function isChefeNaipe(): bool
+    /** Pode agir sobre algo deste naipe: quem não é restrito, ou o restrito no próprio naipe. */
+    public function alcancaNaipe(?int $naipeId): bool
     {
-        return $this->perfil === Perfil::ChefeNaipe;
-    }
-
-    public function isAdmin(): bool
-    {
-        return $this->perfil === Perfil::Admin;
+        return ! $this->restritoAoNaipe() || ($naipeId !== null && $this->naipeRestrito() === $naipeId);
     }
 
     public function descricaoAuditoria(): string

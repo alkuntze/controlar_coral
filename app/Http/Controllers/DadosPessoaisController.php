@@ -29,7 +29,7 @@ class DadosPessoaisController extends Controller
 
         $dados = [
             'gerado_em' => now()->format('d/m/Y H:i'),
-            'coral' => config('app.name'),
+            'coral' => $coralista->coral->nome,
             'dados_pessoais' => [
                 'nome' => $coralista->nome,
                 'whatsapp' => $coralista->telefone,

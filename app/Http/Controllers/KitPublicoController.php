@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Coral;
+use App\Models\Obra;
 use App\Models\ObraArquivo;
+use App\Support\CoralAtual;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,7 +22,7 @@ class KitPublicoController extends Controller
         $arquivo = $this->buscar($token);
 
         return Inertia::render('kit', [
-            'coral' => config('app.name'),
+            'coral' => CoralAtual::coral()?->nome,
             'obra' => [
                 'titulo' => $arquivo->obra->titulo,
                 'compositor' => $arquivo->obra->compositor,
@@ -42,8 +45,14 @@ class KitPublicoController extends Controller
         return ObraArquivoController::responder($this->buscar($token), $request->boolean('baixar'));
     }
 
+    /** Quem abre o link não tem login nem coral: o coral vem da obra do arquivo. */
     private function buscar(string $token): ObraArquivo
     {
-        return ObraArquivo::with(['obra', 'naipe', 'subnaipe'])->where('token_publico', $token)->firstOrFail();
+        $arquivo = ObraArquivo::withoutGlobalScope('coral')->where('token_publico', $token)->firstOrFail();
+        $obra = Obra::withoutGlobalScope('coral')->findOrFail($arquivo->obra_id);
+
+        CoralAtual::definir(Coral::findOrFail($obra->coral_id));
+
+        return $arquivo->load(['obra', 'naipe', 'subnaipe']);
     }
 }

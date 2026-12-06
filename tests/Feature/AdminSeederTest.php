@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Perfil;
 use App\Models\User;
 use Database\Seeders\AdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,7 +21,7 @@ class AdminSeederTest extends TestCase
         $this->seed(AdminSeeder::class);
 
         $admin = User::where('email', 'admin@teste.local')->sole();
-        $this->assertSame(Perfil::Admin, $admin->perfil);
+        $this->assertTrue($admin->master);
         $this->assertTrue($admin->ativo);
         $this->assertNotNull($admin->email_verified_at);
         $this->assertTrue(Hash::check('senha-secreta', $admin->password));
@@ -50,7 +49,7 @@ class AdminSeederTest extends TestCase
 
         $existente->refresh();
         $this->assertSame(1, User::count());
-        $this->assertSame(Perfil::Admin, $existente->perfil);
+        $this->assertTrue($existente->master);
         $this->assertTrue($existente->ativo);
         $this->assertTrue(Hash::check('senha-original', $existente->password));
     }

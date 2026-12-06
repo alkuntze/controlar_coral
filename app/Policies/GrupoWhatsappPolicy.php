@@ -5,32 +5,31 @@ namespace App\Policies;
 use App\Models\GrupoWhatsapp;
 use App\Models\User;
 
-/** Regente e secretária cadastram os grupos e enviam mensagens. O administrador passa pelo Gate::before. */
+/** Grupos do WhatsApp e envio de mensagens prontas. */
 class GrupoWhatsappPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('whatsapp.grupos');
     }
 
     public function create(User $user): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('whatsapp.grupos');
     }
 
     public function update(User $user, GrupoWhatsapp $grupo): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('whatsapp.grupos');
     }
 
-    /** Grupo com histórico de envios não é excluído, só desativado. */
     public function delete(User $user, GrupoWhatsapp $grupo): bool
     {
-        return $user->gerenciaCoral() && ! $grupo->envios()->exists();
+        return $user->pode('whatsapp.grupos') && ! $grupo->envios()->exists();
     }
 
     public function enviar(User $user): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('whatsapp.enviar');
     }
 }

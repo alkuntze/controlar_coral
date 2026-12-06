@@ -5,12 +5,12 @@ namespace App\Policies;
 use App\Models\Obra;
 use App\Models\User;
 
-/** Regente e secretária cuidam do repertório; o líder de naipe consulta e copia os links. */
+/** Repertório: obras, arquivos e solistas. */
 class ObraPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->gerenciaCoral() || ($user->isChefeNaipe() && $user->lideraNaipe());
+        return $user->pode('repertorio.ver');
     }
 
     public function view(User $user, Obra $obra): bool
@@ -20,16 +20,16 @@ class ObraPolicy
 
     public function create(User $user): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('repertorio.cadastrar');
     }
 
     public function update(User $user, Obra $obra): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('repertorio.editar');
     }
 
     public function delete(User $user, Obra $obra): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('repertorio.excluir');
     }
 }

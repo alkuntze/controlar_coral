@@ -4,6 +4,7 @@ namespace App\Http\Requests\Repertorio;
 
 use App\Enums\StatusObra;
 use App\Models\Obra;
+use App\Support\CoralAtual;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -29,7 +30,7 @@ class ObraRequest extends FormRequest
             'status' => ['required', Rule::enum(StatusObra::class)],
             'observacoes' => ['nullable', 'string', 'max:5000'],
             'ocasioes' => ['array'],
-            'ocasioes.*' => ['integer', 'exists:ocasioes,id'],
+            'ocasioes.*' => ['integer', CoralAtual::existe('ocasioes')],
         ];
     }
 

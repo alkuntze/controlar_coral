@@ -25,6 +25,7 @@ export type Acesso = {
         id: number;
         email: string;
         perfil: string;
+        restrito: boolean;
         ativo: boolean;
     } | null;
 };
@@ -64,7 +65,7 @@ export default function AcessoCoralista({ acesso, coralista, lidera }: Props) {
                                     <Badge variant="destructive">Inativo</Badge>
                                 )}
                             </p>
-                            {usuario.perfil === 'Chefe de naipe' && !lidera && (
+                            {usuario.restrito && !lidera && (
                                 <p className="text-amber-700 dark:text-amber-300">
                                     Não lidera nenhum naipe agora, então não
                                     enxerga dados. Defina o líder na tela
@@ -89,8 +90,8 @@ export default function AcessoCoralista({ acesso, coralista, lidera }: Props) {
                 ) : (
                     <p className="text-muted-foreground">
                         Sem acesso. Líderes de naipe recebem acesso por aqui
-                        (defina o líder na tela Naipes). Regentes, secretárias e
-                        administradores são cadastrados em Usuários.
+                        (defina o líder na tela Naipes). Os demais usuários são
+                        cadastrados em Usuários.
                     </p>
                 )}
             </CardContent>
@@ -142,10 +143,14 @@ function DarAcesso({
                                 <PasswordInput
                                     id="acesso-senha"
                                     name="password"
-                                    required
                                     autoComplete="new-password"
                                 />
                                 <InputError message={errors.password} />
+                                <p className="text-xs text-muted-foreground">
+                                    Se o e-mail já tem conta (de outro coral), a
+                                    senha continua a mesma e pode ficar em
+                                    branco.
+                                </p>
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="acesso-confirmacao">
@@ -154,7 +159,6 @@ function DarAcesso({
                                 <PasswordInput
                                     id="acesso-confirmacao"
                                     name="password_confirmation"
-                                    required
                                     autoComplete="new-password"
                                 />
                                 <InputError

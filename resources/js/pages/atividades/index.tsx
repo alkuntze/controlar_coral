@@ -46,12 +46,15 @@ type Filtros = {
     tipo: string;
     alvo: string;
     busca: string;
+    /** "plataforma": registros sem coral (logins, corais). Só o administrador geral. */
+    escopo: string;
 };
 
 type Props = {
     atividades: Paginado<Atividade>;
     filtros: Filtros;
     alvoDescricao: string | null;
+    vePlataforma: boolean;
     opcoes: { usuarios: Opcao[]; acoes: Opcao[]; tipos: Opcao[] };
 };
 
@@ -82,6 +85,7 @@ export default function AtividadesIndex({
     atividades,
     filtros,
     alvoDescricao,
+    vePlataforma,
     opcoes,
 }: Props) {
     const [abertas, setAbertas] = useState<Set<number>>(new Set());
@@ -92,6 +96,7 @@ export default function AtividadesIndex({
         filtros.usuario,
         filtros.acao,
         filtros.tipo,
+        filtros.escopo,
     ].filter((v) => v !== '').length;
     const [verFiltros, setVerFiltros] = useState(filtrosExtras > 0);
 
@@ -207,6 +212,23 @@ export default function AtividadesIndex({
                                 defaultValue={filtros.tipo}
                             />
                         </div>
+                        {vePlataforma && (
+                            <div className="grid gap-2">
+                                <Label htmlFor="escopo">Registros</Label>
+                                <NativeSelect
+                                    id="escopo"
+                                    name="escopo"
+                                    vazio="Deste coral"
+                                    opcoes={[
+                                        {
+                                            value: 'plataforma',
+                                            label: 'Da plataforma (logins, corais)',
+                                        },
+                                    ]}
+                                    defaultValue={filtros.escopo}
+                                />
+                            </div>
+                        )}
                     </div>
                     <div className="flex gap-2 sm:col-span-2 lg:col-span-1">
                         <Button

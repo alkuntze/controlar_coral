@@ -83,7 +83,7 @@ class CoralistaController extends Controller
             ->with('naipe:id,nome')
             ->naoAnonimizados()
             ->where('situacao', '!=', SituacaoCoralista::Desligado)
-            ->when($user->isChefeNaipe(), fn ($q) => $q->where('naipe_id', $user->naipeLideradoId()))
+            ->when($user->restritoAoNaipe(), fn ($q) => $q->where('naipe_id', $user->naipeRestrito()))
             ->aniversariantesDoMes($mes)
             ->get()
             ->map(fn (Coralista $c) => [
@@ -143,7 +143,7 @@ class CoralistaController extends Controller
 
         $user = $request->user();
 
-        $coralista->load(['solos.obra:id,titulo', 'naipe', 'subnaipe', 'naipeLiderado', 'usuario', 'historicoNaipes.naipe', 'historicoNaipes.subnaipe', 'historicoNaipes.user', 'historicoSituacoes.user']);
+        $coralista->load(['solos.obra:id,titulo', 'naipe', 'subnaipe', 'naipeLiderado', 'vinculo.user', 'vinculo.perfil', 'historicoNaipes.naipe', 'historicoNaipes.subnaipe', 'historicoNaipes.user', 'historicoSituacoes.user']);
 
         return Inertia::render('coralistas/show', [
             'coralista' => [
@@ -159,11 +159,12 @@ class CoralistaController extends Controller
             ],
             // Acesso ao sistema: só o administrador vê e concede.
             'acesso' => $user->can('create', User::class) ? [
-                'usuario' => $coralista->usuario ? [
-                    'id' => $coralista->usuario->id,
-                    'email' => $coralista->usuario->email,
-                    'perfil' => $coralista->usuario->perfil->label(),
-                    'ativo' => $coralista->usuario->ativo,
+                'usuario' => $coralista->vinculo ? [
+                    'id' => $coralista->vinculo->user->id,
+                    'email' => $coralista->vinculo->user->email,
+                    'perfil' => $coralista->vinculo->perfil->nome,
+                    'restrito' => $coralista->vinculo->perfil->so_proprio_naipe,
+                    'ativo' => $coralista->vinculo->ativo && $coralista->vinculo->user->ativo,
                 ] : null,
             ] : null,
             'historicoNaipes' => $coralista->historicoNaipes->map(fn (CoralistaNaipe $h) => [
@@ -300,7 +301,7 @@ class CoralistaController extends Controller
         }
 
         if ($request->hasFile('foto')) {
-            $coralista->foto_path = $request->file('foto')->store('coralistas/fotos', 'local');
+            $coralista->foto_path = $request->file('foto')->store("corais/{$coralista->coral_id}/coralistas/fotos", 'local');
         }
 
         $coralista->save();

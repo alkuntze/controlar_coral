@@ -28,7 +28,7 @@ class AvisoController extends Controller
         Gate::authorize('viewAny', Aviso::class);
 
         $user = $request->user();
-        $naipeDoChefe = $user->isChefeNaipe() ? $user->naipeLideradoId() : null;
+        $naipeDoChefe = $user->restritoAoNaipe() ? $user->naipeRestrito() : null;
         $busca = trim((string) $request->query('busca', ''));
 
         $avisos = Aviso::query()
@@ -207,7 +207,7 @@ class AvisoController extends Controller
         return [
             'naipes' => Naipe::orderBy('ordem')->get(['id', 'nome', 'sigla']),
             // O líder de naipe só escreve para o próprio naipe.
-            'naipeFixo' => $user->isChefeNaipe() ? $user->naipeLideradoId() : null,
+            'naipeFixo' => $user->restritoAoNaipe() ? $user->naipeRestrito() : null,
         ];
     }
 }

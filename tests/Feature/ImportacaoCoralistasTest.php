@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Enums\Perfil;
 use App\Models\Coralista;
 use App\Models\User;
-use Database\Seeders\NaipeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -17,7 +16,7 @@ class ImportacaoCoralistasTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(NaipeSeeder::class);
+        $this->coral->criarNaipesPadrao();
     }
 
     private function enviar(string $csv, ?User $user = null)

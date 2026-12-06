@@ -92,6 +92,10 @@ type Props = {
     confirmacoes: { value: Confirmacao; label: string }[];
     obras: { id: number; titulo: string; autoria: string | null }[];
     podeEditar: boolean;
+    /** Setlist e escala. */
+    podeEscala: boolean;
+    podePalco: boolean;
+    podeConfirmar: boolean;
     podeExcluir: boolean;
     naipeConfirmavel: number | null;
     podeEnviarWhatsapp: boolean;
@@ -173,6 +177,9 @@ export default function EventoShow({
     confirmacoes,
     obras,
     podeEditar,
+    podeEscala,
+    podePalco,
+    podeConfirmar,
     podeExcluir,
     naipeConfirmavel,
     podeEnviarWhatsapp,
@@ -303,7 +310,7 @@ export default function EventoShow({
                     eventoId={evento.id}
                     itens={setlist}
                     obras={obras}
-                    podeEditar={podeEditar}
+                    podeEditar={podeEscala}
                 />
 
                 <Escala
@@ -314,7 +321,8 @@ export default function EventoShow({
                     escala={escala}
                     naipes={naipes}
                     confirmacoes={confirmacoes}
-                    podeEditar={podeEditar}
+                    podeEditar={podeEscala}
+                    podeConfirmar={podeConfirmar}
                     naipeConfirmavel={naipeConfirmavel}
                 />
 
@@ -332,7 +340,7 @@ export default function EventoShow({
                     </div>
                     <Button variant="outline" asChild>
                         <Link href={verPalco(evento.id)}>
-                            {podeEditar
+                            {podePalco
                                 ? evento.tem_palco
                                     ? 'Abrir o mapa'
                                     : 'Montar o mapa'
@@ -573,6 +581,7 @@ function Escala({
     naipes,
     confirmacoes,
     podeEditar,
+    podeConfirmar,
     naipeConfirmavel,
 }: {
     eventoId: number;
@@ -582,6 +591,7 @@ function Escala({
     naipes: Naipe[];
     confirmacoes: Props['confirmacoes'];
     podeEditar: boolean;
+    podeConfirmar: boolean;
     naipeConfirmavel: number | null;
 }) {
     const [estado, setEstado] = useState<Record<number, Confirmacao>>(() =>
@@ -645,7 +655,9 @@ function Escala({
                     }
 
                     const editavel =
-                        naipeConfirmavel === null || naipeConfirmavel === n.id;
+                        podeConfirmar &&
+                        (naipeConfirmavel === null ||
+                            naipeConfirmavel === n.id);
 
                     return (
                         <div key={n.id} className="rounded-lg border">

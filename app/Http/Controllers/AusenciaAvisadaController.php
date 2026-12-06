@@ -8,12 +8,12 @@ use App\Models\AusenciaAvisada;
 use App\Models\Coralista;
 use App\Models\Presenca;
 use App\Support\Auditoria\Auditoria;
+use App\Support\CoralAtual;
 use App\Support\Paginacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,12 +24,12 @@ class AusenciaAvisadaController extends Controller
         Gate::authorize('viewAny', AusenciaAvisada::class);
 
         $user = $request->user();
-        $doNaipe = fn (Builder $q) => $q->where('naipe_id', $user->naipeLideradoId());
+        $doNaipe = fn (Builder $q) => $q->where('naipe_id', $user->naipeRestrito());
         $anteriores = $request->query('aba') === 'anteriores';
 
         $ausencias = AusenciaAvisada::query()
             ->with(['coralista.naipe:id,sigla', 'user:id,name'])
-            ->when($user->isChefeNaipe(), fn ($q) => $q->whereHas('coralista', $doNaipe))
+            ->when($user->restritoAoNaipe(), fn ($q) => $q->whereHas('coralista', $doNaipe))
             ->when(
                 $anteriores,
                 fn ($q) => $q->whereDate('data_fim', '<', today())->orderByDesc('data_inicio'),
@@ -54,7 +54,7 @@ class AusenciaAvisadaController extends Controller
             'coralistas' => Coralista::query()
                 ->naoAnonimizados()
                 ->where('situacao', '!=', SituacaoCoralista::Desligado)
-                ->when($user->isChefeNaipe(), $doNaipe)
+                ->when($user->restritoAoNaipe(), $doNaipe)
                 ->orderBy('nome')
                 ->get(['id', 'nome'])
                 ->map(fn (Coralista $c) => ['value' => $c->id, 'label' => $c->nome]),
@@ -66,10 +66,10 @@ class AusenciaAvisadaController extends Controller
         Gate::authorize('create', AusenciaAvisada::class);
 
         $user = $request->user();
-        $coralistaExiste = Rule::exists('coralistas', 'id')->whereNull('anonimizado_em');
+        $coralistaExiste = CoralAtual::existe('coralistas')->whereNull('anonimizado_em');
 
-        if ($user->isChefeNaipe()) {
-            $coralistaExiste->where('naipe_id', $user->naipeLideradoId());
+        if ($user->restritoAoNaipe()) {
+            $coralistaExiste->where('naipe_id', $user->naipeRestrito());
         }
 
         $dados = $request->validate([

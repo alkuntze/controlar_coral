@@ -4,6 +4,7 @@ namespace App\Http\Requests\Eventos;
 
 use App\Enums\TipoEvento;
 use App\Models\Evento;
+use App\Support\CoralAtual;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +29,7 @@ class EventoRequest extends FormRequest
             'horario_chegada' => ['nullable', 'date_format:H:i', 'before_or_equal:hora_inicio'],
             'local' => ['nullable', 'string', 'max:255'],
             'traje' => ['nullable', 'string', 'max:255'],
-            'ocasiao_id' => ['nullable', 'integer', Rule::exists('ocasioes', 'id')],
+            'ocasiao_id' => ['nullable', 'integer', CoralAtual::existe('ocasioes')],
             'observacoes' => ['nullable', 'string', 'max:2000'],
         ];
     }

@@ -13,6 +13,7 @@ use App\Models\Evento;
 use App\Models\Naipe;
 use App\Models\Obra;
 use App\Models\Ocasiao;
+use App\Models\PerfilAcesso;
 use App\Models\Subnaipe;
 use App\Models\User;
 
@@ -33,6 +34,9 @@ class Catalogo
         'evento_escala' => ['Confirmação de escala', null],
         'aviso' => ['Aviso', 'avisos.show'],
         'grupo_whatsapp' => ['Grupo do WhatsApp', 'whatsapp.grupos.edit'],
+        'coral' => ['Coral', 'corais.edit'],
+        'perfil' => ['Perfil de acesso', 'perfis.edit'],
+        'coral_usuario' => ['Usuário do coral', null],
     ];
 
     public const CAMPOS = [
@@ -52,6 +56,12 @@ class Catalogo
         'consentimento_versao' => 'Versão do termo LGPD',
         'anonimizado_em' => 'Anonimizado em',
         'perfil' => 'Perfil',
+        'perfil_id' => 'Perfil',
+        'permissoes' => 'Permissões',
+        'so_proprio_naipe' => 'Só o próprio naipe',
+        'administrador' => 'Administrador',
+        'igreja' => 'Igreja',
+        'cidade' => 'Cidade',
         'ativo' => 'Ativo',
         'coralista_id' => 'Coralista',
         'master' => 'Administrador master',
@@ -117,6 +127,7 @@ class Catalogo
         'obra_id' => [Obra::class, 'titulo'],
         'user_id' => [User::class, 'name'],
         'evento_id' => [Evento::class, 'titulo'],
+        'perfil_id' => [PerfilAcesso::class, 'nome'],
     ];
 
     public static function tipo(?string $alias): ?string

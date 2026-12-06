@@ -5,7 +5,10 @@ namespace Database\Factories;
 use App\Enums\Perfil;
 use App\Models\Coralista;
 use App\Models\Naipe;
+use App\Models\PerfilAcesso;
 use App\Models\User;
+use App\Models\Vinculo;
+use App\Support\CoralAtual;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -41,6 +44,50 @@ class UserFactory extends Factory
         ];
     }
 
+    /** Nome do perfil padrão de cada valor antigo de users.perfil. */
+    private const PERFIS = [
+        'admin' => 'Administrador',
+        'regente' => 'Regente',
+        'secretaria' => 'Secretária',
+        'chefe_naipe' => 'Chefe de naipe',
+    ];
+
+    /**
+     * Com um coral definido (CoralAtual), o usuário ganha vínculo nele com o perfil padrão
+     * equivalente ao atributo "perfil" (comPerfil() troca por outro).
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user) {
+            $coral = CoralAtual::coral();
+
+            if (! $coral || $user->vinculos()->where('coral_id', $coral->id)->exists()) {
+                return;
+            }
+
+            $valor = $user->getAttributes()['perfil'] ?? 'regente';
+            $valor = $valor instanceof Perfil ? $valor->value : $valor;
+            $nome = self::PERFIS[$valor] ?? 'Regente';
+
+            $vinculo = new Vinculo(['perfil_id' => $coral->perfis()->where('nome', $nome)->value('id'), 'ativo' => true]);
+            $vinculo->coral_id = $coral->id;
+            $vinculo->user_id = $user->id;
+            $vinculo->save();
+        });
+    }
+
+    /** Vínculo com um perfil do coral atual pelo nome (ex.: "Pastor") ou pelo model. */
+    public function comPerfil(PerfilAcesso|string $perfil): static
+    {
+        $nome = $perfil instanceof PerfilAcesso ? $perfil->nome : $perfil;
+
+        return $this->afterCreating(function (User $user) use ($nome) {
+            $user->vinculos()->where('coral_id', CoralAtual::id())
+                ->update(['perfil_id' => CoralAtual::coral()->perfis()->where('nome', $nome)->value('id')]);
+            $user->esquecerVinculo();
+        });
+    }
+
     /**
      * Usuário com perfil de administrador (acesso total).
      */
@@ -61,7 +108,7 @@ class UserFactory extends Factory
             ->afterCreating(function (User $user) use ($naipe, $lider) {
                 $coralista = $lider ?? Coralista::factory()->create(['naipe_id' => $naipe->id]);
                 $naipe->update(['lider_coralista_id' => $coralista->id]);
-                $user->update(['coralista_id' => $coralista->id]);
+                $user->vinculos()->where('coral_id', CoralAtual::id())->update(['coralista_id' => $coralista->id]);
             });
     }
 

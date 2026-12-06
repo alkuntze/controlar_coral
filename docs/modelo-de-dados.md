@@ -1,6 +1,6 @@
 # Modelo de dados da V1
 
-Este documento lista as 20 tabelas da V1 do Gestão de Coral, para PostgreSQL.
+Este documento lista as tabelas do Gestão de Coral, para PostgreSQL.
 Cada entrega cria as migrations das suas tabelas a partir dele (ver [Tabelas por entrega](#tabelas-por-entrega)).
 
 Fontes: [CLAUDE.md](../CLAUDE.md) e o [documento de funcionalidades](https://claude.ai/artifact/H8qPJuB6R5qMMTyYJjdcsm).
@@ -20,6 +20,10 @@ Fontes: [CLAUDE.md](../CLAUDE.md) e o [documento de funcionalidades](https://cla
 - **Links públicos por token.** Os coralistas não fazem login, então partitura e kit de áudio têm um link permanente
   `/k/{token}` para mandar no WhatsApp. Trocar o token invalida o link.
 - **O painel do regente não mostra inadimplência na V1**, porque o financeiro está fora da V1.
+- **Vários corais numa instalação** (decidido em 2026-12-06). Cada coral é isolado: usuários, coralistas, agenda,
+  repertório, avisos e log de um coral nunca aparecem em outro. Ver [Corais e isolamento](#corais-e-isolamento).
+- **Perfis de acesso configuráveis** (decidido em 2026-12-06), por coral, no lugar dos 4 perfis fixos.
+  Ver [Perfis de acesso](#perfis-de-acesso).
 
 ## Convenções
 
@@ -36,7 +40,11 @@ Fontes: [CLAUDE.md](../CLAUDE.md) e o [documento de funcionalidades](https://cla
 
 ```mermaid
 erDiagram
-    users |o--o| coralistas : "também canta"
+    corais ||--o{ coral_usuarios : ""
+    users ||--o{ coral_usuarios : "participa"
+    perfis ||--o{ coral_usuarios : ""
+    corais ||--o{ perfis : ""
+    coral_usuarios |o--o| coralistas : "também canta"
     coralistas |o--o| naipes : "lidera"
     naipes ||--o{ subnaipes : tem
     naipes ||--o{ coralistas : "naipe atual"
@@ -70,25 +78,71 @@ erDiagram
 
 ### Acesso
 
-**`users`** (já existe, vem do starter kit). Colunas novas:
+**`corais`** (`2026_12_09_000001`): `nome`, `igreja` (null), `cidade` (null), `ativo`.
+Coral desativado: ninguém entra, só o administrador geral. Os dados continuam guardados.
+
+**`perfis`**: perfil de acesso de um coral (model `PerfilAcesso`).
 
 | Coluna | Tipo | Observação |
 |---|---|---|
-| `perfil` | string | enum `Perfil`: `admin`, `regente`, `secretaria`, `chefe_naipe` |
-| `ativo` | boolean, default true | Usuário inativo não faz login |
-| `coralista_id` | FK null, único → `coralistas` | O usuário também canta no coral. Obrigatório para o chefe de naipe |
-| `master` | boolean, default false | Administrador master. Só um usuário pode ter `true` (índice único parcial `WHERE master`) |
+| `coral_id` | FK → `corais` | `unique(coral_id, nome)` |
+| `nome` | string(60) | |
+| `descricao` | string null | |
+| `permissoes` | json | Lista de chaves do catálogo `App\Support\Acesso\Permissoes` (ex.: `["coralistas.ver", "ensaios.chamada"]`) |
+| `so_proprio_naipe` | boolean | A pessoa vê e age só no naipe que o coralista ligado a ela lidera |
+| `administrador` | boolean | Acesso total ao coral. Não se edita nem se exclui |
 
-O cadastro público (`/register`) do starter kit deve ser desligado: quem cria usuários é o administrador.
+**`coral_usuarios`**: o vínculo de uma pessoa com um coral (model `Vinculo`).
 
-Já implementado: `perfil` e `ativo` (migration `2026_12_02_000001`), o enum `App\Enums\Perfil` e o acesso total do
-administrador (`Gate::before` em `AppServiceProvider`). O administrador master é criado por `AdminSeeder`
-(`php artisan db:seed`) com `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `.env`. Sem senha definida, o seeder
-gera uma e a mostra uma única vez. Rodar de novo não troca a senha.
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `coral_id` | FK → `corais` | `unique(coral_id, user_id)` |
+| `user_id` | FK → `users` | |
+| `perfil_id` | FK → `perfis` (`restrictOnDelete`) | Um perfil por coral |
+| `coralista_id` | FK null → `coralistas` (`nullOnDelete`) | `unique(coral_id, coralista_id)`. Obrigatório em perfil "só o próprio naipe" |
+| `ativo` | boolean | Desativado: a pessoa não entra neste coral (continua nos outros) |
 
-**Proteção do master** (decidido em 2026-12-02): ninguém pode rebaixar, desativar ou excluir o administrador master,
-nem outro administrador nem ele mesmo (para o sistema nunca ficar sem acesso). Ele pode alterar nome, e-mail e senha.
-A regra fica no model `User` (vale para qualquer caminho do código). Não existe exclusão da própria conta em Configurações: quem exclui usuários é o administrador. O `AdminSeeder` marca `master = true`.
+**`users`** (vem do starter kit): uma conta de login, que pode estar em vários corais.
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `ativo` | boolean, default true | Bloqueio geral da conta. A desativação do dia a dia é no vínculo |
+| `master` | boolean, default false | **Administrador geral** da plataforma. Só um usuário pode ter `true` (índice único parcial `WHERE master`) |
+| `perfil`, `coralista_id` | | **Sem uso** desde a migração para vários corais. Saem numa migration de um deploy seguinte, depois de conferir a produção |
+
+O cadastro público (`/register`) está desligado: quem cria usuários é o administrador do coral (tela Usuários)
+ou o administrador geral (ao criar um coral).
+
+- **Usuários do coral:** adicionar por e-mail. Se a conta já existe (de outro coral), só ganha o vínculo, com a mesma senha.
+  Nome, e-mail e senha só se mudam pela tela Usuários se a conta é só daquele coral; senão, só a própria pessoa, em Configurações.
+  Remover do coral apaga o vínculo, não a conta. O coral nunca fica sem um administrador ativo.
+- **Login** (`FortifyServiceProvider`): recusa conta desativada e quem não tem vínculo ativo em coral ativo (menos o master).
+- **Administrador geral (master):** criado por `AdminSeeder` (`php artisan db:seed`) com `ADMIN_NAME`, `ADMIN_EMAIL` e
+  `ADMIN_PASSWORD` do `.env`. Sem senha definida, o seeder gera uma e a mostra uma única vez. Rodar de novo não troca a senha.
+  Cria corais (tela **Corais**), define o primeiro administrador de cada um e entra em qualquer coral com acesso total.
+- **Proteção do master** (decidido em 2026-12-02): ninguém pode desativar, tirar a marca de master ou excluir o administrador
+  geral, nem ele mesmo. A regra fica no model `User`. Não existe exclusão da própria conta em Configurações.
+
+### Corais e isolamento
+
+- **Tabelas raiz** têm `coral_id` (FK, not null no PostgreSQL, índice): `naipes`, `coralistas`, `ensaios`, `ausencias_avisadas`,
+  `obras`, `ocasioes`, `eventos`, `avisos`, `grupos_whatsapp`, `envios` e `atividades` (null = registro da plataforma).
+  Os models delas usam o trait `PertenceAoCoral`: escopo global `coral_id = coral atual` e preenchimento automático ao criar.
+  **Falha fechada**: numa requisição web sem coral definido, a consulta lança `CoralNaoDefinido` em vez de trazer tudo.
+- **Tabelas filhas** não têm `coral_id` (`subnaipes`, `presencas`, `coralista_*`, `obra_arquivos`, `obra_ocasiao`, `obra_solistas`,
+  `evento_*`, `aviso_naipe`): são sempre acessadas pela tabela pai. `Subnaipe` e `ObraArquivo` usam `PertenceAoCoralPeloPai`.
+- **Coral atual** (`App\Support\CoralAtual`): definido pelo middleware `coral` a partir da sessão (`coral_id`). Quem está num
+  coral só entra direto; quem está em mais de um escolhe na tela **Escolha o coral** e troca no topo do menu.
+  Rotas sem coral (`coral:opcional`): escolha e cadastro de corais e Configurações da conta.
+- **Validação**: `exists` e consultas por id passam por `CoralAtual::existe('tabela')`; id de outro coral é recusado.
+  O route model binding já passa pelo escopo, então id de outro coral dá 404.
+- **Campos únicos por coral**: `naipes (coral_id, sigla)`, `ocasioes (coral_id, nome)`, `grupos_whatsapp (coral_id, nome)`.
+- **Arquivos novos** vão para `corais/{id}/…` no disco. Os antigos ficam onde estão (o caminho está gravado no banco).
+- **Link público do kit** (`/k/{token}`): sem login; o coral vem da obra do arquivo.
+- **Coral novo** (`Coral::criarComPadroes`): nasce com os naipes S, C, T e B (subnaipes 1 e 2), as ocasiões litúrgicas e os 5 perfis padrão.
+- **Migração da instalação que já existia** (`2026_12_09_000003`): tudo vai para o coral 1 (nome de `APP_NAME`), com os perfis
+  padrão; cada usuário ganha o vínculo no perfil equivalente ao antigo (`users.perfil`, `coralista_id`, `ativo`) e o master entra
+  como Administrador. Confere as contagens e desfaz tudo se não baterem. Conferência depois: `php artisan coral:conferir-migracao`.
 
 ### Coralistas e naipes
 
@@ -104,8 +158,9 @@ A regra fica no model `User` (vale para qualquer caminho do código). Não exist
 **Liderança de naipe** (decidido em 2026-12-03): liderar é um fato do coral, ligado ao coralista, e não depende de login.
 - O regente define o líder na tela Naipes. Mudar de naipe ou ser desligado tira a liderança.
 - O acesso ao sistema é opcional: o administrador dá pela ficha do coralista líder ("Dar acesso ao sistema"),
-  e o usuário nasce com perfil `chefe_naipe` ligado ao coralista. A tela Usuários não cria chefe de naipe.
-- O naipe que o chefe enxerga é sempre o que o coralista dele lidera (`User::naipeLideradoId()`).
+  e o vínculo nasce com o perfil "Chefe de naipe" (ou o primeiro perfil "só o próprio naipe") ligado ao coralista.
+  Pela tela Usuários também dá, escolhendo um perfil "só o próprio naipe" e o coralista.
+- O naipe que o perfil restrito enxerga é sempre o que o coralista ligado lidera (`User::naipeRestrito()`).
   Não há `users.naipe_id` (removido em `2026_12_03_000001`): assim o naipe do usuário e o do coralista nunca divergem.
 - Chefe cujo coralista deixou de liderar continua com login, mas não vê dados até voltar a liderar.
 
@@ -393,9 +448,10 @@ O lembrete de ensaio (ou aviso de cancelamento) vai para o grupo, pelo fluxo nor
 
 | Coluna | Tipo | Observação |
 |---|---|---|
+| `coral_id` | FK null → `corais` | Coral do registro. Null nos registros da plataforma: login, saída, falhas, ações em corais |
 | `user_id` | FK null → `users` | Quem fez. Null em comando de terminal, seed e tentativa de login (`nullOnDelete`) |
 | `usuario_nome` | string null | Nome de quem fez, guardado na hora |
-| `acao` | string | enum `AcaoAtividade`: `criou`, `alterou`, `excluiu`, `entrou`, `saiu`, `login_falhou`, `login_bloqueado`, `senha_redefinida`, `visualizou`, `exportou`, `importou`, `enviou_whatsapp`, `enviou_email` |
+| `acao` | string | enum `AcaoAtividade`: `criou`, `alterou`, `excluiu`, `entrou`, `saiu`, `login_falhou`, `login_bloqueado`, `senha_redefinida`, `visualizou`, `exportou`, `importou`, `enviou_whatsapp`, `enviou_email`, `entrou_no_coral` |
 | `alvo_tipo` / `alvo_id` | alias do morph map + id, null | Registro afetado (não é FK: o registro pode ter sido excluído) |
 | `alvo_descricao` | string null | Como o registro se chamava na hora (ex.: "Maria Silva", "Missa de Natal (24/12/2026)") |
 | `antes` / `depois` | jsonb null | Só os campos que mudaram. Na inclusão, só `depois`; na exclusão, só `antes` |
@@ -406,11 +462,11 @@ O lembrete de ensaio (ou aviso de cancelamento) vai para o grupo, pelo fluxo nor
 Decisões (2026-12-03):
 - **Guardado para sempre** e **intacto**: a anonimização LGPD de um coralista não apaga os valores antigos do log.
 - Senhas, tokens e segredos de dois fatores aparecem só como `••••••` (registra que mudou, não o valor).
-- Só o administrador vê (`Gate verLog`). Tela em **Log do sistema**, com filtros, exportação CSV e o botão **Histórico** nas páginas dos registros.
+- Quem tem a permissão `log.ver` vê o log **do coral atual** (`Gate verLog`); só o administrador geral vê os da plataforma (filtro "Registros"). Tela em **Log do sistema**, com filtros, exportação CSV e o botão **Histórico** nas páginas dos registros.
 
 Como registrar:
 - Models com o trait `Auditavel` (`app/Models/Concerns`) registram sozinhos inclusão, alteração e exclusão.
-  Hoje: `User`, `Coralista`, `Naipe`, `Subnaipe`, `Ensaio`, `AusenciaAvisada`, `Obra`, `ObraArquivo`, `Evento`, `EventoEscala`, `Aviso`, `GrupoWhatsapp`.
+  Hoje: `User`, `Coral`, `PerfilAcesso`, `Vinculo`, `Coralista`, `Naipe`, `Subnaipe`, `Ensaio`, `AusenciaAvisada`, `Obra`, `ObraArquivo`, `Evento`, `EventoEscala`, `Aviso`, `GrupoWhatsapp`.
   Todo model com trait precisa de alias no morph map e pode sobrescrever `descricaoAuditoria()`.
 - Operações em massa (query builder, `sync`, apagar e recriar listas) não disparam eventos: o controller usa
   `Auditoria::semRegistro()` e registra um resumo com `Auditoria::complementar()` (junta na alteração do mesmo registro na mesma requisição)
@@ -431,35 +487,28 @@ Como registrar:
   presenças, ausências, escalas e mensagens individuais. Só regente, secretária e administrador.
 - **Backup:** rotina de infraestrutura (`pg_dump` agendado), fora do banco.
 
-## Permissões por perfil
+## Perfis de acesso
 
-| Ação | Administrador | Regente | Secretária | Chefe de naipe |
-|---|---|---|---|---|
-| Usuários (criar, editar, excluir) | Sim | Não | Não | Não |
-| Ver coralistas e aniversariantes | Todos | Todos | Todos | Só do próprio naipe |
-| Cadastrar, editar, importar CSV, mudar situação, excluir dados (LGPD) | Sim | Sim | Sim | Não |
-| Subnaipes e líder do naipe | Sim | Sim | Só ver | Só ver |
-| Dar acesso ao sistema a um líder de naipe | Sim | Não | Não | Não |
-| Repertório (obras, partituras, kits) | Sim | Sim | Sim | Só ver e copiar links |
-| Eventos: cadastro, setlist, escala e mapa do palco | Sim | Sim | Sim | Só ver |
-| Confirmação da escala | Todos | Todos | Todos | Só do próprio naipe |
-| Avisos: ver | Todos | Todos | Todos | Os para todos e os do próprio naipe |
-| Avisos: criar, editar, excluir, enviar por e-mail | Sim | Sim | Sim | Só para o próprio naipe e só os que escreveu |
-| Grupos do WhatsApp e envio de mensagens | Sim | Sim | Sim | Não |
-| Mensagem individual no WhatsApp | Todos | Todos | Todos | Só do próprio naipe |
-| Exportar CSV/PDF (coralistas, frequência, evento) | Todos | Todos | Todos | Só do próprio naipe |
-| Baixar dados do coralista (LGPD) | Sim | Sim | Sim | Não |
-| Ensaios (cadastrar, editar, cancelar, excluir) | Sim | Sim | Sim | Só ver |
-| Chamada e ausências avisadas | Todos | Todos | Todos | Só do próprio naipe |
-| Frequência e painel | Todos | Todos | Todos | Só do próprio naipe |
-| Log do sistema | Sim | Não | Não | Não |
+Cada coral tem os seus perfis. O perfil guarda as permissões marcadas, do catálogo fixo `App\Support\Acesso\Permissoes`
+(módulo → ações: coralistas, naipes, ensaios, ausências, frequência, repertório, eventos, avisos, WhatsApp, usuários e perfis, log).
+A autorização é sempre por `User::pode('modulo.acao')`, nas policies (`app/Policies`) e gates, **nunca pelo nome do perfil**.
+O perfil Administrador e o administrador geral passam em tudo (`Gate::before`), menos no gate `administrarPlataforma`.
 
-**Secretária** (decidido em 2026-12-03): cuida do dia a dia do coral com as mesmas permissões do regente sobre
-coralistas, agenda, chamada e ausências (`User::gerenciaCoral()`). Não mexe na estrutura dos naipes nem em usuários.
-É cadastrada pelo administrador em Usuários e pode estar ligada a um coralista, se também cantar.
+**"Só o próprio naipe"** (`so_proprio_naipe`): a pessoa vê e age só no naipe que o coralista ligado a ela lidera
+(`User::naipeRestrito()`, `alcancaNaipe()`). Sem liderar um naipe, não vê nada.
 
-O administrador passa em qualquer permissão (`Gate::before`). As regras ficam em `app/Policies`.
-O master tem a proteção extra descrita em [Acesso](#acesso).
+Perfis com que todo coral nasce (`App\Support\Acesso\PerfisPadrao`), iguais aos perfis fixos de antes:
+
+| Perfil | O que pode |
+|---|---|
+| Administrador | Tudo, inclusive usuários, perfis e log. Fixo |
+| Regente | Tudo menos usuários, perfis e log |
+| Secretária | Como a regente, sem mexer na estrutura dos naipes. Faz a chamada de todos os naipes |
+| Chefe de naipe | Só o próprio naipe: ver coralistas, exportar, chamada, ausências, frequência, confirmações, ver repertório e eventos, avisos do naipe |
+| Pastor | Só consulta: ensaios, frequência, repertório, eventos e avisos. Sem dados pessoais dos coralistas |
+
+Permissão nova: entra no catálogo `Permissoes` e nos perfis padrão. Os perfis já criados nos corais não ganham a permissão
+sozinhos: o administrador de cada coral marca (ou uma migration acrescenta, se for o caso).
 
 ## Tabelas por entrega
 
@@ -472,6 +521,7 @@ O master tem a proteção extra descrita em [Acesso](#acesso).
 | 5. WhatsApp | `grupos_whatsapp`, `envios` (já criadas: cadastro de grupos e mensagem avulsa) |
 | Log do sistema | `atividades` |
 | Solistas | `obra_solistas`, `coralistas.solista` |
+| Vários corais e perfis | `corais`, `perfis`, `coral_usuarios`, `coral_id` nas tabelas raiz |
 
 A exportação CSV/PDF e a LGPD não criam tabelas novas: as colunas de consentimento já entram na Entrega 1.
 

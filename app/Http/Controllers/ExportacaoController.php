@@ -65,7 +65,7 @@ class ExportacaoController extends Controller
 
     public function frequenciaCsv(Request $request): StreamedResponse
     {
-        Gate::authorize('viewAny', Ensaio::class);
+        Gate::authorize('verFrequencia');
 
         [$de, $ate, $naipeId] = FrequenciaController::periodo($request);
         $relatorio = FrequenciaController::relatorio($de, $ate, $naipeId);
@@ -88,7 +88,7 @@ class ExportacaoController extends Controller
 
     public function frequenciaImpressao(Request $request): View
     {
-        Gate::authorize('viewAny', Ensaio::class);
+        Gate::authorize('verFrequencia');
 
         [$de, $ate, $naipeId] = FrequenciaController::periodo($request);
         $this->registrar('Frequência', 'PDF / impressão', null, $this->periodo($de, $ate, $naipeId));

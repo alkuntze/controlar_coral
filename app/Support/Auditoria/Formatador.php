@@ -4,6 +4,7 @@ namespace App\Support\Auditoria;
 
 use App\Enums\AcaoAtividade;
 use App\Models\Atividade;
+use App\Support\Acesso\Permissoes;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -83,6 +84,10 @@ class Formatador
 
         if ($enum && is_string($valor)) {
             return $enum::tryFrom($valor)?->label() ?? $valor;
+        }
+
+        if ($campo === 'permissoes' && is_array($valor)) {
+            return array_map(fn ($chave) => Permissoes::rotulo((string) $chave), array_values($valor));
         }
 
         if ($campo === 'tamanho' && is_numeric($valor)) {

@@ -2,15 +2,14 @@
 
 namespace Database\Seeders;
 
-use App\Enums\Perfil;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Cria o administrador master. Pode rodar de novo sem risco:
- * se o e-mail já existe, garante perfil admin, ativo e master, mas não troca a senha.
+ * Cria o administrador master (administrador geral da plataforma). Pode rodar de novo sem risco:
+ * se o e-mail já existe, garante ativo e master, mas não troca a senha.
  */
 class AdminSeeder extends Seeder
 {
@@ -25,8 +24,8 @@ class AdminSeeder extends Seeder
         $user = User::where('email', $email)->first();
 
         if ($user) {
-            $user->forceFill(['perfil' => Perfil::Admin, 'ativo' => true, 'master' => true])->save();
-            $this->command?->info("Administrador {$email} já existe: perfil e situação garantidos, senha mantida.");
+            $user->forceFill(['ativo' => true, 'master' => true])->save();
+            $this->command?->info("Administrador {$email} já existe: situação garantida, senha mantida.");
 
             return;
         }
@@ -42,7 +41,6 @@ class AdminSeeder extends Seeder
             'name' => config('coral.admin.name'),
             'email' => $email,
             'password' => $senha,
-            'perfil' => Perfil::Admin,
             'ativo' => true,
             'master' => true,
             'email_verified_at' => now(),

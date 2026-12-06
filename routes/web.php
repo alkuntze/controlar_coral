@@ -3,6 +3,7 @@
 use App\Http\Controllers\AtividadeController;
 use App\Http\Controllers\AusenciaAvisadaController;
 use App\Http\Controllers\AvisoController;
+use App\Http\Controllers\CoralController;
 use App\Http\Controllers\CoralistaController;
 use App\Http\Controllers\DadosPessoaisController;
 use App\Http\Controllers\EnsaioController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\ObraArquivoController;
 use App\Http\Controllers\ObraController;
 use App\Http\Controllers\ObraSolistaController;
 use App\Http\Controllers\PainelController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\WhatsappController;
 use Illuminate\Support\Facades\Route;
@@ -33,7 +35,14 @@ Route::middleware('throttle:300,1')->group(function () {
     Route::get('k/{token}/arquivo', [KitPublicoController::class, 'arquivo'])->name('kit.arquivo');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+// Escolha e troca de coral, e a área do administrador geral: não exigem estar num coral.
+Route::middleware(['auth', 'verified', 'coral:opcional'])->group(function () {
+    Route::get('corais/escolher', [CoralController::class, 'escolher'])->name('corais.escolher');
+    Route::post('corais/{coral}/entrar', [CoralController::class, 'entrar'])->name('corais.entrar');
+    Route::resource('corais', CoralController::class)->except(['show', 'destroy'])->parameters(['corais' => 'coral']);
+});
+
+Route::middleware(['auth', 'verified', 'coral'])->group(function () {
     Route::get('dashboard', PainelController::class)->name('dashboard');
 
     // Antes do resource, para "aniversariantes" e "importar" não serem lidos como {coralista}.
@@ -100,6 +109,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('usuarios', UsuarioController::class)
         ->except('show')
         ->parameters(['usuarios' => 'usuario']);
+
+    Route::resource('perfis', PerfilController::class)->except('show')->parameters(['perfis' => 'perfil']);
 
     Route::get('log', [AtividadeController::class, 'index'])->name('atividades.index');
     Route::get('log/exportar', [AtividadeController::class, 'exportar'])->name('atividades.exportar');

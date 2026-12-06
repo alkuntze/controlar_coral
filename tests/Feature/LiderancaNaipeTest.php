@@ -89,10 +89,11 @@ class LiderancaNaipeTest extends TestCase
             ->assertSessionHas('sucesso');
 
         $usuario = User::where('email', 'joao@teste.local')->sole();
-        $this->assertSame(Perfil::ChefeNaipe, $usuario->perfil);
+        $vinculo = $this->vinculo($usuario);
+        $this->assertSame('Chefe de naipe', $vinculo->perfil->nome);
         $this->assertSame('João', $usuario->name);
-        $this->assertSame($coralista->id, $usuario->coralista_id);
-        $this->assertSame($naipe->id, $usuario->naipeLideradoId());
+        $this->assertSame($coralista->id, $vinculo->coralista_id);
+        $this->assertSame($naipe->id, $usuario->naipeRestrito());
     }
 
     public function test_so_lider_recebe_acesso_pela_ficha_e_so_pelo_admin(): void
@@ -131,12 +132,12 @@ class LiderancaNaipeTest extends TestCase
         $naipe = Naipe::factory()->create(['nome' => 'Tenores']);
         $chefe = User::factory()->chefeDe($naipe)->create(['email' => 'chefe@teste.local']);
 
-        $this->actingAs(User::factory()->admin()->create())->get(route('coralistas.show', $chefe->coralista_id))
+        $this->actingAs(User::factory()->admin()->create())->get(route('coralistas.show', $this->vinculo($chefe)->coralista_id))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('coralista.lidera', 'Tenores')
                 ->where('acesso.usuario.email', 'chefe@teste.local'));
 
-        $this->actingAs($this->regente())->get(route('coralistas.show', $chefe->coralista_id))
+        $this->actingAs($this->regente())->get(route('coralistas.show', $this->vinculo($chefe)->coralista_id))
             ->assertInertia(fn (Assert $page) => $page->where('acesso', null));
     }
 }

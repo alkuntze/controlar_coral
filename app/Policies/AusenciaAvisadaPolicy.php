@@ -5,22 +5,21 @@ namespace App\Policies;
 use App\Models\AusenciaAvisada;
 use App\Models\User;
 
-/** Regente e secretária lançam ausências de todos; chefe de naipe, só do próprio naipe. */
+/** Ausências avisadas. Perfil restrito a um naipe só lança e exclui no próprio naipe (recorte também no controller). */
 class AusenciaAvisadaPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->gerenciaCoral() || ($user->isChefeNaipe() && $user->lideraNaipe());
+        return $user->pode('ausencias.ver');
     }
 
     public function create(User $user): bool
     {
-        return $this->viewAny($user);
+        return $user->pode('ausencias.lancar');
     }
 
     public function delete(User $user, AusenciaAvisada $ausencia): bool
     {
-        return $user->gerenciaCoral()
-            || ($user->isChefeNaipe() && $user->naipeLideradoId() === $ausencia->coralista->naipe_id);
+        return $user->pode('ausencias.excluir') && $user->alcancaNaipe($ausencia->coralista->naipe_id);
     }
 }

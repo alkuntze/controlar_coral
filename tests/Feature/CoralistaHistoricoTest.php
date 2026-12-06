@@ -71,7 +71,8 @@ class CoralistaHistoricoTest extends TestCase
     public function test_anonimizar_apaga_dados_pessoais_e_mantem_o_registro(): void
     {
         $coralista = Coralista::factory()->create();
-        $usuario = User::factory()->create(['coralista_id' => $coralista->id]);
+        $usuario = User::factory()->create();
+        $this->vinculo($usuario)->update(['coralista_id' => $coralista->id]);
 
         $coralista->anonimizar();
 
@@ -82,7 +83,7 @@ class CoralistaHistoricoTest extends TestCase
         $this->assertNull($coralista->data_nascimento);
         $this->assertStringStartsWith('Coralista removido', $coralista->nome);
         $this->assertSame(SituacaoCoralista::Desligado, $coralista->situacao);
-        $this->assertNull($usuario->fresh()->coralista_id);
+        $this->assertNull($this->vinculo($usuario)->coralista_id);
     }
 
     public function test_aniversariantes_do_mes(): void

@@ -10,7 +10,6 @@ use App\Models\Obra;
 use App\Models\ObraArquivo;
 use App\Models\Ocasiao;
 use App\Models\User;
-use Database\Seeders\OcasiaoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -25,7 +24,7 @@ class RepertorioTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        $this->seed(OcasiaoSeeder::class);
+        $this->coral->criarOcasioesPadrao();
     }
 
     private function secretaria(): User

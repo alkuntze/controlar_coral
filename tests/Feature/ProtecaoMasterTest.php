@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Perfil;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
@@ -16,12 +15,6 @@ class ProtecaoMasterTest extends TestCase
     private function master(): User
     {
         return User::factory()->admin()->create(['master' => true]);
-    }
-
-    public function test_master_nao_pode_ser_rebaixado(): void
-    {
-        $this->expectException(AuthorizationException::class);
-        $this->master()->update(['perfil' => Perfil::Regente]);
     }
 
     public function test_master_nao_pode_ser_desativado(): void
@@ -56,13 +49,5 @@ class ProtecaoMasterTest extends TestCase
 
         $this->expectException(QueryException::class);
         User::factory()->admin()->create(['master' => true]);
-    }
-
-    public function test_outro_admin_pode_ser_rebaixado(): void
-    {
-        $admin = User::factory()->admin()->create();
-        $admin->update(['perfil' => Perfil::Regente]);
-
-        $this->assertSame(Perfil::Regente, $admin->fresh()->perfil);
     }
 }

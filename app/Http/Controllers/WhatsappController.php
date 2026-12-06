@@ -8,13 +8,13 @@ use App\Models\Coralista;
 use App\Models\Envio;
 use App\Models\GrupoWhatsapp;
 use App\Support\Auditoria\Auditoria;
+use App\Support\CoralAtual;
 use App\Support\Paginacao;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -57,7 +57,7 @@ class WhatsappController extends Controller
         Gate::authorize('enviar', GrupoWhatsapp::class);
 
         $dados = $request->validate([
-            'grupo_whatsapp_id' => ['required', Rule::exists('grupos_whatsapp', 'id')->where('ativo', true)],
+            'grupo_whatsapp_id' => ['required', CoralAtual::existe('grupos_whatsapp')->where('ativo', true)],
             'texto' => ['required', 'string', 'max:5000'],
             'referencia' => ['nullable', 'string', 'max:40'],
         ], ['grupo_whatsapp_id.required' => 'Escolha o grupo.'], ['grupo_whatsapp_id' => 'grupo', 'texto' => 'mensagem']);

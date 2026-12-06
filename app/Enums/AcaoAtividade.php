@@ -10,6 +10,7 @@ enum AcaoAtividade: string
     case Excluiu = 'excluiu';
     case Entrou = 'entrou';
     case Saiu = 'saiu';
+    case EntrouNoCoral = 'entrou_no_coral';
     case LoginFalhou = 'login_falhou';
     case LoginBloqueado = 'login_bloqueado';
     case SenhaRedefinida = 'senha_redefinida';
@@ -27,6 +28,7 @@ enum AcaoAtividade: string
             self::Excluiu => 'Excluiu',
             self::Entrou => 'Entrou no sistema',
             self::Saiu => 'Saiu do sistema',
+            self::EntrouNoCoral => 'Entrou no coral',
             self::LoginFalhou => 'Login recusado',
             self::LoginBloqueado => 'Login bloqueado',
             self::SenhaRedefinida => 'Redefiniu a senha',

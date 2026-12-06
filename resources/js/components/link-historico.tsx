@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { usePermissoes } from '@/hooks/use-permissoes';
 import { index } from '@/routes/atividades';
 
-/** Botão "Histórico": abre o log do sistema filtrado neste registro. Só o administrador vê. */
+/** Botão "Histórico": abre o log do sistema filtrado neste registro. Só quem vê o log. */
 export default function LinkHistorico({
     tipo,
     id,
@@ -13,9 +13,9 @@ export default function LinkHistorico({
     tipo: string;
     id: number;
 }) {
-    const { admin } = usePermissoes();
+    const { veLog } = usePermissoes();
 
-    if (!admin) {
+    if (!veLog) {
         return null;
     }
 

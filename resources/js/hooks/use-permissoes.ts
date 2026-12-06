@@ -1,28 +1,30 @@
 import { usePage } from '@inertiajs/react';
 
-/** Atalhos de perfil para esconder/mostrar ações. O backend sempre valida de novo. */
+/**
+ * Permissões do usuário no coral atual, para esconder/mostrar menus e ações.
+ * Vêm do perfil de acesso (App\Support\Acesso\Permissoes). O backend sempre valida de novo.
+ */
 export function usePermissoes() {
-    const { user, naipeLiderado } = usePage().props.auth;
+    const { permissoes, administraCoral, administradorGeral } =
+        usePage().props.auth;
 
-    const admin = user.perfil === 'admin';
-    const regente = user.perfil === 'regente';
-    const secretaria = user.perfil === 'secretaria';
-    // Chefe de naipe só acessa enquanto o coralista dele lidera um naipe.
-    const chefeNaipe = user.perfil === 'chefe_naipe' && naipeLiderado !== null;
+    const pode = (chave: string) => permissoes.includes(chave);
 
     return {
-        admin,
-        regente,
-        secretaria,
-        chefeNaipe,
-        gerenciaUsuarios: admin,
-        gerenciaCoralistas: admin || regente || secretaria,
-        veCoralistas: admin || regente || secretaria || chefeNaipe,
-        gerenciaEnsaios: admin || regente || secretaria,
-        veEnsaios: admin || regente || secretaria || chefeNaipe,
-        enviaWhatsapp: admin || regente || secretaria,
-        veRepertorio: admin || regente || secretaria || chefeNaipe,
-        veEventos: admin || regente || secretaria || chefeNaipe,
-        veAvisos: admin || regente || secretaria || chefeNaipe,
+        pode,
+        admin: administraCoral,
+        administradorGeral,
+        gerenciaUsuarios: pode('usuarios.gerenciar'),
+        gerenciaPerfis: pode('usuarios.perfis'),
+        veLog: pode('log.ver'),
+        veCoralistas: pode('coralistas.ver'),
+        veNaipes: pode('naipes.ver'),
+        veEnsaios: pode('ensaios.ver'),
+        veAusencias: pode('ausencias.ver'),
+        veFrequencia: pode('frequencia.ver'),
+        veRepertorio: pode('repertorio.ver'),
+        veEventos: pode('eventos.ver'),
+        veAvisos: pode('avisos.ver'),
+        enviaWhatsapp: pode('whatsapp.enviar'),
     };
 }

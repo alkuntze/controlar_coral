@@ -7,6 +7,7 @@ use App\Models\Naipe;
 use App\Models\Obra;
 use App\Models\ObraArquivo;
 use App\Models\Subnaipe;
+use App\Support\CoralAtual;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -28,7 +29,7 @@ class ObraArquivoController extends Controller
 
         $dados = $request->validate([
             'tipo' => ['required', Rule::enum(TipoArquivo::class)],
-            'naipe_id' => ['nullable', 'exists:naipes,id'],
+            'naipe_id' => ['nullable', CoralAtual::existe('naipes')],
             'subnaipe_id' => ['nullable', Rule::exists('subnaipes', 'id')->where('naipe_id', $request->input('naipe_id'))],
             'titulo' => ['nullable', 'string', 'max:120'],
             'arquivo' => ['required', 'file', 'max:'.self::LIMITE_KB, 'mimes:'.implode(',', $tipo->extensoes())],
@@ -49,7 +50,7 @@ class ObraArquivoController extends Controller
             'naipe_id' => $naipe?->id,
             'subnaipe_id' => $subnaipe?->id,
             'titulo' => $dados['titulo'] ?? $this->tituloPadrao($tipo, $naipe, $subnaipe),
-            'path' => $arquivo->store("obras/{$obra->id}", 'local'),
+            'path' => $arquivo->store("corais/{$obra->coral_id}/obras/{$obra->id}", 'local'),
             'mime' => $arquivo->getMimeType() ?? 'application/octet-stream',
             'tamanho' => $arquivo->getSize(),
         ]);

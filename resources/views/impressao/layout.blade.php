@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>{{ $titulo }} – {{ config('app.name') }}</title>
+    <title>{{ $titulo }} – {{ \App\Support\CoralAtual::coral()?->nome ?? config('app.name') }}</title>
     <style>
         @page { size: A4; margin: 14mm 12mm; }
         * { box-sizing: border-box; }
@@ -38,7 +38,7 @@
     </div>
     <main>
         <header>
-            <div class="coral">{{ config('app.name') }}</div>
+            <div class="coral">{{ \App\Support\CoralAtual::coral()?->nome ?? config('app.name') }}</div>
             <h1>{{ $titulo }}</h1>
             @isset($subtitulo)<div class="sub">{{ $subtitulo }}</div>@endisset
         </header>

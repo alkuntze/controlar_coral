@@ -174,8 +174,10 @@ docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_coral php-community-
    ```bash
    php artisan db:seed --force
    ```
-3. O comando cria os 4 naipes, as ocasiões litúrgicas e o administrador master.
+3. O comando cria o administrador geral (master).
    - Se `ADMIN_PASSWORD` ficou vazio, a senha aparece **uma única vez** aqui. Anote antes de fechar o console.
+4. Entre no sistema com ele e cadastre o coral em **Corais → Novo coral**. O coral nasce com os 4 naipes,
+   as ocasiões litúrgicas e os perfis de acesso padrão.
 
 - [ ] Seed concluído sem erro.
 

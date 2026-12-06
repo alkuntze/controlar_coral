@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\SituacaoCoralista;
 use App\Models\Concerns\Auditavel;
+use App\Models\Concerns\PertenceAoCoral;
 use App\Support\Miniatura;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 
 class Coralista extends Model
 {
-    use Auditavel, HasFactory;
+    use Auditavel, HasFactory, PertenceAoCoral;
 
     protected $table = 'coralistas';
 
@@ -93,9 +94,10 @@ class Coralista extends Model
         return $this->hasMany(ObraSolista::class);
     }
 
-    public function usuario(): HasOne
+    /** Acesso ao sistema ligado a este coralista (líder de naipe, por exemplo). */
+    public function vinculo(): HasOne
     {
-        return $this->hasOne(User::class);
+        return $this->hasOne(Vinculo::class);
     }
 
     public function scopeAtivos(Builder $query): Builder
@@ -238,7 +240,7 @@ class Coralista extends Model
                 'anonimizado_em' => now(),
             ])->save();
 
-            $this->usuario()->update(['coralista_id' => null]);
+            $this->vinculo()->update(['coralista_id' => null]);
         });
     }
 
@@ -268,7 +270,7 @@ class Coralista extends Model
     {
         return $query
             ->naoAnonimizados()
-            ->when($user->isChefeNaipe(), fn ($q) => $q->where('naipe_id', $user->naipeLideradoId()))
+            ->when($user->restritoAoNaipe(), fn ($q) => $q->where('naipe_id', $user->naipeRestrito()))
             ->when($filtros['naipe'] ?? null, fn ($q, $naipe) => $q->where('naipe_id', $naipe))
             ->when($filtros['situacao'] ?? null, fn ($q, $situacao) => $q->where('situacao', $situacao))
             ->when(($filtros['solista'] ?? '') === '1', fn ($q) => $q->where('solista', true))

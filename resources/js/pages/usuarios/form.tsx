@@ -19,23 +19,28 @@ type Usuario = {
     id: number;
     name: string;
     email: string;
-    perfil: string;
+    perfil_id: number;
     coralista_id: number | null;
     ativo: boolean;
     master: boolean;
+    /** Nome, e-mail e senha só se mudam aqui se a conta é só deste coral. */
+    editaConta: boolean;
 };
 
 type Props = {
     usuario?: Usuario;
-    perfis: Opcao[];
+    perfis: (Opcao & { so_proprio_naipe: boolean })[];
     coralistas: { id: number; nome: string }[];
 };
 
 export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
     const editando = usuario !== undefined;
     const titulo = editando ? `Editar ${usuario.name}` : 'Novo usuário';
-    const [perfil, setPerfil] = useState(usuario?.perfil ?? 'regente');
-    const master = usuario?.master ?? false;
+    const [perfilId, setPerfilId] = useState(String(usuario?.perfil_id ?? ''));
+    const restrito =
+        perfis.find((p) => String(p.value) === perfilId)?.so_proprio_naipe ??
+        false;
+    const editaConta = usuario?.editaConta ?? true;
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Usuários', href: index() },
@@ -50,9 +55,9 @@ export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
                 <Heading
                     title={titulo}
                     description={
-                        master
-                            ? 'Administrador master: o perfil e a situação não podem ser alterados.'
-                            : undefined
+                        editando
+                            ? 'Perfil, coralista e situação valem só neste coral.'
+                            : 'Se o e-mail já tem conta (de outro coral), a pessoa entra neste coral com a mesma senha: nome e senha podem ficar em branco.'
                     }
                 />
 
@@ -74,7 +79,8 @@ export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
                                     id="name"
                                     name="name"
                                     defaultValue={usuario?.name}
-                                    required
+                                    required={editando && editaConta}
+                                    disabled={!editaConta}
                                 />
                                 <InputError message={errors.name} />
                             </div>
@@ -87,47 +93,48 @@ export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
                                     type="email"
                                     defaultValue={usuario?.email}
                                     required
+                                    disabled={!editaConta}
                                 />
                                 <InputError message={errors.email} />
                             </div>
 
+                            {!editaConta && (
+                                <p className="-mt-3 text-sm text-muted-foreground">
+                                    Esta conta também é usada em outro coral:
+                                    nome, e-mail e senha só a própria pessoa
+                                    muda, em Configurações.
+                                </p>
+                            )}
+
                             <div className="grid gap-2">
-                                <Label htmlFor="perfil">Perfil</Label>
+                                <Label htmlFor="perfil_id">Perfil</Label>
                                 <NativeSelect
-                                    id="perfil"
-                                    name="perfil"
+                                    id="perfil_id"
+                                    name="perfil_id"
                                     required
+                                    vazio="Escolha o perfil"
                                     opcoes={perfis}
-                                    value={perfil}
-                                    onChange={(e) => setPerfil(e.target.value)}
-                                    disabled={master}
+                                    value={perfilId}
+                                    onChange={(e) =>
+                                        setPerfilId(e.target.value)
+                                    }
                                 />
-                                {master && (
-                                    <input
-                                        type="hidden"
-                                        name="perfil"
-                                        value="admin"
-                                    />
-                                )}
-                                <InputError message={errors.perfil} />
+                                <InputError message={errors.perfil_id} />
                             </div>
 
-                            {!editando && (
+                            {restrito && (
                                 <p className="-mt-3 text-sm text-muted-foreground">
-                                    Líder de naipe não é cadastrado aqui: defina
-                                    o líder na tela Naipes e dê o acesso pela
-                                    ficha do coralista.
-                                </p>
-                            )}
-                            {perfil === 'chefe_naipe' && (
-                                <p className="-mt-3 text-sm text-muted-foreground">
-                                    O naipe vem da liderança do coralista ligado
-                                    abaixo (tela Naipes).
+                                    Este perfil vale só para o naipe que o
+                                    coralista ligado abaixo lidera (tela
+                                    Naipes).
                                 </p>
                             )}
 
                             <div className="grid gap-2">
-                                <Label htmlFor="coralista_id">
+                                <Label
+                                    htmlFor="coralista_id"
+                                    data-obrigatorio={restrito || undefined}
+                                >
                                     Também é coralista?
                                 </Label>
                                 <NativeSelect
@@ -149,50 +156,48 @@ export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
                                     name="ativo"
                                     value="1"
                                     defaultChecked={usuario?.ativo ?? true}
-                                    disabled={master}
                                 />
-                                {master && (
-                                    <input
-                                        type="hidden"
-                                        name="ativo"
-                                        value="1"
-                                    />
-                                )}
                                 <Label htmlFor="ativo">
-                                    Ativo (pode entrar no sistema)
+                                    Ativo (pode entrar neste coral)
                                 </Label>
                                 <InputError message={errors.ativo} />
                             </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">
-                                    {editando
-                                        ? 'Nova senha (deixe em branco para manter)'
-                                        : 'Senha'}
-                                </Label>
-                                <PasswordInput
-                                    id="password"
-                                    name="password"
-                                    autoComplete="new-password"
-                                    required={!editando}
-                                />
-                                <InputError message={errors.password} />
-                            </div>
+                            {editaConta && (
+                                <>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="password">
+                                            {editando
+                                                ? 'Nova senha (deixe em branco para manter)'
+                                                : 'Senha'}
+                                        </Label>
+                                        <PasswordInput
+                                            id="password"
+                                            name="password"
+                                            autoComplete="new-password"
+                                            required={false}
+                                        />
+                                        <InputError message={errors.password} />
+                                    </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Confirmar senha
-                                </Label>
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    name="password_confirmation"
-                                    autoComplete="new-password"
-                                    required={!editando}
-                                />
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="password_confirmation">
+                                            Confirmar senha
+                                        </Label>
+                                        <PasswordInput
+                                            id="password_confirmation"
+                                            name="password_confirmation"
+                                            autoComplete="new-password"
+                                            required={false}
+                                        />
+                                        <InputError
+                                            message={
+                                                errors.password_confirmation
+                                            }
+                                        />
+                                    </div>
+                                </>
+                            )}
 
                             <div className="flex gap-3">
                                 <Button disabled={processing}>Salvar</Button>

@@ -30,13 +30,13 @@ class PainelController extends Controller
         if (! $user->can('viewAny', Ensaio::class)) {
             return Inertia::render('dashboard', [
                 'vazio' => true,
-                'mensagem' => $user->isChefeNaipe()
+                'mensagem' => $user->restritoAoNaipe()
                     ? 'Você não lidera nenhum naipe no momento. Fale com o regente.'
                     : 'Nada para mostrar no seu perfil.',
             ]);
         }
 
-        $naipeId = $user->isChefeNaipe() ? $user->naipeLideradoId() : null;
+        $naipeId = $user->restritoAoNaipe() ? $user->naipeRestrito() : null;
         $ultimos = Frequencia::ultimosEnsaios(self::ENSAIOS_RECENTES);
         $naipes = Naipe::orderBy('ordem')->get(['id', 'nome', 'sigla', 'ordem'])->keyBy('id');
         $proximos = Ensaio::validos()->proximos()->limit(4)->get();
@@ -79,7 +79,8 @@ class PainelController extends Controller
                     'hora_inicio' => Ensaio::hora($e->hora_inicio),
                     'pendentes' => $e->pendentes,
                 ]),
-            'ausenciasProximo' => $proximo
+            // Null: o perfil não vê ausências (o cartão some).
+            'ausenciasProximo' => ! $user->pode('ausencias.ver') ? null : ($proximo
                 ? AusenciaAvisada::query()
                     ->with('coralista.naipe:id,sigla')
                     ->cobrindo($proximo->data)
@@ -93,7 +94,7 @@ class PainelController extends Controller
                     ])
                     ->sortBy('nome')
                     ->values()
-                : [],
+                : []),
             'presencaNaipes' => Frequencia::porNaipe(null, null, $naipeId, $ultimos)
                 ->map(fn (array $l) => [...$l, 'naipe' => $naipes[$l['naipe_id']]->nome ?? '—', 'ordem' => $naipes[$l['naipe_id']]->ordem ?? 99])
                 ->sortBy('ordem')

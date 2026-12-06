@@ -4,7 +4,9 @@ namespace App\Support\Auditoria;
 
 use App\Enums\AcaoAtividade;
 use App\Models\Atividade;
+use App\Models\Coral;
 use App\Models\User;
+use App\Support\CoralAtual;
 use BackedEnum;
 use DateTimeInterface;
 use Illuminate\Contracts\Support\Arrayable;
@@ -151,6 +153,7 @@ class Auditoria
         }
 
         $atividade = Atividade::create([
+            'coral_id' => self::coralDoRegistro($alvo),
             'user_id' => $usuario?->id,
             'usuario_nome' => $usuario?->name,
             'acao' => $acao,
@@ -168,6 +171,19 @@ class Auditoria
         }
 
         return $atividade;
+    }
+
+    /**
+     * Coral do registro no log: o do próprio registro, se ele tem coral; senão o coral atual.
+     * Ações sobre corais e de login ficam sem coral (só o administrador geral vê).
+     */
+    private static function coralDoRegistro(?Model $alvo): ?int
+    {
+        if ($alvo instanceof Coral || $alvo instanceof User && CoralAtual::id() === null) {
+            return null;
+        }
+
+        return $alvo?->getAttribute('coral_id') ?? CoralAtual::id();
     }
 
     public static function descrever(Model $model): string

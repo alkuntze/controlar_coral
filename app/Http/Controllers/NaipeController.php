@@ -7,6 +7,7 @@ use App\Models\Coralista;
 use App\Models\CoralistaNaipe;
 use App\Models\Naipe;
 use App\Models\Subnaipe;
+use App\Support\CoralAtual;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -55,7 +56,7 @@ class NaipeController extends Controller
         Gate::authorize('update', Naipe::class);
 
         $dados = $request->validate([
-            'coralista_id' => ['nullable', 'integer', Rule::exists('coralistas', 'id')
+            'coralista_id' => ['nullable', 'integer', CoralAtual::existe('coralistas')
                 ->where('naipe_id', $naipe->id)
                 ->whereNull('anonimizado_em')
                 ->whereNot('situacao', SituacaoCoralista::Desligado->value)],

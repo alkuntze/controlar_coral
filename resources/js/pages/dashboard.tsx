@@ -30,12 +30,15 @@ type Props =
               hora_inicio: string;
               pendentes: number;
           }[];
-          ausenciasProximo: {
-              id: number;
-              nome: string;
-              naipe: string;
-              motivo: string | null;
-          }[];
+          /** Null quando o perfil não vê ausências. */
+          ausenciasProximo:
+              | {
+                    id: number;
+                    nome: string;
+                    naipe: string;
+                    motivo: string | null;
+                }[]
+              | null;
           presencaNaipes: {
               naipe_id: number;
               naipe: string;
@@ -184,28 +187,30 @@ export default function Dashboard(props: Props) {
                     )}
                 </Bloco>
 
-                <Bloco
-                    titulo="Ausências avisadas no próximo ensaio"
-                    icone={UserX}
-                >
-                    {ausenciasProximo.length === 0 ? (
-                        <Vazio>Ninguém avisou que vai faltar.</Vazio>
-                    ) : (
-                        <ul className="space-y-1 text-sm">
-                            {ausenciasProximo.map((a) => (
-                                <li key={a.id}>
-                                    <span className="font-medium">
-                                        {a.nome}
-                                    </span>{' '}
-                                    <span className="text-muted-foreground">
-                                        {a.naipe}
-                                        {a.motivo && ` · ${a.motivo}`}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </Bloco>
+                {ausenciasProximo !== null && (
+                    <Bloco
+                        titulo="Ausências avisadas no próximo ensaio"
+                        icone={UserX}
+                    >
+                        {ausenciasProximo.length === 0 ? (
+                            <Vazio>Ninguém avisou que vai faltar.</Vazio>
+                        ) : (
+                            <ul className="space-y-1 text-sm">
+                                {ausenciasProximo.map((a) => (
+                                    <li key={a.id}>
+                                        <span className="font-medium">
+                                            {a.nome}
+                                        </span>{' '}
+                                        <span className="text-muted-foreground">
+                                            {a.naipe}
+                                            {a.motivo && ` · ${a.motivo}`}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </Bloco>
+                )}
 
                 <Bloco titulo={`Presença ${ultimos}`} icone={Users}>
                     {presencaNaipes.length === 0 ? (

@@ -20,7 +20,7 @@ class FrequenciaController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        Gate::authorize('viewAny', Ensaio::class);
+        Gate::authorize('verFrequencia');
 
         $user = $request->user();
         [$de, $ate, $naipeId] = self::periodo($request);
@@ -35,7 +35,7 @@ class FrequenciaController extends Controller
             ],
             ...$relatorio,
             'porCoralista' => Paginacao::colecao($relatorio['porCoralista'], $request),
-            'naipes' => $user->isChefeNaipe() ? [] : $naipes->map(fn (Naipe $n) => ['value' => $n->id, 'label' => $n->nome]),
+            'naipes' => $user->restritoAoNaipe() ? [] : $naipes->map(fn (Naipe $n) => ['value' => $n->id, 'label' => $n->nome]),
         ]);
     }
 
@@ -51,7 +51,7 @@ class FrequenciaController extends Controller
         return [
             self::data($request->query('de')) ?? today()->subMonths(3),
             self::data($request->query('ate')) ?? today(),
-            $user->isChefeNaipe() ? $user->naipeLideradoId() : ($request->integer('naipe') ?: null),
+            $user->restritoAoNaipe() ? $user->naipeRestrito() : ($request->integer('naipe') ?: null),
         ];
     }
 

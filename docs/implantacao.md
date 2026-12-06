@@ -66,13 +66,16 @@ No serviço `coral`, abra o **Console** e rode:
 php artisan db:seed --force
 ```
 
-O comando cria os 4 naipes, as ocasiões litúrgicas e o administrador master. Se `ADMIN_PASSWORD` ficou vazio, a senha aparece **uma única vez** no console: anote.
+O comando cria o administrador geral (master). Se `ADMIN_PASSWORD` ficou vazio, a senha aparece **uma única vez** no console: anote.
+
+Depois, entre com ele e cadastre o coral em **Corais → Novo coral**, com o e-mail do administrador do coral.
+O coral nasce com os 4 naipes, as ocasiões litúrgicas e os perfis de acesso padrão.
 
 Ele pode ser rodado de novo sem risco: não duplica dados nem troca a senha do administrador.
 
 Depois, entre em `https://coral.allkbyte.com.br` e confira:
 
-- o login com o administrador;
+- o login com o administrador e o cadastro do coral;
 - o cadastro de uma obra com um PDF, o link público aberto numa aba anônima e a exclusão da obra;
 - `https://coral.allkbyte.com.br/up`, que deve responder 200 (serve de health check).
 
@@ -82,6 +85,34 @@ Depois, entre em `https://coral.allkbyte.com.br` e confira:
 2. No EasyPanel, clique em **Deploy**. Para publicar sozinho a cada push, ative o **Auto Deploy** do serviço.
 
 As migrations novas rodam no boot. Os arquivos do volume e o banco não são afetados.
+
+### Atualização para vários corais (uma vez, com dados em produção)
+
+O deploy que trouxe vários corais e os perfis de acesso migra os dados existentes: tudo vai para o **coral 1**
+(com o nome de `APP_NAME`, que dá para mudar depois em **Corais**) e cada usuário ganha o perfil equivalente ao que tinha.
+A migration confere as contagens e desfaz tudo se algo não bater. Mesmo assim, siga o roteiro:
+
+**Antes, no computador (ensaio):**
+
+1. Baixe uma cópia do banco de produção (`pg_dump -Fc`) e restaure numa base local.
+2. Aponte o `.env` local para essa base e rode `php artisan migrate`.
+3. Rode `php artisan coral:conferir-migracao`: mostra as contagens por coral e sai com erro se houver registro sem coral,
+   usuário sem coral ou coral sem administrador.
+4. Entre no sistema com os usuários reais e confira o que cada perfil vê.
+
+**Em produção:**
+
+1. Desligue o **Auto Deploy** do serviço `coral`, para o deploy acontecer só quando você clicar.
+2. Faça o backup do banco (`pg_dump -Fc`, no console do serviço do Postgres) e do volume `storage` (ver [Backup](#6-backup)).
+3. `git push origin main` e clique em **Deploy**. As migrations rodam no boot.
+4. No console do `coral`, rode `php artisan coral:conferir-migracao` e confira que termina com "Tudo certo".
+5. Entre como administrador e confira usuários, coralistas e agenda. Em **Corais**, ajuste o nome, a igreja e a cidade do coral 1.
+6. Religue o Auto Deploy, se usava.
+
+**Se algo der errado:** restaure o dump (`pg_restore --clean`) e, no EasyPanel, faça o deploy do commit anterior.
+
+As colunas antigas `users.perfil` e `users.coralista_id` continuam no banco, sem uso. Elas saem numa migration
+de um deploy seguinte, depois desta conferência.
 
 ## 6. Backup
 

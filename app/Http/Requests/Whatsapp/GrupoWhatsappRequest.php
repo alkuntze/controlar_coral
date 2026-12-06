@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Whatsapp;
 
 use App\Models\GrupoWhatsapp;
+use App\Support\CoralAtual;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +29,7 @@ class GrupoWhatsappRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nome' => ['required', 'string', 'max:80', Rule::unique('grupos_whatsapp')->ignore($this->route('grupo'))],
+            'nome' => ['required', 'string', 'max:80', Rule::unique('grupos_whatsapp')->where('coral_id', CoralAtual::exigirId())->ignore($this->route('grupo'))],
             'descricao' => ['nullable', 'string', 'max:255'],
             'link_convite' => ['required', 'string', 'max:255', 'regex:#^https://chat\.whatsapp\.com/[A-Za-z0-9]{10,}/?(\?.*)?$#'],
             'ativo' => ['boolean'],

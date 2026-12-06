@@ -3,8 +3,8 @@
 namespace App\Http\Requests\Avisos;
 
 use App\Models\Aviso;
+use App\Support\CoralAtual;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class AvisoRequest extends FormRequest
 {
@@ -20,7 +20,7 @@ class AvisoRequest extends FormRequest
     /** O líder de naipe só escreve para o próprio naipe: o público é fixado aqui. */
     protected function prepareForValidation(): void
     {
-        $naipe = $this->user()->isChefeNaipe() ? $this->user()->naipeLideradoId() : null;
+        $naipe = $this->user()->restritoAoNaipe() ? $this->user()->naipeRestrito() : null;
 
         if ($naipe !== null) {
             $this->merge(['para_todos' => '0', 'naipes' => [$naipe]]);
@@ -34,7 +34,7 @@ class AvisoRequest extends FormRequest
             'corpo' => ['required', 'string', 'max:5000'],
             'para_todos' => ['required', 'boolean'],
             'naipes' => ['exclude_if:para_todos,1', 'exclude_if:para_todos,true', 'required', 'array', 'min:1'],
-            'naipes.*' => ['integer', Rule::exists('naipes', 'id')],
+            'naipes.*' => ['integer', CoralAtual::existe('naipes')],
         ];
     }
 

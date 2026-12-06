@@ -6,37 +6,34 @@ use App\Models\Aviso;
 use App\Models\User;
 
 /**
- * Regente e secretária mandam avisos para todos ou para alguns naipes.
- * O líder de naipe vê os avisos que chegam ao naipe dele e cria avisos só para o próprio naipe.
+ * Avisos. Quem cadastra edita os próprios; "editar" libera os avisos de todos.
+ * Perfil restrito a um naipe vê os avisos que chegam ao naipe dele.
  */
 class AvisoPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->gerenciaCoral() || ($user->isChefeNaipe() && $user->lideraNaipe());
+        return $user->pode('avisos.ver');
     }
 
     public function view(User $user, Aviso $aviso): bool
     {
-        if ($user->gerenciaCoral()) {
-            return true;
+        if (! $user->pode('avisos.ver')) {
+            return false;
         }
 
-        $naipe = $user->naipeLideradoId();
-
-        return $user->isChefeNaipe() && $naipe !== null && $aviso->chegaAoNaipe($naipe);
+        return ! $user->restritoAoNaipe() || $aviso->chegaAoNaipe((int) $user->naipeRestrito());
     }
 
     public function create(User $user): bool
     {
-        return $this->viewAny($user);
+        return $user->pode('avisos.cadastrar');
     }
 
-    /** O líder só mexe nos avisos que ele mesmo escreveu. */
     public function update(User $user, Aviso $aviso): bool
     {
-        return $user->gerenciaCoral()
-            || ($user->isChefeNaipe() && $user->lideraNaipe() && $aviso->user_id === $user->id);
+        return $user->pode('avisos.editar')
+            || ($user->pode('avisos.cadastrar') && $aviso->user_id === $user->id);
     }
 
     public function delete(User $user, Aviso $aviso): bool
@@ -46,6 +43,7 @@ class AvisoPolicy
 
     public function enviarEmail(User $user, Aviso $aviso): bool
     {
-        return $this->update($user, $aviso);
+        return $this->update($user, $aviso)
+            && ($user->pode('avisos.email') || $aviso->user_id === $user->id);
     }
 }

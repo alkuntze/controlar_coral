@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Canal;
+use App\Models\Concerns\PertenceAoCoral;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  */
 class Envio extends Model
 {
+    use PertenceAoCoral;
+
     protected $table = 'envios';
 
     protected $fillable = ['canal', 'grupo_whatsapp_id', 'coralista_id', 'texto', 'user_id'];

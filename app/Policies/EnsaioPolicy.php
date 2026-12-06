@@ -5,15 +5,12 @@ namespace App\Policies;
 use App\Models\Ensaio;
 use App\Models\User;
 
-/**
- * Regente e secretária cadastram a agenda; chefe de naipe consulta e faz a chamada do próprio naipe
- * (o recorte por naipe é feito no controller). O administrador passa pelo Gate::before.
- */
+/** Ensaios e chamada. Perfil restrito a um naipe faz a chamada só do próprio naipe (recorte no controller). */
 class EnsaioPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->gerenciaCoral() || ($user->isChefeNaipe() && $user->lideraNaipe());
+        return $user->pode('ensaios.ver');
     }
 
     public function view(User $user, Ensaio $ensaio): bool
@@ -23,22 +20,21 @@ class EnsaioPolicy
 
     public function create(User $user): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('ensaios.cadastrar');
     }
 
     public function update(User $user, Ensaio $ensaio): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('ensaios.editar');
     }
 
-    /** Ensaio com chamada não é excluído, só cancelado: senão a frequência muda sem rastro. */
     public function delete(User $user, Ensaio $ensaio): bool
     {
-        return $user->gerenciaCoral() && ! $ensaio->presencas()->exists();
+        return $user->pode('ensaios.excluir') && ! $ensaio->presencas()->exists();
     }
 
     public function chamada(User $user, Ensaio $ensaio): bool
     {
-        return $this->viewAny($user);
+        return $user->pode('ensaios.chamada');
     }
 }

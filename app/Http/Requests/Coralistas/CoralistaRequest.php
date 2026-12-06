@@ -4,6 +4,7 @@ namespace App\Http\Requests\Coralistas;
 
 use App\Enums\SituacaoCoralista;
 use App\Models\Coralista;
+use App\Support\CoralAtual;
 use App\Support\Telefone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -38,7 +39,7 @@ class CoralistaRequest extends FormRequest
             'telefone' => ['nullable', 'string', 'min:12', 'max:15'],
             'data_nascimento' => ['nullable', 'date', 'before:today'],
             'data_entrada' => ['required', 'date'],
-            'naipe_id' => ['required', 'exists:naipes,id'],
+            'naipe_id' => ['required', CoralAtual::existe('naipes')],
             'subnaipe_id' => [
                 'nullable',
                 Rule::exists('subnaipes', 'id')->where('naipe_id', $this->input('naipe_id')),

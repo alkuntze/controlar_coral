@@ -2,6 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Coral;
+use App\Models\User;
+use App\Support\Acesso\Permissoes;
+use App\Support\CoralAtual;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,8 +44,18 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
-                // Naipe que o chefe de naipe lidera (null para os outros perfis ou sem liderança).
-                'naipeLiderado' => fn () => $request->user()?->naipeLideradoId(),
+                // Chaves de permissão no coral atual (App\Support\Acesso\Permissoes). O backend sempre confere de novo.
+                'permissoes' => fn () => $this->permissoes($request->user()),
+                // Naipe que um perfil restrito enxerga (null para os outros perfis ou sem liderança).
+                'naipeRestrito' => fn () => $request->user()?->naipeRestrito(),
+                'restritoAoNaipe' => fn () => (bool) $request->user()?->restritoAoNaipe(),
+                'administraCoral' => fn () => (bool) $request->user()?->administraCoral(),
+                'administradorGeral' => fn () => (bool) $request->user()?->isAdministradorGeral(),
+                'perfil' => fn () => $request->user()?->vinculoAtual()?->perfil->nome
+                    ?? ($request->user()?->isAdministradorGeral() ? 'Administrador geral' : null),
+                'coral' => fn () => CoralAtual::coral()?->only(['id', 'nome']),
+                // Corais em que a pessoa pode entrar (para a troca de coral no menu).
+                'corais' => fn () => $this->corais($request->user()),
             ],
             'flash' => [
                 'sucesso' => fn () => $request->session()->get('sucesso'),
@@ -49,5 +63,31 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /** @return list<string> */
+    private function permissoes(?User $user): array
+    {
+        if (! $user || CoralAtual::id() === null) {
+            return [];
+        }
+
+        return array_values(array_filter(Permissoes::todas(), fn (string $p) => $user->pode($p)));
+    }
+
+    /** @return list<array{id: int, nome: string}> */
+    private function corais(?User $user): array
+    {
+        if (! $user) {
+            return [];
+        }
+
+        $consulta = $user->isAdministradorGeral()
+            ? Coral::query()
+            : Coral::whereIn('id', $user->vinculosAtivos()->select('coral_id'));
+
+        return $consulta->orderBy('nome')->get(['id', 'nome'])
+            ->map(fn (Coral $c) => ['id' => $c->id, 'nome' => $c->nome])
+            ->all();
     }
 }

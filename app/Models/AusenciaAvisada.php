@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditavel;
+use App\Models\Concerns\PertenceAoCoral;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AusenciaAvisada extends Model
 {
-    use Auditavel, HasFactory;
+    use Auditavel, HasFactory, PertenceAoCoral;
 
     protected $table = 'ausencias_avisadas';
 

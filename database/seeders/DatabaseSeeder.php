@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Só o administrador geral. Os corais (com naipes, ocasiões e perfis padrão) ele cria na tela Corais.
      */
     public function run(): void
     {
-        $this->call([NaipeSeeder::class, OcasiaoSeeder::class, AdminSeeder::class]);
+        $this->call([AdminSeeder::class]);
     }
 }

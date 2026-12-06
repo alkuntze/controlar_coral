@@ -58,14 +58,23 @@ class FortifyServiceProvider extends ServiceProvider
                 return null;
             }
 
-            if (! $user->ativo) {
+            // Conta desativada, ou sem nenhum coral ativo em que esteja ativa (o administrador geral sempre entra).
+            $motivo = match (true) {
+                ! $user->ativo => 'Acesso desativado',
+                ! $user->isAdministradorGeral() && ! $user->vinculosAtivos()->exists() => 'Sem acesso a nenhum coral',
+                default => null,
+            };
+
+            if ($motivo) {
                 Auditoria::registrar(AcaoAtividade::LoginFalhou, $user, detalhes: [
                     'E-mail digitado' => $user->email,
-                    'Motivo' => 'Acesso desativado',
+                    'Motivo' => $motivo,
                 ]);
 
                 throw ValidationException::withMessages([
-                    Fortify::username() => 'Seu acesso está desativado. Fale com o administrador do coral.',
+                    Fortify::username() => $motivo === 'Acesso desativado'
+                        ? 'Seu acesso está desativado. Fale com o administrador do coral.'
+                        : 'Você não tem acesso a nenhum coral no momento. Fale com o administrador do coral.',
                 ]);
             }
 

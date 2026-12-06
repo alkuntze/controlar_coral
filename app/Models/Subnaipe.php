@@ -3,13 +3,16 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditavel;
+use App\Models\Concerns\PertenceAoCoralPeloPai;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Subnaipe extends Model
 {
-    use Auditavel, HasFactory;
+    use Auditavel, HasFactory, PertenceAoCoralPeloPai;
+
+    public const RELACAO_DO_CORAL = 'naipe';
 
     protected $table = 'subnaipes';
 

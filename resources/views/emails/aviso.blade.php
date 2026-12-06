@@ -6,5 +6,5 @@ Olá, {{ $nome }}!
 {!! nl2br(e($aviso->corpo)) !!}
 
 Abraço,<br>
-{{ config('app.name') }}
+{{ $aviso->coral?->nome ?? config('app.name') }}
 </x-mail::message>

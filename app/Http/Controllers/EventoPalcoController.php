@@ -72,14 +72,14 @@ class EventoPalcoController extends Controller
                 ->limit(20)
                 ->get()
                 ->map(fn (Evento $e) => ['value' => $e->id, 'label' => "{$e->data->format('d/m/Y')} – {$e->titulo}"]),
-            'podeEditar' => $request->user()->can('update', $evento),
+            'podeEditar' => $request->user()->can('palco', $evento),
             'limites' => ['fileiras' => self::MAX_FILEIRAS, 'colunas' => self::MAX_COLUNAS],
         ]);
     }
 
     public function update(Request $request, Evento $evento): RedirectResponse
     {
-        Gate::authorize('update', $evento);
+        Gate::authorize('palco', $evento);
 
         $dados = $request->validate([
             'fileiras' => ['required', 'integer', 'min:1', 'max:'.self::MAX_FILEIRAS],
@@ -128,7 +128,7 @@ class EventoPalcoController extends Controller
      */
     public function copiar(Request $request, Evento $evento): RedirectResponse
     {
-        Gate::authorize('update', $evento);
+        Gate::authorize('palco', $evento);
 
         $dados = $request->validate(['origem_id' => ['required', 'integer']]);
         $origem = Evento::whereKeyNot($evento->id)->findOrFail($dados['origem_id']);

@@ -26,12 +26,12 @@ class SecretariaTest extends TestCase
     {
         $this->actingAs(User::factory()->admin()->create())
             ->post(route('usuarios.store'), [
-                'name' => 'Marta', 'email' => 'marta@teste.local', 'perfil' => 'secretaria', 'ativo' => '1',
+                'name' => 'Marta', 'email' => 'marta@teste.local', 'perfil_id' => $this->perfil('Secretária')->id, 'ativo' => '1',
                 'password' => 'senha-segura-1', 'password_confirmation' => 'senha-segura-1',
             ])
             ->assertRedirect(route('usuarios.index'));
 
-        $this->assertSame(Perfil::Secretaria, User::where('email', 'marta@teste.local')->sole()->perfil);
+        $this->assertSame('Secretária', $this->vinculo(User::where('email', 'marta@teste.local')->sole())->perfil->nome);
     }
 
     public function test_secretaria_cadastra_e_edita_coralista(): void

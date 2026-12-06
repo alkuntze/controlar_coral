@@ -5,22 +5,22 @@ namespace App\Http\Controllers;
 use App\Models\Evento;
 use App\Models\EventoObra;
 use App\Support\Auditoria\Auditoria;
+use App\Support\CoralAtual;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 
 /** Setlist do evento: a tela manda a lista inteira, na ordem, a cada mudança. */
 class EventoSetlistController extends Controller
 {
     public function update(Request $request, Evento $evento): RedirectResponse
     {
-        Gate::authorize('update', $evento);
+        Gate::authorize('escala', $evento);
 
         $dados = $request->validate([
             'itens' => ['present', 'array', 'max:60'],
-            'itens.*.obra_id' => ['required', 'integer', Rule::exists('obras', 'id')],
+            'itens.*.obra_id' => ['required', 'integer', CoralAtual::existe('obras')],
             'itens.*.observacao' => ['nullable', 'string', 'max:255'],
         ]);
 

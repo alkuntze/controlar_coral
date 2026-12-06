@@ -23,7 +23,7 @@ type Usuario = {
     name: string;
     email: string;
     perfil: string;
-    /** Chefe de naipe: nome do naipe liderado, ou false se não lidera nenhum. */
+    /** Perfil só do próprio naipe: nome do naipe liderado, ou false se não lidera nenhum. */
     naipe: string | false | null;
     coralista: string | null;
     ativo: boolean;
@@ -39,9 +39,9 @@ export default function UsuariosIndex({
 }) {
     const excluir = async (usuario: Usuario) => {
         const ok = await confirmar({
-            titulo: `Excluir o usuário ${usuario.name}?`,
-            texto: 'A pessoa perde o acesso ao sistema. O cadastro de coralista, se houver, continua.',
-            botao: 'Excluir usuário',
+            titulo: `Remover ${usuario.name} deste coral?`,
+            texto: 'A pessoa perde o acesso a este coral. A conta continua valendo nos outros corais, e o cadastro de coralista, se houver, continua.',
+            botao: 'Remover do coral',
             perigo: true,
         });
 
@@ -58,7 +58,7 @@ export default function UsuariosIndex({
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Usuários"
-                        description="Quem acessa o sistema. Líderes de naipe recebem acesso pela ficha do coralista."
+                        description="Quem acessa este coral e com qual perfil. Líderes de naipe também recebem acesso pela ficha do coralista."
                     />
                     <Button asChild>
                         <Link href={create()}>
@@ -129,7 +129,7 @@ export default function UsuariosIndex({
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            aria-label={`Excluir ${usuario.name}`}
+                                            aria-label={`Remover ${usuario.name} do coral`}
                                             onClick={() => excluir(usuario)}
                                         >
                                             <Trash2 />

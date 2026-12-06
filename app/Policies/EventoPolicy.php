@@ -5,15 +5,12 @@ namespace App\Policies;
 use App\Models\Evento;
 use App\Models\User;
 
-/**
- * Regente e secretária montam eventos, setlist, escala e mapa de palco.
- * O líder de naipe consulta e lança as confirmações do próprio naipe (o recorte é feito no controller).
- */
+/** Eventos: dados, setlist e escala, mapa do palco e confirmações (o restrito confirma só o próprio naipe). */
 class EventoPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->gerenciaCoral() || ($user->isChefeNaipe() && $user->lideraNaipe());
+        return $user->pode('eventos.ver');
     }
 
     public function view(User $user, Evento $evento): bool
@@ -23,21 +20,32 @@ class EventoPolicy
 
     public function create(User $user): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('eventos.cadastrar');
     }
 
     public function update(User $user, Evento $evento): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('eventos.editar');
+    }
+
+    /** Setlist e escala. */
+    public function escala(User $user, Evento $evento): bool
+    {
+        return $user->pode('eventos.escala');
+    }
+
+    public function palco(User $user, Evento $evento): bool
+    {
+        return $user->pode('eventos.palco');
     }
 
     public function delete(User $user, Evento $evento): bool
     {
-        return $user->gerenciaCoral();
+        return $user->pode('eventos.excluir');
     }
 
     public function confirmar(User $user, Evento $evento): bool
     {
-        return $this->viewAny($user);
+        return $user->pode('eventos.confirmar');
     }
 }

@@ -19,7 +19,7 @@ Idioma do produto e do código voltado ao usuário: português (pt-BR).
   `docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_coral php-community-web-1 php artisan ...`
   (o mesmo vale para `composer` e `npm`).
 - Site: http://localhost:8090. Front em modo dev: `npm run dev` no container (porta 5173 publicada; `server` configurado em `vite.config.ts`). Sem o dev server, usar `npm run build`.
-- Administrador master: `php artisan db:seed` (AdminSeeder, lê `ADMIN_*` do `.env`). O perfil `admin` passa em qualquer Gate/Policy.
+- Administrador geral (master): `php artisan db:seed` (AdminSeeder, lê `ADMIN_*` do `.env`). Cria corais na tela Corais e entra em qualquer um.
 - `storage/` e `bootstrap/cache/` precisam de escrita pelo grupo `www-data` (o php-fpm roda como www-data).
 - Produção: VPS com EasyPanel, imagem do `Dockerfile` (serversideup/php 8.2, porta 8080, migrations no boot). Roteiro em [docs/implantacao.md](docs/implantacao.md).
   No build do Docker o Vite roda com `WAYFINDER_PRONTO=1` (as rotas vêm da etapa do PHP). Volume obrigatório em `storage/app`.
@@ -36,14 +36,26 @@ Idioma do produto e do código voltado ao usuário: português (pt-BR).
 - Log do sistema: model novo que guarda dados do coral leva o trait `Auditavel` e um alias no morph map;
   operação em massa registra um resumo com `Auditoria` (ver "Log do sistema" em docs/modelo-de-dados.md).
 
+## Vários corais e perfis de acesso (regras do código)
+Detalhes em docs/modelo-de-dados.md ("Corais e isolamento" e "Perfis de acesso").
+- Tabela raiz nova (que não é filha de outra) leva `coral_id` e o model usa o trait `PertenceAoCoral`. Tabela filha não leva `coral_id`.
+- `exists` e consultas por id vindas do request passam pelo coral: `CoralAtual::existe('tabela')`, nunca `exists:tabela,id`. Único por coral: `Rule::unique(...)->where('coral_id', CoralAtual::exigirId())`.
+- Rota autenticada nova fica no grupo com o middleware `coral` (há teste que confere).
+- Autorização sempre por `$user->pode('modulo.acao')` nas policies e gates, nunca pelo nome do perfil. No front, `usePermissoes()`.
+  Recorte "só o próprio naipe": `restritoAoNaipe()`, `naipeRestrito()`, `alcancaNaipe()`.
+- Permissão nova entra no catálogo `App\Support\Acesso\Permissoes` e nos perfis padrão (`PerfisPadrao`).
+- Nome do coral nas telas, e-mails e impressões: `CoralAtual::coral()->nome`, não `config('app.name')`.
+- Testes: a `TestCase` cria o "Coral de Teste" com os perfis padrão (sem naipes nem ocasiões); `User::factory()` cria o vínculo
+  (atributo `perfil` ou `comPerfil('Pastor')`); `noOutroCoral(fn …)` cria dados em outro coral.
+
 ## Contexto do coral
 - 20 a 100 coralistas, 4 naipes (S, C, T, B) com subdivisões (S1/S2 etc.)
-- Uma instalação = um coral (sem multi-tenant por enquanto)
-- **Só regente, secretária e diretoria fazem login.** Coralistas não acessam o sistema na V1; recebem tudo pelo WhatsApp
+- Uma instalação atende vários corais, cada um isolado dos outros. Uma conta pode estar em vários corais, com um perfil em cada
+- **Só regente, secretária, diretoria (e quem o coral cadastrar, como o pastor) fazem login.** Coralistas não acessam o sistema na V1; recebem tudo pelo WhatsApp
 - Não há mensalidade hoje, mas pode haver no futuro: o modelo de dados deve permitir adicionar cobrança depois
 
 ## Escopo da V1
-1. Login e perfis: administrador, regente, secretária, chefe de naipe (líder do naipe, ligado ao coralista)
+1. Login e perfis de acesso configuráveis por coral (padrão: administrador, regente, secretária, chefe de naipe, pastor)
 2. Coralistas: cadastro, naipe/subnaipe com histórico de troca, situação (ativo/afastado/desligado), importação CSV, aniversariantes
 3. Ensaios: agenda cadastrada manualmente (sem recorrência automática), chamada por naipe (presente, falta, falta justificada, atraso), ausência avisada lançada pela diretoria, % de presença por coralista e naipe
 4. Repertório: obras (título, compositor, arranjador, formação, idioma), partitura PDF, kits de ensaio em áudio por naipe, status (em estudo/pronta/arquivada), ocasião ou tempo litúrgico, busca
@@ -53,7 +65,7 @@ Idioma do produto e do código voltado ao usuário: português (pt-BR).
 8. Painel do regente, exportação CSV/PDF, LGPD (consentimento, exclusão de dados)
 
 ## Fora da V1 (não implementar ainda)
-Financeiro, acesso dos coralistas, API oficial do WhatsApp, push, Pix, logística de viagem, ingressos, vários corais.
+Financeiro, acesso dos coralistas, API oficial do WhatsApp, push, Pix, logística de viagem, ingressos.
 
 ## Modelo de dados
 [docs/modelo-de-dados.md](docs/modelo-de-dados.md): tabelas da V1, convenções (nomes em português, enums PHP em vez de enum do PostgreSQL) e quais tabelas cada entrega cria.

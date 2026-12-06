@@ -24,7 +24,7 @@ class EventoEscalaController extends Controller
 {
     public function edit(Evento $evento): Response
     {
-        Gate::authorize('update', $evento);
+        Gate::authorize('escala', $evento);
 
         $escalados = $evento->escala()->pluck('coralista_id');
 
@@ -61,7 +61,7 @@ class EventoEscalaController extends Controller
     /** Recebe a lista completa: quem entra fica pendente, quem sai perde também o lugar no palco. */
     public function update(Request $request, Evento $evento): RedirectResponse
     {
-        Gate::authorize('update', $evento);
+        Gate::authorize('escala', $evento);
 
         $dados = $request->validate([
             'coralistas' => ['present', 'array'],
@@ -115,7 +115,7 @@ class EventoEscalaController extends Controller
         $escala = $evento->escala()->with('coralista')->where('coralista_id', $dados['coralista_id'])->firstOrFail();
         $user = $request->user();
 
-        abort_if($user->isChefeNaipe() && $escala->coralista->naipe_id !== $user->naipeLideradoId(), 403);
+        abort_if($user->restritoAoNaipe() && $escala->coralista->naipe_id !== $user->naipeRestrito(), 403);
 
         $confirmacao = Confirmacao::from($dados['confirmacao']);
 

@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\Auditoria\Auditoria;
 use App\Support\Auditoria\Catalogo;
 use App\Support\Auditoria\Formatador;
+use App\Support\CoralAtual;
 use App\Support\Csv;
 use App\Support\Paginacao;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,7 +27,7 @@ class AtividadeController extends Controller
         Gate::authorize('verLog');
 
         $filtros = $this->filtros($request);
-        $pagina = $this->consulta($filtros)
+        $pagina = $this->consulta($filtros, $request->user())
             ->paginate(Paginacao::porPagina($request))
             ->onEachSide(1)
             ->withQueryString();
@@ -35,13 +36,19 @@ class AtividadeController extends Controller
         return Inertia::render('atividades/index', [
             'atividades' => $pagina->through(fn (Atividade $a) => $formatador->linha($a)),
             'filtros' => $filtros,
+            // Administrador geral: também os registros da plataforma (logins, corais).
+            'vePlataforma' => $request->user()->isAdministradorGeral(),
             'alvoDescricao' => $filtros['alvo'] !== ''
-                ? Atividade::where('alvo_tipo', $filtros['tipo'])->where('alvo_id', (int) $filtros['alvo'])->latest('id')->value('alvo_descricao')
+                ? $this->consulta(['escopo' => $filtros['escopo'], 'de' => '', 'ate' => '', 'usuario' => '', 'acao' => '', 'busca' => ''] + $filtros, $request->user())
+                    ->reorder()->latest('id')->value('alvo_descricao')
                 : null,
             'opcoes' => [
+                // Quem tem ou teve vínculo com este coral.
                 'usuarios' => [
                     ['value' => 'sistema', 'label' => 'Sistema (sem usuário)'],
-                    ...User::orderBy('name')->get(['id', 'name'])->map(fn (User $u) => ['value' => (string) $u->id, 'label' => $u->name]),
+                    ...User::whereHas('vinculos', fn (Builder $q) => $q->where('coral_id', CoralAtual::exigirId()))
+                        ->orderBy('name')->get(['id', 'name'])
+                        ->map(fn (User $u) => ['value' => (string) $u->id, 'label' => $u->name]),
                 ],
                 'acoes' => AcaoAtividade::opcoes(),
                 'tipos' => Catalogo::opcoesTipos(),
@@ -55,7 +62,7 @@ class AtividadeController extends Controller
         Gate::authorize('verLog');
 
         $filtros = $this->filtros($request);
-        $atividades = $this->consulta($filtros)->limit(50000)->get();
+        $atividades = $this->consulta($filtros, $request->user())->limit(50000)->get();
         $formatador = new Formatador($atividades);
 
         Auditoria::registrar(AcaoAtividade::Exportou, detalhes: [
@@ -93,7 +100,7 @@ class AtividadeController extends Controller
         );
     }
 
-    /** @return array{de: string, ate: string, usuario: string, acao: string, tipo: string, alvo: string, busca: string} */
+    /** @return array{de: string, ate: string, usuario: string, acao: string, tipo: string, alvo: string, busca: string, escopo: string} */
     private function filtros(Request $request): array
     {
         $texto = fn (string $campo) => trim((string) $request->query($campo, ''));
@@ -107,6 +114,7 @@ class AtividadeController extends Controller
             'tipo' => isset(Catalogo::TIPOS[$texto('tipo')]) ? $texto('tipo') : '',
             'alvo' => ctype_digit($texto('alvo')) ? $texto('alvo') : '',
             'busca' => mb_substr($texto('busca'), 0, 100),
+            'escopo' => $texto('escopo') === 'plataforma' && $request->user()->isAdministradorGeral() ? 'plataforma' : '',
         ];
     }
 
@@ -114,9 +122,15 @@ class AtividadeController extends Controller
      * @param  array<string, string>  $f
      * @return Builder<Atividade>
      */
-    private function consulta(array $f): Builder
+    private function consulta(array $f, User $user): Builder
     {
         return Atividade::query()
+            // Só o coral atual; os registros sem coral (logins, corais) só para o administrador geral.
+            ->when(
+                ($f['escopo'] ?? '') === 'plataforma' && $user->isAdministradorGeral(),
+                fn (Builder $q) => $q->whereNull('coral_id'),
+                fn (Builder $q) => $q->where('coral_id', CoralAtual::exigirId('log')),
+            )
             ->when($f['de'] !== '', fn (Builder $q) => $q->where('created_at', '>=', Carbon::parse($f['de'])->startOfDay()))
             ->when($f['ate'] !== '', fn (Builder $q) => $q->where('created_at', '<', Carbon::parse($f['ate'])->addDay()->startOfDay()))
             ->when($f['usuario'] === 'sistema', fn (Builder $q) => $q->whereNull('user_id'))

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditavel;
+use App\Models\Concerns\PertenceAoCoral;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GrupoWhatsapp extends Model
 {
-    use Auditavel, HasFactory;
+    use Auditavel, HasFactory, PertenceAoCoral;
 
     protected $table = 'grupos_whatsapp';
 

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\StatusPresenca;
 use App\Models\Ensaio;
 use App\Models\Presenca;
+use App\Support\CoralAtual;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -59,6 +60,8 @@ class Frequencia
 
         return Presenca::query()
             ->join('ensaios', 'ensaios.id', '=', 'presencas.ensaio_id')
+            // presencas não tem coral_id (tabela filha): o coral vem do ensaio.
+            ->where('ensaios.coral_id', CoralAtual::exigirId('frequência'))
             ->where('ensaios.cancelado', false)
             ->when($de, fn (Builder $q) => $q->whereDate('ensaios.data', '>=', $de))
             ->when($ate, fn (Builder $q) => $q->whereDate('ensaios.data', '<=', $ate))

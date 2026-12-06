@@ -95,6 +95,7 @@ class EventoController extends Controller
 
         $user = $request->user();
         $podeEditar = $user->can('update', $evento);
+        $podeEscala = $user->can('escala', $evento);
         $evento->load(['ocasiao:id,nome', 'setlist.obra.solistas.coralista:id,nome', 'escala.coralista.subnaipe:id,nome']);
 
         return Inertia::render('eventos/show', [
@@ -129,14 +130,17 @@ class EventoController extends Controller
             'naipes' => Naipe::orderBy('ordem')->get(['id', 'nome', 'sigla']),
             'confirmacoes' => Confirmacao::opcoes(),
             // Obras que podem entrar no setlist (as arquivadas ficam de fora).
-            'obras' => $podeEditar
+            'obras' => $podeEscala
                 ? Obra::where('status', '!=', StatusObra::Arquivada)->orderBy('titulo')->get()
                     ->map(fn (Obra $o) => ['id' => $o->id, 'titulo' => $o->titulo, 'autoria' => $o->autoria()])
                 : [],
             'podeEditar' => $podeEditar,
+            'podeEscala' => $podeEscala,
+            'podePalco' => $user->can('palco', $evento),
+            'podeConfirmar' => $user->can('confirmar', $evento),
             'podeExcluir' => $user->can('delete', $evento),
             // Null = confirma todos os naipes; senão, só o naipe liderado.
-            'naipeConfirmavel' => $user->isChefeNaipe() ? $user->naipeLideradoId() : null,
+            'naipeConfirmavel' => $user->restritoAoNaipe() ? $user->naipeRestrito() : null,
             'podeEnviarWhatsapp' => $user->can('enviar', GrupoWhatsapp::class),
         ]);
     }
