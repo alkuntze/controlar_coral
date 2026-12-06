@@ -8,6 +8,7 @@ import InputError from '@/components/input-error';
 import LiderBadge from '@/components/lider-badge';
 import LinkHistorico from '@/components/link-historico';
 import SituacaoBadge from '@/components/situacao-badge';
+import SolistaBadge from '@/components/solista-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -34,6 +35,7 @@ import {
     index,
     situacao as rotaSituacao,
 } from '@/routes/coralistas';
+import { show as verObra } from '@/routes/obras';
 import type { BreadcrumbItem } from '@/types';
 
 type Coralista = {
@@ -53,6 +55,7 @@ type Coralista = {
     anonimizado: boolean;
     /** Nome do naipe que lidera, se for líder. */
     lidera: string | null;
+    solista: boolean;
     /** Telefone, se pode receber mensagem individual (tem consentimento). */
     whatsapp: string | null;
 };
@@ -78,6 +81,8 @@ type Props = {
     coralista: Coralista;
     historicoNaipes: HistoricoNaipe[];
     historicoSituacoes: HistoricoSituacao[];
+    /** Obras em que sola. */
+    solos: { obra_id: number; titulo: string; observacao: string | null }[];
     situacoes: Opcao[];
     podeGerenciar: boolean;
     /** Só para o administrador. */
@@ -99,6 +104,7 @@ export default function CoralistaShow({
     coralista,
     historicoNaipes,
     historicoSituacoes,
+    solos,
     situacoes,
     podeGerenciar,
     acesso,
@@ -134,6 +140,7 @@ export default function CoralistaShow({
                                 {coralista.lidera && (
                                     <LiderBadge naipe={coralista.lidera} />
                                 )}
+                                {coralista.solista && <SolistaBadge />}
                             </div>
                         </div>
                     </div>
@@ -272,6 +279,36 @@ export default function CoralistaShow({
                             </Formulario>
                         </CardContent>
                     </Card>
+                )}
+
+                {(coralista.solista || solos.length > 0) && (
+                    <section className="space-y-3">
+                        <h3 className="font-medium">Solista em</h3>
+                        {solos.length === 0 ? (
+                            <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                                Ainda não está como solista em nenhuma obra. A
+                                escolha é feita na página da obra.
+                            </p>
+                        ) : (
+                            <ul className="divide-y rounded-lg border">
+                                {solos.map((s) => (
+                                    <li key={s.obra_id} className="p-3">
+                                        <Link
+                                            href={verObra(s.obra_id)}
+                                            className="font-medium hover:underline"
+                                        >
+                                            {s.titulo}
+                                        </Link>
+                                        {s.observacao && (
+                                            <span className="ml-2 text-sm text-muted-foreground italic">
+                                                {s.observacao}
+                                            </span>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
                 )}
 
                 <div className="grid gap-6 lg:grid-cols-2">

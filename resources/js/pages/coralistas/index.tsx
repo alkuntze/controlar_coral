@@ -8,7 +8,9 @@ import MiniaturaCoralista from '@/components/miniatura-coralista';
 import Paginacao from '@/components/paginacao';
 import type { Paginado } from '@/components/paginacao';
 import SituacaoBadge from '@/components/situacao-badge';
+import SolistaBadge from '@/components/solista-badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { Opcao } from '@/components/ui/native-select';
@@ -43,9 +45,15 @@ type Linha = {
     situacao: string;
     situacao_label: string;
     lider: boolean;
+    solista: boolean;
 };
 
-type Filtros = { busca: string; naipe: string; situacao: string };
+type Filtros = {
+    busca: string;
+    naipe: string;
+    situacao: string;
+    solista: string;
+};
 
 type Props = {
     coralistas: Paginado<Linha>;
@@ -140,6 +148,15 @@ export default function CoralistasIndex({
                         value={filtros.situacao}
                         onChange={(e) => filtrar({ situacao: e.target.value })}
                     />
+                    <label className="flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+                        <Checkbox
+                            checked={filtros.solista === '1'}
+                            onCheckedChange={(v) =>
+                                filtrar({ solista: v === true ? '1' : '' })
+                            }
+                        />
+                        Só solistas
+                    </label>
                 </form>
 
                 <Table>
@@ -180,6 +197,9 @@ export default function CoralistasIndex({
                                             </Link>
                                             {c.lider && (
                                                 <LiderBadge className="ml-2" />
+                                            )}
+                                            {c.solista && (
+                                                <SolistaBadge className="ml-2" />
                                             )}
                                         </div>
                                     </div>

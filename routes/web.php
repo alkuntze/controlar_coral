@@ -18,6 +18,7 @@ use App\Http\Controllers\KitPublicoController;
 use App\Http\Controllers\NaipeController;
 use App\Http\Controllers\ObraArquivoController;
 use App\Http\Controllers\ObraController;
+use App\Http\Controllers\ObraSolistaController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\WhatsappController;
@@ -68,6 +69,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('ausencias/{ausencia}', [AusenciaAvisadaController::class, 'destroy'])->name('ausencias.destroy');
 
     Route::resource('repertorio', ObraController::class)->names('obras')->parameters(['repertorio' => 'obra']);
+    Route::put('repertorio/{obra}/solistas', [ObraSolistaController::class, 'update'])->name('obras.solistas');
     Route::post('repertorio/{obra}/arquivos', [ObraArquivoController::class, 'store'])->name('obras.arquivos.store');
     Route::get('arquivos/{arquivo}', [ObraArquivoController::class, 'show'])->name('arquivos.show');
     Route::delete('arquivos/{arquivo}', [ObraArquivoController::class, 'destroy'])->name('arquivos.destroy');

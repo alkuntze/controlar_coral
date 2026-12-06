@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\SituacaoCoralista;
 use App\Enums\StatusObra;
 use App\Enums\TipoArquivo;
 use App\Http\Requests\Repertorio\ObraRequest;
+use App\Models\Coralista;
 use App\Models\EventoObra;
 use App\Models\GrupoWhatsapp;
 use App\Models\Naipe;
 use App\Models\Obra;
 use App\Models\ObraArquivo;
+use App\Models\ObraSolista;
 use App\Models\Ocasiao;
 use App\Support\Auditoria\Auditoria;
 use App\Support\Paginacao;
@@ -97,7 +100,8 @@ class ObraController extends Controller
     {
         Gate::authorize('view', $obra);
 
-        $obra->load(['ocasioes:id,nome', 'arquivos.naipe:id,nome,ordem', 'arquivos.subnaipe:id,nome']);
+        $obra->load(['ocasioes:id,nome', 'arquivos.naipe:id,nome,ordem', 'arquivos.subnaipe:id,nome', 'solistas.coralista.naipe:id,sigla', 'solistas.coralista.subnaipe:id,nome']);
+        $podeEditar = $request->user()->can('update', $obra);
         $arquivos = $obra->arquivos
             ->sortBy(fn (ObraArquivo $a) => [$a->tipo === TipoArquivo::Partitura ? 0 : 1, $a->naipe?->ordem ?? 0, $a->subnaipe?->nome ?? '', $a->titulo])
             ->values()
@@ -120,8 +124,22 @@ class ObraController extends Controller
                 'ocasioes' => $obra->ocasioes->pluck('nome'),
             ],
             'arquivos' => $arquivos,
+            'solistas' => $obra->solistas->map(fn (ObraSolista $s) => [
+                'coralista_id' => $s->coralista_id,
+                'nome' => $s->coralista->nome,
+                'voz' => $s->coralista->subnaipe?->nome ?? $s->coralista->naipe->sigla,
+                'observacao' => $s->observacao,
+                'ainda_solista' => $s->coralista->solista,
+            ]),
+            // Quem pode entrar: solistas que não saíram do coral.
+            'candidatos' => $podeEditar
+                ? Coralista::query()->naoAnonimizados()->where('solista', true)
+                    ->where('situacao', '!=', SituacaoCoralista::Desligado)
+                    ->with(['naipe:id,sigla', 'subnaipe:id,nome'])->orderBy('nome')->get()
+                    ->map(fn (Coralista $c) => ['coralista_id' => $c->id, 'nome' => $c->nome, 'voz' => $c->subnaipe?->nome ?? $c->naipe->sigla])
+                : [],
             'naipes' => Naipe::with('subnaipes:id,naipe_id,nome')->orderBy('ordem')->get(['id', 'nome']),
-            'podeEditar' => $request->user()->can('update', $obra),
+            'podeEditar' => $podeEditar,
             'podeEnviarWhatsapp' => $request->user()->can('enviar', GrupoWhatsapp::class),
         ]);
     }

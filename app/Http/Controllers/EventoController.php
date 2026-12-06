@@ -13,6 +13,7 @@ use App\Models\EventoObra;
 use App\Models\GrupoWhatsapp;
 use App\Models\Naipe;
 use App\Models\Obra;
+use App\Models\ObraSolista;
 use App\Models\Ocasiao;
 use App\Support\Paginacao;
 use Illuminate\Database\Eloquent\Builder;
@@ -94,7 +95,7 @@ class EventoController extends Controller
 
         $user = $request->user();
         $podeEditar = $user->can('update', $evento);
-        $evento->load(['ocasiao:id,nome', 'setlist.obra', 'escala.coralista.subnaipe:id,nome']);
+        $evento->load(['ocasiao:id,nome', 'setlist.obra.solistas.coralista:id,nome', 'escala.coralista.subnaipe:id,nome']);
 
         return Inertia::render('eventos/show', [
             'evento' => [
@@ -110,6 +111,7 @@ class EventoController extends Controller
                 'status' => $item->obra->status->value,
                 'status_label' => $item->obra->status->label(),
                 'observacao' => $item->observacao,
+                'solistas' => self::solistas($item->obra),
             ]),
             'escala' => $evento->escala
                 ->map(fn (EventoEscala $e) => [
@@ -191,5 +193,17 @@ class EventoController extends Controller
             'ocasioes' => Ocasiao::orderBy('ordem')->get(['id', 'nome'])
                 ->map(fn (Ocasiao $o) => ['value' => $o->id, 'label' => $o->nome]),
         ];
+    }
+
+    /**
+     * Solistas da obra para mostrar no evento: "Maria Souza (estrofe 2)".
+     *
+     * @return list<string>
+     */
+    public static function solistas(Obra $obra): array
+    {
+        return $obra->solistas
+            ->map(fn (ObraSolista $s) => $s->coralista->nome.($s->observacao ? " ({$s->observacao})" : ''))
+            ->all();
     }
 }

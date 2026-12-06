@@ -25,6 +25,7 @@ class CoralistaRequest extends FormRequest
             'telefone' => Telefone::normalizar($this->input('telefone')),
             'subnaipe_id' => $this->input('subnaipe_id') ?: null,
             'consentimento' => $this->boolean('consentimento'),
+            'solista' => $this->boolean('solista'),
         ]);
     }
 
@@ -46,6 +47,7 @@ class CoralistaRequest extends FormRequest
             'situacao' => [$this->route('coralista') ? 'exclude' : 'required', Rule::enum(SituacaoCoralista::class)],
             'observacoes' => ['nullable', 'string', 'max:2000'],
             'consentimento' => ['boolean'],
+            'solista' => ['boolean'],
             'foto' => ['nullable', 'image', 'max:2048'],
             'remover_foto' => ['boolean'],
         ];

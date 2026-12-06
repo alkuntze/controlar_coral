@@ -30,7 +30,8 @@
         <ol>
             @foreach ($setlist as $item)
                 <li><strong>{{ $item['titulo'] }}</strong>@if ($item['autoria']) <span class="muted">– {{ $item['autoria'] }}</span>@endif
-                    @if ($item['observacao'])<br><em>{{ $item['observacao'] }}</em>@endif</li>
+                    @if ($item['observacao'])<br><em>{{ $item['observacao'] }}</em>@endif
+                    @if ($item['solistas'])<br>Solistas: {{ implode(', ', $item['solistas']) }}@endif</li>
             @endforeach
         </ol>
     @endif

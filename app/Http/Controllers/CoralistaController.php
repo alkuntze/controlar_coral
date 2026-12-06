@@ -9,6 +9,8 @@ use App\Models\Coralista;
 use App\Models\CoralistaNaipe;
 use App\Models\CoralistaSituacao;
 use App\Models\Naipe;
+use App\Models\Obra;
+use App\Models\ObraSolista;
 use App\Models\User;
 use App\Support\Auditoria\Auditoria;
 use App\Support\Miniatura;
@@ -36,6 +38,7 @@ class CoralistaController extends Controller
             'busca' => (string) $request->query('busca', ''),
             'naipe' => (string) $request->query('naipe', ''),
             'situacao' => (string) $request->query('situacao', SituacaoCoralista::Ativo->value),
+            'solista' => $request->query('solista') === '1' ? '1' : '',
         ];
 
         $coralistas = Coralista::query()
@@ -56,6 +59,7 @@ class CoralistaController extends Controller
                 'situacao' => $c->situacao->value,
                 'situacao_label' => $c->situacao->label(),
                 'lider' => $c->naipeLiderado !== null,
+                'solista' => $c->solista,
             ]);
 
         return Inertia::render('coralistas/index', [
@@ -108,7 +112,7 @@ class CoralistaController extends Controller
 
     public function store(CoralistaRequest $request): RedirectResponse
     {
-        $dados = $request->safe()->only(['nome', 'email', 'telefone', 'data_nascimento', 'data_entrada', 'observacoes']);
+        $dados = $request->safe()->only(['nome', 'email', 'telefone', 'data_nascimento', 'data_entrada', 'observacoes', 'solista']);
 
         if ($request->validated('consentimento')) {
             $dados['consentimento_em'] = now();
@@ -139,7 +143,7 @@ class CoralistaController extends Controller
 
         $user = $request->user();
 
-        $coralista->load(['naipe', 'subnaipe', 'naipeLiderado', 'usuario', 'historicoNaipes.naipe', 'historicoNaipes.subnaipe', 'historicoNaipes.user', 'historicoSituacoes.user']);
+        $coralista->load(['solos.obra:id,titulo', 'naipe', 'subnaipe', 'naipeLiderado', 'usuario', 'historicoNaipes.naipe', 'historicoNaipes.subnaipe', 'historicoNaipes.user', 'historicoSituacoes.user']);
 
         return Inertia::render('coralistas/show', [
             'coralista' => [
@@ -177,6 +181,11 @@ class CoralistaController extends Controller
                 'motivo' => $h->motivo,
                 'por' => $h->user?->name,
             ]),
+            // Obras em que sola (só as que quem está vendo pode abrir).
+            'solos' => $user->can('viewAny', Obra::class)
+                ? $coralista->solos->sortBy(fn (ObraSolista $s) => mb_strtolower($s->obra->titulo))->values()
+                    ->map(fn (ObraSolista $s) => ['obra_id' => $s->obra_id, 'titulo' => $s->obra->titulo, 'observacao' => $s->observacao])
+                : [],
             'situacoes' => SituacaoCoralista::opcoes(),
             'podeGerenciar' => $user->can('update', $coralista),
         ]);
@@ -197,7 +206,7 @@ class CoralistaController extends Controller
 
     public function update(CoralistaRequest $request, Coralista $coralista): RedirectResponse
     {
-        $coralista->fill($request->safe()->only(['nome', 'email', 'telefone', 'data_nascimento', 'data_entrada', 'observacoes']));
+        $coralista->fill($request->safe()->only(['nome', 'email', 'telefone', 'data_nascimento', 'data_entrada', 'observacoes', 'solista']));
 
         if ($request->validated('consentimento') && ! $coralista->consentimento_em) {
             $coralista->consentimento_em = now();
@@ -311,6 +320,7 @@ class CoralistaController extends Controller
             'subnaipe_id' => $coralista->subnaipe_id,
             'situacao' => $coralista->situacao->value,
             'observacoes' => $coralista->observacoes,
+            'solista' => $coralista->solista,
             'consentimento' => $coralista->consentimento_em !== null,
         ];
     }

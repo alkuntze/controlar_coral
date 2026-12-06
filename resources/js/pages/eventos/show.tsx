@@ -7,6 +7,7 @@ import {
     LayoutGrid,
     MapPin,
     MessageCircle,
+    Mic,
     Pencil,
     Plus,
     Shirt,
@@ -65,6 +66,8 @@ type ItemSetlist = {
     status?: string;
     status_label?: string;
     observacao: string | null;
+    /** "Maria Souza (estrofe 2)"; vem do repertório. */
+    solistas?: string[];
 };
 
 type Escalado = {
@@ -129,11 +132,15 @@ function mensagem(
 
     if (setlist.length > 0) {
         linhas.push('', '*Setlist*');
-        setlist.forEach((item, i) =>
+        setlist.forEach((item, i) => {
             linhas.push(
                 `${i + 1}. ${item.titulo}${item.observacao ? ` (${item.observacao})` : ''}`,
-            ),
-        );
+            );
+
+            if (item.solistas?.length) {
+                linhas.push(`    🎤 Solo: ${item.solistas.join(', ')}`);
+            }
+        });
     }
 
     const cantam = escala.filter((e) => e.confirmacao !== 'recusado');
@@ -448,6 +455,12 @@ function Setlist({
                                 {item.autoria && (
                                     <p className="text-xs text-muted-foreground">
                                         {item.autoria}
+                                    </p>
+                                )}
+                                {item.solistas && item.solistas.length > 0 && (
+                                    <p className="flex items-center gap-1 text-xs text-amber-800 dark:text-amber-200">
+                                        <Mic className="size-3" />
+                                        Solo: {item.solistas.join(', ')}
                                     </p>
                                 )}
                                 {podeEditar ? (

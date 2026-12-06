@@ -123,7 +123,7 @@ class ExportacaoController extends Controller
         Gate::authorize('view', $evento);
 
         $this->registrar('Folha do evento', 'PDF / impressão', null, alvo: $evento);
-        $evento->load(['ocasiao', 'setlist.obra']);
+        $evento->load(['ocasiao', 'setlist.obra.solistas.coralista:id,nome']);
         $escala = $this->escala($evento);
         $nomes = $escala->mapWithKeys(fn (EventoEscala $e) => [$e->coralista_id => $e->coralista]);
 
@@ -135,6 +135,7 @@ class ExportacaoController extends Controller
                 'titulo' => $i->obra->titulo,
                 'autoria' => $i->obra->autoria(),
                 'observacao' => $i->observacao,
+                'solistas' => EventoController::solistas($i->obra),
             ]),
             'cantam' => $escala->where('confirmacao', '!=', Confirmacao::Recusado)
                 ->groupBy(fn (EventoEscala $e) => $e->coralista->naipe->nome),
@@ -168,6 +169,7 @@ class ExportacaoController extends Controller
             'Busca' => $request->query('busca') ?: null,
             'Naipe' => $request->query('naipe') ? Naipe::find((int) $request->query('naipe'))?->nome : null,
             'Situação' => $situacao === '' ? 'Todas' : (SituacaoCoralista::tryFrom($situacao)?->label() ?? $situacao),
+            'Só solistas' => $request->query('solista') === '1' ? 'Sim' : null,
         ];
     }
 
@@ -189,6 +191,7 @@ class ExportacaoController extends Controller
             'busca' => (string) $request->query('busca', ''),
             'naipe' => (string) $request->query('naipe', ''),
             'situacao' => (string) $request->query('situacao', SituacaoCoralista::Ativo->value),
+            'solista' => $request->query('solista') === '1' ? '1' : '',
         ];
 
         return Coralista::query()

@@ -10,6 +10,8 @@ import {
     Trash2,
 } from 'lucide-react';
 import LinkHistorico from '@/components/link-historico';
+import SolistasObra from '@/components/solistas-obra';
+import type { Candidato, Solista } from '@/components/solistas-obra';
 import StatusObraBadge from '@/components/status-obra-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -49,6 +51,8 @@ type Arquivo = {
 type Props = {
     obra: Obra;
     arquivos: Arquivo[];
+    solistas: Solista[];
+    candidatos: Candidato[];
     naipes: {
         id: number;
         nome: string;
@@ -75,6 +79,8 @@ function mensagemWhatsapp(obra: Obra, arquivos: Arquivo[]): string {
 export default function ObraShow({
     obra,
     arquivos,
+    solistas,
+    candidatos,
     naipes,
     podeEditar,
     podeEnviarWhatsapp,
@@ -179,6 +185,13 @@ export default function ObraShow({
                         {obra.observacoes}
                     </p>
                 )}
+
+                <SolistasObra
+                    obraId={obra.id}
+                    solistas={solistas}
+                    candidatos={candidatos}
+                    podeEditar={podeEditar}
+                />
 
                 <ListaArquivos
                     titulo="Partituras"

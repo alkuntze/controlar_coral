@@ -35,6 +35,7 @@ type Coralista = {
     situacao: string;
     observacoes: string | null;
     consentimento: boolean;
+    solista: boolean;
     foto_url: string | null;
 };
 
@@ -236,6 +237,22 @@ export default function CoralistaForm({ coralista, naipes, situacoes }: Props) {
                                     className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
                                 />
                                 <InputError message={errors.observacoes} />
+                            </div>
+
+                            <div className="flex items-start gap-3 rounded-lg border p-4">
+                                <Checkbox
+                                    id="solista"
+                                    name="solista"
+                                    value="1"
+                                    defaultChecked={coralista?.solista ?? false}
+                                />
+                                <div className="grid gap-1">
+                                    <Label htmlFor="solista">Solista</Label>
+                                    <p className="text-sm text-muted-foreground">
+                                        Pode ser escolhido como solista nas
+                                        obras do repertório.
+                                    </p>
+                                </div>
                             </div>
 
                             <div className="flex items-start gap-3 rounded-lg border p-4">

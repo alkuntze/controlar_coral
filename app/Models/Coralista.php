@@ -27,6 +27,7 @@ class Coralista extends Model
         'data_nascimento',
         'data_entrada',
         'observacoes',
+        'solista',
         'consentimento_em',
         'consentimento_versao',
     ];
@@ -37,6 +38,7 @@ class Coralista extends Model
             'data_nascimento' => 'date',
             'data_entrada' => 'date',
             'situacao' => SituacaoCoralista::class,
+            'solista' => 'boolean',
             'consentimento_em' => 'datetime',
             'anonimizado_em' => 'datetime',
         ];
@@ -85,6 +87,12 @@ class Coralista extends Model
     }
 
     /** Usuário do sistema ligado a este coralista (ex.: chefe de naipe que também canta). */
+    /** Obras em que sola. */
+    public function solos(): HasMany
+    {
+        return $this->hasMany(ObraSolista::class);
+    }
+
     public function usuario(): HasOne
     {
         return $this->hasOne(User::class);
@@ -217,8 +225,11 @@ class Coralista extends Model
 
             $this->mudarSituacao(SituacaoCoralista::Desligado, now(), 'Exclusão de dados (LGPD)', $por);
 
+            $this->solos()->delete();
+
             $this->forceFill([
                 'nome' => "Coralista removido #{$this->id}",
+                'solista' => false,
                 'email' => null,
                 'telefone' => null,
                 'data_nascimento' => null,
@@ -260,6 +271,7 @@ class Coralista extends Model
             ->when($user->isChefeNaipe(), fn ($q) => $q->where('naipe_id', $user->naipeLideradoId()))
             ->when($filtros['naipe'] ?? null, fn ($q, $naipe) => $q->where('naipe_id', $naipe))
             ->when($filtros['situacao'] ?? null, fn ($q, $situacao) => $q->where('situacao', $situacao))
+            ->when(($filtros['solista'] ?? '') === '1', fn ($q) => $q->where('solista', true))
             ->when($filtros['busca'] ?? null, fn ($q, $busca) => $q->whereLike('nome', "%{$busca}%"));
     }
 

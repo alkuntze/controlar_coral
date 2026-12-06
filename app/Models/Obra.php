@@ -53,6 +53,20 @@ class Obra extends Model
         return $this->belongsToMany(Ocasiao::class, 'obra_ocasiao')->orderBy('ordem');
     }
 
+    /** Solistas da obra, na ordem combinada. */
+    public function solistas(): HasMany
+    {
+        return $this->hasMany(ObraSolista::class)->orderBy('ordem');
+    }
+
+    /** @return list<string> "Maria Souza (estrofe 2)", na ordem. */
+    public function solistasTexto(): array
+    {
+        return $this->solistas()->with('coralista:id,nome')->get()
+            ->map(fn (ObraSolista $s) => $s->coralista->nome.($s->observacao ? " ({$s->observacao})" : ''))
+            ->all();
+    }
+
     public function arquivos(): HasMany
     {
         return $this->hasMany(ObraArquivo::class);

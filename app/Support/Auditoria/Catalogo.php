@@ -42,6 +42,7 @@ class Catalogo
         'telefone' => 'Telefone',
         'data_nascimento' => 'Data de nascimento',
         'foto_path' => 'Foto',
+        'solista' => 'Solista',
         'data_entrada' => 'Data de entrada',
         'naipe_id' => 'Naipe',
         'subnaipe_id' => 'Subnaipe',

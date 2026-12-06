@@ -53,6 +53,8 @@ erDiagram
     obras ||--o{ obra_arquivos : ""
     obras }o--o{ ocasioes : obra_ocasiao
     naipes |o--o{ obra_arquivos : "kit do naipe"
+    obras ||--o{ obra_solistas : solistas
+    coralistas ||--o{ obra_solistas : "sola em"
 
     eventos ||--o{ evento_obras : setlist
     obras ||--o{ evento_obras : ""
@@ -128,6 +130,7 @@ A regra fica no model `User` (vale para qualquer caminho do código). Não exist
 | `naipe_id` | FK → `naipes` | Naipe atual |
 | `subnaipe_id` | FK null → `subnaipes` | Subnaipe atual; deve pertencer ao `naipe_id` |
 | `situacao` | string | enum `SituacaoCoralista`: `ativo`, `afastado`, `desligado` |
+| `solista` | boolean | Pode ser escolhido como solista nas obras |
 | `observacoes` | text null | |
 | `consentimento_em` | timestamp null | LGPD: quando o consentimento foi registrado |
 | `consentimento_versao` | string null | Versão do termo aceito |
@@ -253,6 +256,20 @@ Sem filtro de situação, a lista mostra só as obras em uso (em estudo e pronta
   "Gerar link novo" troca o token e invalida o link antigo. Limite de 300 acessos por minuto por IP.
 - Apagar o arquivo ou a obra apaga também do disco. Para tirar do repertório sem apagar, usar a situação `arquivada`.
 - "Enviar no WhatsApp" na obra abre a tela de envio já com a mensagem e os links de todos os arquivos.
+
+**`obra_solistas`**: quem sola em cada obra (2026-12-08).
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `obra_id` | FK → `obras`, cascade | |
+| `coralista_id` | FK → `coralistas`, cascade | Único por obra |
+| `observacao` | string(120) null | Trecho ou papel: "estrofe 2", "1º solo" |
+| `ordem` | smallint | Ordem na obra |
+
+- Só entra quem tem `coralistas.solista`. Quem deixa de ser solista continua nas obras em que já estava, marcado como "não é mais solista".
+- A edição é na página da obra (lista salva a cada mudança, como o setlist), por quem pode editar o repertório. O log guarda um resumo `Solistas`.
+- O setlist do evento, a mensagem do WhatsApp e a folha impressa mostram os solistas de cada obra. Não há escolha de solista por evento.
+- A exclusão de dados (LGPD) tira o coralista das obras e desmarca `solista`.
 
 ### Eventos e celebrações
 
@@ -454,6 +471,7 @@ O master tem a proteção extra descrita em [Acesso](#acesso).
 | 4. Eventos e avisos | `eventos`, `evento_obras`, `evento_escalas`, `evento_posicoes`, `avisos`, `aviso_naipe` (criadas) |
 | 5. WhatsApp | `grupos_whatsapp`, `envios` (já criadas: cadastro de grupos e mensagem avulsa) |
 | Log do sistema | `atividades` |
+| Solistas | `obra_solistas`, `coralistas.solista` |
 
 A exportação CSV/PDF e a LGPD não criam tabelas novas: as colunas de consentimento já entram na Entrega 1.
 
