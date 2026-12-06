@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { LogIn, Pencil, Plus } from 'lucide-react';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +12,8 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
-import { create, edit, entrar, index } from '@/routes/corais';
+import { trocarCoral } from '@/lib/trocar-coral';
+import { create, edit, index } from '@/routes/corais';
 import type { BreadcrumbItem } from '@/types';
 
 type Coral = {
@@ -85,9 +86,7 @@ export default function CoraisIndex({ corais }: { corais: Coral[] }) {
                                         size="icon"
                                         aria-label={`Entrar no ${coral.nome}`}
                                         title="Entrar no coral"
-                                        onClick={() =>
-                                            router.post(entrar(coral.id).url)
-                                        }
+                                        onClick={() => trocarCoral(coral.id)}
                                     >
                                         <LogIn />
                                     </Button>

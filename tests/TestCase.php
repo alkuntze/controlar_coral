@@ -27,6 +27,22 @@ abstract class TestCase extends BaseTestCase
         }
     }
 
+    /**
+     * Cada requisição começa sem coral, como em produção: quem define é o middleware "coral".
+     * Depois dela, o coral de teste volta a valer para as factories e asserções.
+     */
+    public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
+    {
+        $antes = [CoralAtual::coral(), CoralAtual::vinculo()];
+        CoralAtual::limpar();
+
+        try {
+            return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
+        } finally {
+            CoralAtual::definir(...$antes);
+        }
+    }
+
     /** Cria outro coral (com perfis padrão) e roda $acao dentro dele. */
     protected function noOutroCoral(callable $acao, string $nome = 'Outro Coral'): mixed
     {

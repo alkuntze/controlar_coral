@@ -27,7 +27,11 @@ class HandleInertiaRequests extends Middleware
      */
     public function version(Request $request): ?string
     {
-        return parent::version($request);
+        // Muda quando a pessoa troca de coral: página aberta no coral anterior (em outra aba, por exemplo)
+        // recarrega inteira em vez de misturar os dados de um coral com o outro.
+        $coral = $request->hasSession() ? $request->session()->get(DefinirCoral::SESSAO) : null;
+
+        return parent::version($request).($coral ? "-coral{$coral}" : '');
     }
 
     /**

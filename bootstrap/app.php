@@ -8,6 +8,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -28,6 +29,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->alias(['coral' => DefinirCoral::class]);
+
+        // O coral precisa estar definido antes de o Laravel buscar os registros da URL ({evento}, {obra}…):
+        // o escopo PertenceAoCoral depende dele. Fica depois do login (Authenticate vem antes na lista).
+        $middleware->prependToPriorityList(SubstituteBindings::class, DefinirCoral::class);
 
         $middleware->web(append: [
             HandleAppearance::class,

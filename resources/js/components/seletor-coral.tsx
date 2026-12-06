@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Building2, Check, ChevronsUpDown, List } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import {
@@ -16,8 +16,9 @@ import {
     useSidebar,
 } from '@/components/ui/sidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { trocarCoral } from '@/lib/trocar-coral';
 import { dashboard } from '@/routes';
-import { entrar, escolher, index as coraisIndex } from '@/routes/corais';
+import { escolher, index as coraisIndex } from '@/routes/corais';
 
 /**
  * Topo do menu: o coral atual. Quem está em mais de um coral (ou o administrador geral)
@@ -72,8 +73,7 @@ export function SeletorCoral() {
                             <DropdownMenuItem
                                 key={c.id}
                                 onSelect={() =>
-                                    c.id !== coral?.id &&
-                                    router.post(entrar(c.id).url)
+                                    c.id !== coral?.id && trocarCoral(c.id)
                                 }
                             >
                                 <span className="truncate">{c.nome}</span>

@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Registro que pertence a um coral: as consultas só enxergam o coral atual e o registro novo
- * nasce nele. Sem coral definido, numa requisição web a consulta falha (nunca traz tudo);
- * no console (migrations, seeders, comandos) fica liberada.
+ * nasce nele. Sem coral definido a consulta falha (nunca traz tudo). Só fica liberada em
+ * migrations, seeders e comandos de terminal; nos testes também falha, como em produção.
  */
 trait PertenceAoCoral
 {
@@ -23,7 +23,7 @@ trait PertenceAoCoral
 
             if ($id !== null) {
                 $query->where($query->getModel()->qualifyColumn('coral_id'), $id);
-            } elseif (! app()->runningInConsole()) {
+            } elseif (! self::consultaSemCoralLiberada()) {
                 throw new CoralNaoDefinido(class_basename($query->getModel()));
             }
         });
@@ -31,6 +31,12 @@ trait PertenceAoCoral
         static::creating(function (Model $model) {
             $model->coral_id ??= CoralAtual::exigirId(class_basename($model));
         });
+    }
+
+    /** Terminal de verdade (migrations, seeders, comandos). Testes não: neles vale a regra da web. */
+    private static function consultaSemCoralLiberada(): bool
+    {
+        return app()->runningInConsole() && ! app()->runningUnitTests();
     }
 
     public function coral(): BelongsTo

@@ -9,6 +9,13 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.0.1] - 2026-12-06
+
+### Corrigido
+- Abrir uma página com um registro no endereço (por exemplo, um evento recém-criado) dava erro 500 por o coral atual ainda não estar definido. Agora o coral é definido antes de o registro ser buscado.
+- O envio de aviso por e-mail passa a usar o coral do próprio aviso e a buscar destinatários apenas desse coral.
+- Depois de trocar de coral, o menu podia mostrar páginas (e o perfil) do coral anterior. Agora a troca descarta as páginas já carregadas, e uma página aberta no coral anterior, em outra aba, recarrega sozinha.
+
 ## [2.0.0] - 2026-12-06
 
 ### Adicionado
@@ -43,7 +50,8 @@ Primeira versão em produção.
 - Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
 - Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
 
-[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.0.0...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/alkuntze/controlar_coral/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/alkuntze/controlar_coral/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/alkuntze/controlar_coral/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/alkuntze/controlar_coral/releases/tag/v1.0.0

@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\DefinirCoral;
+use App\Jobs\EnviarAvisoPorEmail;
+use App\Mail\AvisoMail;
 use App\Models\Aviso;
 use App\Models\Coral;
 use App\Models\Coralista;
@@ -16,6 +18,7 @@ use App\Models\Vinculo;
 use App\Support\CoralAtual;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route as Rotas;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -249,6 +252,50 @@ class MultiCoralTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('ensaios', 0)->has('porNaipe', 0)->has('porCoralista.data', 0));
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page->has('presencaNaipes', 0));
+    }
+
+    public function test_email_do_aviso_roda_sem_coral_na_requisicao_e_so_para_o_coral_do_aviso(): void
+    {
+        Mail::fake();
+        $this->noOutroCoral(fn () => Coralista::factory()->create(['email' => 'fora@x.local', 'consentimento_em' => now()]));
+        Coralista::factory()->create(['email' => 'daqui@x.local', 'consentimento_em' => now()]);
+        $aviso = Aviso::factory()->create(['para_todos' => true]);
+
+        CoralAtual::limpar();
+        (new EnviarAvisoPorEmail($aviso))->handle();
+
+        Mail::assertSent(AvisoMail::class, 1);
+        Mail::assertSent(AvisoMail::class, fn (AvisoMail $m) => $m->hasTo('daqui@x.local'));
+        $this->assertNull(CoralAtual::id());
+    }
+
+    public function test_pagina_com_registro_na_url_abre(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $evento = Evento::factory()->create();
+
+        $this->actingAs($admin)->get(route('eventos.show', $evento))->assertOk();
+        $this->actingAs($admin)->get(route('eventos.edit', $evento))->assertOk();
+    }
+
+    public function test_pagina_aberta_no_coral_anterior_recarrega_depois_da_troca(): void
+    {
+        $master = User::factory()->admin()->create(['master' => true]);
+        $outro = $this->noOutroCoral(fn (Coral $c) => $c);
+
+        $versaoAntes = $this->actingAs($master)->get(route('eventos.index'))->viewData('page')['version'];
+        $this->actingAs($master)->post(route('corais.entrar', $outro));
+
+        // Navegação do Inertia vinda da página do coral anterior: o servidor manda recarregar (409).
+        $this->actingAs($master)
+            ->get(route('eventos.index'), ['X-Inertia' => 'true', 'X-Inertia-Version' => $versaoAntes])
+            ->assertStatus(409);
+
+        $versaoDepois = $this->actingAs($master)->get(route('eventos.index'))->viewData('page')['version'];
+        $this->assertNotSame($versaoAntes, $versaoDepois);
+        $this->actingAs($master)
+            ->get(route('eventos.index'), ['X-Inertia' => 'true', 'X-Inertia-Version' => $versaoDepois])
+            ->assertOk();
     }
 
     /** Toda rota da aplicação com login passa pelo middleware do coral. */

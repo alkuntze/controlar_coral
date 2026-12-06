@@ -63,6 +63,7 @@ class Aviso extends Model
     public function destinatariosEmail(): Builder
     {
         return Coralista::query()
+            ->where('coralistas.coral_id', $this->coral_id)
             ->where('situacao', SituacaoCoralista::Ativo)
             ->naoAnonimizados()
             ->whereNotNull('email')
@@ -75,6 +76,7 @@ class Aviso extends Model
     public function publico(): Builder
     {
         return Coralista::query()
+            ->where('coralistas.coral_id', $this->coral_id)
             ->where('situacao', SituacaoCoralista::Ativo)
             ->naoAnonimizados()
             ->when(! $this->para_todos, fn (Builder $q) => $q->whereIn('naipe_id', $this->naipes->pluck('id')));

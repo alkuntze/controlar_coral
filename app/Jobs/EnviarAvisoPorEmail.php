@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Mail\AvisoMail;
 use App\Models\Aviso;
 use App\Models\Coralista;
+use App\Support\CoralAtual;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -21,6 +22,12 @@ class EnviarAvisoPorEmail
     public function __construct(public Aviso $aviso) {}
 
     public function handle(): void
+    {
+        // Roda depois da resposta (ou numa fila, no futuro): o coral vem do aviso, não da requisição.
+        CoralAtual::em($this->aviso->coral, fn () => $this->enviar());
+    }
+
+    private function enviar(): void
     {
         $this->aviso->load('naipes');
 

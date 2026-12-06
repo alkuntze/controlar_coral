@@ -1,10 +1,11 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { Check, ChevronRight, Plus } from 'lucide-react';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import { create, entrar, escolher } from '@/routes/corais';
+import { trocarCoral } from '@/lib/trocar-coral';
+import { create, escolher } from '@/routes/corais';
 import type { BreadcrumbItem } from '@/types';
 
 type Coral = {
@@ -55,9 +56,7 @@ export default function EscolherCoral({
                                 <button
                                     type="button"
                                     className="flex w-full items-center gap-3 p-4 text-left transition hover:bg-muted/60"
-                                    onClick={() =>
-                                        router.post(entrar(coral.id).url)
-                                    }
+                                    onClick={() => trocarCoral(coral.id)}
                                 >
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2 font-medium">
