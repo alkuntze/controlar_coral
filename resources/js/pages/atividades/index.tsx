@@ -32,7 +32,7 @@ type Atividade = {
     mudancas: { campo: string; antes: Valor; depois: Valor }[];
     detalhes: { rotulo: string; valor: Valor }[];
     ip: string | null;
-    navegador: string | null;
+    dispositivo: string | null;
     user_agent: string | null;
     metodo: string | null;
     url: string | null;
@@ -445,10 +445,12 @@ function Detalhes({ a }: { a: Atividade }) {
                         <dd>{a.ip}</dd>
                     </>
                 )}
-                {a.navegador && (
+                {a.dispositivo && (
                     <>
-                        <dt>Navegador</dt>
-                        <dd title={a.user_agent ?? undefined}>{a.navegador}</dd>
+                        <dt>Dispositivo</dt>
+                        <dd title={a.user_agent ?? undefined}>
+                            {a.dispositivo}
+                        </dd>
                     </>
                 )}
                 {a.url && (

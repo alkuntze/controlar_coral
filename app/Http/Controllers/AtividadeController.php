@@ -78,7 +78,7 @@ class AtividadeController extends Controller
                 $tecnico = [
                     collect($l['detalhes'])->map(fn ($d) => $d['rotulo'].': '.self::texto($d['valor']))->join(' | '),
                     $l['ip'],
-                    $l['navegador'],
+                    $l['dispositivo'],
                     $l['url'],
                 ];
 
@@ -95,7 +95,7 @@ class AtividadeController extends Controller
         })();
 
         return Csv::baixar('log-do-sistema-'.now()->format('Y-m-d-His').'.csv',
-            ['Data e hora', 'Usuário', 'Ação', 'Tipo', 'Registro', 'Parte', 'Campo', 'Antes', 'Depois', 'Detalhes', 'IP', 'Navegador', 'Endereço'],
+            ['Data e hora', 'Usuário', 'Ação', 'Tipo', 'Registro', 'Parte', 'Campo', 'Antes', 'Depois', 'Detalhes', 'IP', 'Dispositivo', 'Endereço'],
             $linhas,
         );
     }

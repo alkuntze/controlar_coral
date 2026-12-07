@@ -2,6 +2,8 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Download, Pencil, ShieldX } from 'lucide-react';
 import AcessoCoralista from '@/components/acesso-coralista';
 import type { Acesso } from '@/components/acesso-coralista';
+import AcessosUsuario from '@/components/acessos-usuario';
+import type { Acessos } from '@/components/acessos-usuario';
 import DataInput from '@/components/data-input';
 import Formulario from '@/components/formulario';
 import InputError from '@/components/input-error';
@@ -88,6 +90,8 @@ type Props = {
     podeGerenciar: boolean;
     /** Só para o administrador. */
     acesso: Acesso | null;
+    /** Dispositivos da conta ligada: só para o administrador geral. */
+    acessos: Acessos | null;
 };
 
 const hoje = () => new Date().toISOString().slice(0, 10);
@@ -120,6 +124,7 @@ export default function CoralistaShow({
     situacoes,
     podeGerenciar,
     acesso,
+    acessos,
 }: Props) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Coralistas', href: index() },
@@ -225,6 +230,13 @@ export default function CoralistaShow({
                         acesso={acesso}
                         coralista={coralista}
                         lidera={coralista.lidera}
+                    />
+                )}
+
+                {acessos && acesso?.usuario && (
+                    <AcessosUsuario
+                        acessos={acessos}
+                        userId={acesso.usuario.id}
                     />
                 )}
 

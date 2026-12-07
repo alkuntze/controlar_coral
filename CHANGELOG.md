@@ -9,6 +9,16 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.2.0] - 2026-12-07
+
+### Adicionado
+- Log do sistema mostra o dispositivo de cada ação (por exemplo, "Celular · Android 14 · Chrome 131"): tipo (celular, tablet ou computador), sistema e navegador. No detalhe do registro, o campo "Navegador" passou a se chamar "Dispositivo".
+- Coluna "Dispositivo" na exportação CSV do log.
+- Quadro "Acessos" no cadastro do usuário e na ficha do coralista (quando ele tem conta ligada), visível só para o administrador geral: último acesso (data e hora, dispositivo e IP), dispositivos já usados com primeiro e último login e quantidade de logins, e link para o log filtrado.
+
+### Alterado
+- O dispositivo também aparece no histórico antigo do log, pois é lido do que já estava gravado. Não exige passo extra no deploy (sem migration).
+
 ## [2.1.0] - 2026-12-06
 
 ### Adicionado
@@ -58,7 +68,8 @@ Primeira versão em produção.
 - Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
 - Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
 
-[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.1.0...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/alkuntze/controlar_coral/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/alkuntze/controlar_coral/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/alkuntze/controlar_coral/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/alkuntze/controlar_coral/compare/v1.1.0...v2.0.0

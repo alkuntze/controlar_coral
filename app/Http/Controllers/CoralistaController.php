@@ -12,6 +12,7 @@ use App\Models\Naipe;
 use App\Models\Obra;
 use App\Models\ObraSolista;
 use App\Models\User;
+use App\Support\Acesso\AcessosDoUsuario;
 use App\Support\Auditoria\Auditoria;
 use App\Support\Idade;
 use App\Support\Miniatura;
@@ -170,6 +171,10 @@ class CoralistaController extends Controller
                     'ativo' => $coralista->vinculo->ativo && $coralista->vinculo->user->ativo,
                 ] : null,
             ] : null,
+            // Dispositivos e último acesso da conta ligada: só o administrador geral.
+            'acessos' => $coralista->vinculo && $user->isAdministradorGeral()
+                ? AcessosDoUsuario::resumo($coralista->vinculo->user)
+                : null,
             'historicoNaipes' => $coralista->historicoNaipes->map(fn (CoralistaNaipe $h) => [
                 'id' => $h->id,
                 'naipe' => $h->naipe->nome,

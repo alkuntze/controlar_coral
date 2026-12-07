@@ -5,6 +5,7 @@ namespace App\Support\Auditoria;
 use App\Enums\AcaoAtividade;
 use App\Models\Atividade;
 use App\Support\Acesso\Permissoes;
+use App\Support\Dispositivo;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -48,7 +49,7 @@ class Formatador
                 ->values()
                 ->all(),
             'ip' => $a->ip,
-            'navegador' => self::navegador($a->user_agent),
+            'dispositivo' => Dispositivo::descrever($a->user_agent),
             'user_agent' => $a->user_agent,
             'metodo' => $a->metodo,
             'url' => $a->url,
@@ -159,37 +160,5 @@ class Formatador
                     $this->existentes[$tipo] = array_fill_keys($classe::whereKey($grupo->pluck('alvo_id')->unique())->pluck('id')->all(), true);
                 }
             });
-    }
-
-    /** "Chrome no Android", a partir do user agent. */
-    public static function navegador(?string $userAgent): ?string
-    {
-        if (! $userAgent) {
-            return null;
-        }
-
-        $navegador = match (true) {
-            str_contains($userAgent, 'Edg/') => 'Edge',
-            str_contains($userAgent, 'OPR/') => 'Opera',
-            str_contains($userAgent, 'SamsungBrowser') => 'Samsung Internet',
-            str_contains($userAgent, 'Firefox/') => 'Firefox',
-            str_contains($userAgent, 'Chrome/') || str_contains($userAgent, 'CriOS/') => 'Chrome',
-            str_contains($userAgent, 'Safari/') => 'Safari',
-            default => null,
-        };
-
-        $sistema = match (true) {
-            str_contains($userAgent, 'Android') => 'Android',
-            str_contains($userAgent, 'iPhone') || str_contains($userAgent, 'iPad') => 'iPhone/iPad',
-            str_contains($userAgent, 'Windows') => 'Windows',
-            str_contains($userAgent, 'Mac OS X') => 'Mac',
-            str_contains($userAgent, 'Linux') => 'Linux',
-            default => null,
-        };
-
-        return match (true) {
-            $navegador && $sistema => "{$navegador} no {$sistema}",
-            default => $navegador ?? $sistema ?? 'Outro',
-        };
     }
 }

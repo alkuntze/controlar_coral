@@ -1,5 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
+import AcessosUsuario from '@/components/acessos-usuario';
+import type { Acessos } from '@/components/acessos-usuario';
 import Formulario from '@/components/formulario';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -31,9 +33,16 @@ type Props = {
     usuario?: Usuario;
     perfis: (Opcao & { so_proprio_naipe: boolean })[];
     coralistas: { id: number; nome: string }[];
+    /** Só para o administrador geral, ao editar. */
+    acessos?: Acessos | null;
 };
 
-export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
+export default function UsuarioForm({
+    usuario,
+    perfis,
+    coralistas,
+    acessos,
+}: Props) {
     const editando = usuario !== undefined;
     const titulo = editando ? `Editar ${usuario.name}` : 'Novo usuário';
     const [perfilId, setPerfilId] = useState(String(usuario?.perfil_id ?? ''));
@@ -208,6 +217,10 @@ export default function UsuarioForm({ usuario, perfis, coralistas }: Props) {
                         </>
                     )}
                 </Formulario>
+
+                {editando && acessos && (
+                    <AcessosUsuario acessos={acessos} userId={usuario.id} />
+                )}
             </div>
         </AppLayout>
     );

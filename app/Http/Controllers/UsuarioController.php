@@ -7,6 +7,7 @@ use App\Models\Coralista;
 use App\Models\PerfilAcesso;
 use App\Models\User;
 use App\Models\Vinculo;
+use App\Support\Acesso\AcessosDoUsuario;
 use App\Support\CoralAtual;
 use App\Support\Paginacao;
 use Illuminate\Http\RedirectResponse;
@@ -146,6 +147,7 @@ class UsuarioController extends Controller
                 'master' => $usuario->master,
                 'editaConta' => self::editaConta($usuario, request()->user()),
             ],
+            'acessos' => request()->user()->isAdministradorGeral() ? AcessosDoUsuario::resumo($usuario) : null,
         ]);
     }
 
