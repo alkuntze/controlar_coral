@@ -9,6 +9,16 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.4.1] - 2026-12-07
+
+### Corrigido
+- Página de chamada do evento dava erro quando alguém da escala estava com "não vai" e ninguém tinha ausência avisada na data. Agora abre normalmente.
+
+### Alterado
+- Desempenho: a fonte do sistema (Instrument Sans) agora é servida pelo próprio sistema, e não mais por um site externo. Quando esse site não respondia, a primeira carga e o login levavam cerca de 30 segundos; agora levam cerca de 0,3 segundo. O visual é o mesmo.
+- Privacidade: o endereço (IP) de quem usa o sistema deixa de ser enviado a um serviço de terceiros para carregar a fonte.
+- Deploy: sem migration e sem passo manual; o build de produção instala o pacote novo da fonte pelo `package-lock.json`.
+
 ## [2.4.0] - 2026-12-07
 
 ### Adicionado
@@ -92,7 +102,8 @@ Primeira versão em produção.
 - Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
 - Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
 
-[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.4.0...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.4.1...HEAD
+[2.4.1]: https://github.com/alkuntze/controlar_coral/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/alkuntze/controlar_coral/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/alkuntze/controlar_coral/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/alkuntze/controlar_coral/compare/v2.1.0...v2.2.0

@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 
+/* Fonte servida pelo próprio sistema (antes vinha do fonts.bunny.net, que travava a primeira carga quando não respondia). */
+@import '@fontsource/instrument-sans/latin-400.css';
+@import '@fontsource/instrument-sans/latin-500.css';
+@import '@fontsource/instrument-sans/latin-600.css';
+
 @import 'tw-animate-css';
 
 @source '../views';

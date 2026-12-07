@@ -53,6 +53,8 @@ class EventoChamadaController extends Controller
             ->cobrindo($evento->data)
             ->whereIn('coralista_id', $coralistas->pluck('id'))
             ->get()
+            // toBase: a lista recebe textos a seguir (uma coleção de models vazia quebraria no only()).
+            ->toBase()
             ->mapWithKeys(fn (AusenciaAvisada $a) => [$a->coralista_id => 'Avisou: '.($a->motivo ?: 'ausência')]);
 
         foreach ($escala->where('confirmacao', Confirmacao::Recusado) as $id => $e) {

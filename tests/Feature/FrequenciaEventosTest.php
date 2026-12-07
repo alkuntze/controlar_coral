@@ -62,6 +62,17 @@ class FrequenciaEventosTest extends TestCase
                 ->where('podeFazerChamada', true));
     }
 
+    public function test_nao_vai_sem_nenhuma_ausencia_avisada(): void
+    {
+        $bia = Coralista::factory()->create();
+        $evento = $this->eventoCom([$bia]);
+        $evento->escala()->update(['confirmacao' => Confirmacao::Recusado]);
+
+        $this->actingAs($this->secretaria())->get(route('eventos.chamada.edit', $evento))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where("avisos.{$bia->id}", 'Confirmação: não vai'));
+    }
+
     public function test_evento_sem_escala_abre_com_os_ativos(): void
     {
         Coralista::factory()->create(['nome' => 'Ativa']);
