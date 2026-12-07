@@ -202,7 +202,7 @@ class EnsaiosTest extends TestCase
 
         $this->actingAs($regente)->get(route('frequencia'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('ensaios', 4)
+                ->where('realizados', 4)
                 ->where('porCoralista.data.0.total', 4)
                 ->where('porCoralista.data.0.atrasos', 1)
                 ->where('porCoralista.data.0.percentual', 50)

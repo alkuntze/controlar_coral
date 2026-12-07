@@ -9,6 +9,7 @@ import Formulario from '@/components/formulario';
 import InputError from '@/components/input-error';
 import LiderBadge from '@/components/lider-badge';
 import LinkHistorico from '@/components/link-historico';
+import Percentual from '@/components/percentual';
 import SituacaoBadge from '@/components/situacao-badge';
 import SolistaBadge from '@/components/solista-badge';
 import { Button } from '@/components/ui/button';
@@ -30,6 +31,7 @@ import AppLayout from '@/layouts/app-layout';
 import { confirmar } from '@/lib/alertas';
 import { formatarData, formatarTelefone } from '@/lib/formatos';
 import { primeiroNome } from '@/lib/whatsapp';
+import { frequencia as rotaFrequencia } from '@/routes';
 import {
     anonimizar,
     dados as rotaDados,
@@ -92,7 +94,49 @@ type Props = {
     acesso: Acesso | null;
     /** Dispositivos da conta ligada: só para o administrador geral. */
     acessos: Acessos | null;
+    /** Últimos 3 meses; null sem permissão de ver a frequência. */
+    frequencia: {
+        de: string;
+        ate: string;
+        ensaios: TotaisFrequencia | null;
+        eventos: TotaisFrequencia | null;
+    } | null;
 };
+
+type TotaisFrequencia = {
+    total: number;
+    presentes: number;
+    atrasos: number;
+    faltas: number;
+    justificadas: number;
+    percentual: number;
+};
+
+function ResumoFrequencia({
+    rotulo,
+    totais,
+}: {
+    rotulo: string;
+    totais: TotaisFrequencia | null;
+}) {
+    return (
+        <div className="space-y-1">
+            <p className="text-sm text-muted-foreground">{rotulo}</p>
+            {totais ? (
+                <>
+                    <Percentual valor={totais.percentual} />
+                    <p className="text-xs text-muted-foreground">
+                        {totais.presentes} P · {totais.atrasos} A ·{' '}
+                        {totais.faltas} F · {totais.justificadas} FJ (
+                        {totais.total} chamada{totais.total === 1 ? '' : 's'})
+                    </p>
+                </>
+            ) : (
+                <p className="text-sm">Sem chamada no período.</p>
+            )}
+        </div>
+    );
+}
 
 const hoje = () => new Date().toISOString().slice(0, 10);
 
@@ -125,6 +169,7 @@ export default function CoralistaShow({
     podeGerenciar,
     acesso,
     acessos,
+    frequencia: freq,
 }: Props) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Coralistas', href: index() },
@@ -224,6 +269,34 @@ export default function CoralistaShow({
                         )}
                     </CardContent>
                 </Card>
+
+                {freq && (
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between gap-2">
+                            <CardTitle>
+                                Frequência nos últimos 3 meses
+                            </CardTitle>
+                            <Link
+                                href={rotaFrequencia({
+                                    query: { de: freq.de, ate: freq.ate },
+                                })}
+                                className="text-sm text-primary hover:underline"
+                            >
+                                Ver todos
+                            </Link>
+                        </CardHeader>
+                        <CardContent className="grid gap-6 sm:grid-cols-2">
+                            <ResumoFrequencia
+                                rotulo="Ensaios"
+                                totais={freq.ensaios}
+                            />
+                            <ResumoFrequencia
+                                rotulo="Eventos (quando escalado)"
+                                totais={freq.eventos}
+                            />
+                        </CardContent>
+                    </Card>
+                )}
 
                 {acesso && !coralista.anonimizado && (
                     <AcessoCoralista

@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import DataInput from '@/components/data-input';
 import Exportar from '@/components/exportar';
 import Heading from '@/components/heading';
@@ -18,12 +18,20 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
+import { cn } from '@/lib/utils';
 import { frequencia } from '@/routes';
 import {
     exportar as exportarFrequencia,
     imprimir as imprimirFrequencia,
 } from '@/routes/frequencia';
 import type { BreadcrumbItem } from '@/types';
+
+type Origem = 'ensaios' | 'eventos';
+
+const abas: { valor: Origem; rotulo: string }[] = [
+    { valor: 'ensaios', rotulo: 'Ensaios' },
+    { valor: 'eventos', rotulo: 'Eventos' },
+];
 
 type Totais = {
     total: number;
@@ -35,8 +43,9 @@ type Totais = {
 };
 
 type Props = {
-    filtros: { de: string; ate: string; naipe: string };
-    ensaios: number;
+    filtros: { de: string; ate: string; naipe: string; origem: Origem };
+    /** Ensaios ou eventos com chamada no período. */
+    realizados: number;
     porNaipe: (Totais & { naipe_id: number; naipe: string })[];
     porCoralista: Paginado<
         Totais & {
@@ -88,11 +97,13 @@ function Celulas({ l }: { l: Totais }) {
 
 export default function Frequencia({
     filtros,
-    ensaios,
+    realizados,
     porNaipe,
     porCoralista,
     naipes,
 }: Props) {
+    const eventos = filtros.origem === 'eventos';
+
     const filtrar = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const dados = Object.fromEntries(new FormData(e.currentTarget));
@@ -106,8 +117,32 @@ export default function Frequencia({
             <div className="max-w-4xl space-y-6 p-4">
                 <Heading
                     title="Frequência"
-                    description="Atraso conta como presença. Ensaios cancelados ficam de fora."
+                    description={
+                        eventos
+                            ? 'Chamada feita depois de cada evento: só conta quem estava na escala. Atraso conta como presença.'
+                            : 'Atraso conta como presença. Ensaios cancelados ficam de fora.'
+                    }
                 />
+
+                <nav className="flex gap-1 border-b" aria-label="Origem">
+                    {abas.map((a) => (
+                        <Link
+                            key={a.valor}
+                            href={frequencia({
+                                query: { ...filtros, origem: a.valor },
+                            })}
+                            preserveScroll
+                            className={cn(
+                                '-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors',
+                                filtros.origem === a.valor
+                                    ? 'border-primary text-foreground'
+                                    : 'border-transparent text-muted-foreground hover:text-foreground',
+                            )}
+                        >
+                            {a.rotulo}
+                        </Link>
+                    ))}
+                </nav>
 
                 <Exportar
                     csv={exportarFrequencia({ query: filtros }).url}
@@ -119,6 +154,7 @@ export default function Frequencia({
                     onSubmit={filtrar}
                     className="grid gap-4 sm:grid-cols-4 sm:items-end"
                 >
+                    <input type="hidden" name="origem" value={filtros.origem} />
                     <div className="grid gap-2">
                         <Label htmlFor="de">De</Label>
                         <DataInput
@@ -151,9 +187,9 @@ export default function Frequencia({
                 </form>
 
                 <p className="text-sm text-muted-foreground">
-                    {ensaios === 0
-                        ? 'Nenhum ensaio com chamada no período.'
-                        : `${ensaios} ensaio(s) com chamada no período.`}
+                    {realizados === 0
+                        ? `Nenhum ${eventos ? 'evento' : 'ensaio'} com chamada no período.`
+                        : `${realizados} ${eventos ? 'evento(s)' : 'ensaio(s)'} com chamada no período.`}
                 </p>
 
                 {porNaipe.length > 0 && (

@@ -3,6 +3,7 @@ import {
     ArrowDown,
     ArrowUp,
     CalendarDays,
+    ClipboardCheck,
     Copy,
     LayoutGrid,
     MapPin,
@@ -39,6 +40,7 @@ import {
     index,
     setlist as rotaSetlist,
 } from '@/routes/eventos';
+import { edit as verChamada } from '@/routes/eventos/chamada';
 import { edit as editarEscala } from '@/routes/eventos/escala';
 import { show as verPalco } from '@/routes/eventos/palco';
 import { index as whatsapp } from '@/routes/whatsapp';
@@ -57,6 +59,9 @@ type Evento = {
     observacoes: string | null;
     tem_palco: boolean;
     posicionados: number;
+    aceita_chamada: boolean;
+    chamada_registrada: number;
+    chamada_presentes: number;
 };
 
 type ItemSetlist = {
@@ -96,6 +101,7 @@ type Props = {
     podeEscala: boolean;
     podePalco: boolean;
     podeConfirmar: boolean;
+    podeFazerChamada: boolean;
     podeExcluir: boolean;
     naipeConfirmavel: number | null;
     podeEnviarWhatsapp: boolean;
@@ -180,6 +186,7 @@ export default function EventoShow({
     podeEscala,
     podePalco,
     podeConfirmar,
+    podeFazerChamada,
     podeExcluir,
     naipeConfirmavel,
     podeEnviarWhatsapp,
@@ -194,7 +201,7 @@ export default function EventoShow({
     const excluir = async () => {
         const ok = await confirmar({
             titulo: `Excluir ${evento.titulo}?`,
-            texto: 'O setlist, a escala e o mapa do palco deste evento também serão apagados.',
+            texto: 'O setlist, a escala, a chamada e o mapa do palco deste evento também serão apagados.',
             botao: 'Excluir evento',
             perigo: true,
         });
@@ -345,6 +352,31 @@ export default function EventoShow({
                                     ? 'Abrir o mapa'
                                     : 'Montar o mapa'
                                 : 'Ver o mapa'}
+                        </Link>
+                    </Button>
+                </section>
+
+                <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+                    <div>
+                        <h3 className="flex items-center gap-2 font-medium">
+                            <ClipboardCheck className="size-4 text-muted-foreground" />
+                            Chamada
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                            {evento.chamada_registrada > 0
+                                ? `${evento.chamada_presentes} de ${evento.chamada_registrada} presente(s). Conta na frequência dos eventos.`
+                                : evento.aceita_chamada
+                                  ? 'Ainda não feita. Conta na frequência dos eventos.'
+                                  : 'Abre no dia do evento.'}
+                        </p>
+                    </div>
+                    <Button variant="outline" asChild>
+                        <Link href={verChamada(evento.id)}>
+                            {podeFazerChamada && evento.aceita_chamada
+                                ? evento.chamada_registrada > 0
+                                    ? 'Abrir a chamada'
+                                    : 'Fazer a chamada'
+                                : 'Ver a chamada'}
                         </Link>
                     </Button>
                 </section>

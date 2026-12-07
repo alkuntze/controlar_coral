@@ -7,6 +7,7 @@ use App\Http\Controllers\CoralController;
 use App\Http\Controllers\CoralistaController;
 use App\Http\Controllers\DadosPessoaisController;
 use App\Http\Controllers\EnsaioController;
+use App\Http\Controllers\EventoChamadaController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\EventoEscalaController;
 use App\Http\Controllers\EventoPalcoController;
@@ -89,6 +90,8 @@ Route::middleware(['auth', 'verified', 'coral'])->group(function () {
     Route::get('eventos/{evento}/escala', [EventoEscalaController::class, 'edit'])->name('eventos.escala.edit');
     Route::put('eventos/{evento}/escala', [EventoEscalaController::class, 'update'])->name('eventos.escala.update');
     Route::post('eventos/{evento}/confirmacao', [EventoEscalaController::class, 'confirmar'])->name('eventos.confirmacao');
+    Route::get('eventos/{evento}/chamada', [EventoChamadaController::class, 'edit'])->name('eventos.chamada.edit');
+    Route::put('eventos/{evento}/chamada', [EventoChamadaController::class, 'update'])->name('eventos.chamada.update');
     Route::get('eventos/{evento}/palco', [EventoPalcoController::class, 'show'])->name('eventos.palco.show');
     Route::put('eventos/{evento}/palco', [EventoPalcoController::class, 'update'])->name('eventos.palco.update');
     Route::get('eventos/{evento}/exportar', [ExportacaoController::class, 'eventoCsv'])->name('eventos.exportar');

@@ -249,7 +249,7 @@ class MultiCoralTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)->get(route('frequencia'))
-            ->assertInertia(fn (Assert $page) => $page->where('ensaios', 0)->has('porNaipe', 0)->has('porCoralista.data', 0));
+            ->assertInertia(fn (Assert $page) => $page->where('realizados', 0)->has('porNaipe', 0)->has('porCoralista.data', 0));
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page->has('presencaNaipes', 0));
     }

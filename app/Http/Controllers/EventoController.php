@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Confirmacao;
 use App\Enums\StatusObra;
+use App\Enums\StatusPresenca;
 use App\Enums\TipoEvento;
 use App\Http\Requests\Eventos\EventoRequest;
 use App\Models\Ensaio;
@@ -104,6 +105,9 @@ class EventoController extends Controller
                 'observacoes' => $evento->observacoes,
                 'tem_palco' => $evento->temPalco(),
                 'posicionados' => $evento->posicoes()->count(),
+                'aceita_chamada' => $evento->aceitaChamada(),
+                'chamada_registrada' => $evento->presencas()->count(),
+                'chamada_presentes' => $evento->presencas()->whereIn('status', StatusPresenca::valoresDePresenca())->count(),
             ],
             'setlist' => $evento->setlist->map(fn (EventoObra $item) => [
                 'obra_id' => $item->obra_id,
@@ -138,6 +142,7 @@ class EventoController extends Controller
             'podeEscala' => $podeEscala,
             'podePalco' => $user->can('palco', $evento),
             'podeConfirmar' => $user->can('confirmar', $evento),
+            'podeFazerChamada' => $user->can('chamada', $evento),
             'podeExcluir' => $user->can('delete', $evento),
             // Null = confirma todos os naipes; senão, só o naipe liderado.
             'naipeConfirmavel' => $user->restritoAoNaipe() ? $user->naipeRestrito() : null,

@@ -50,6 +50,18 @@ class Evento extends Model
         return $this->hasMany(EventoPosicao::class);
     }
 
+    /** Chamada feita depois do evento. */
+    public function presencas(): HasMany
+    {
+        return $this->hasMany(EventoPresenca::class);
+    }
+
+    /** A chamada abre no dia do evento. */
+    public function aceitaChamada(): bool
+    {
+        return $this->data->lte(today());
+    }
+
     public function scopeProximos(Builder $query): Builder
     {
         return $query->whereDate('data', '>=', today())->orderBy('data')->orderBy('hora_inicio');

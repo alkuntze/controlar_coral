@@ -38,6 +38,8 @@ class PainelController extends Controller
 
         $naipeId = $user->restritoAoNaipe() ? $user->naipeRestrito() : null;
         $ultimos = Frequencia::ultimosEnsaios(self::ENSAIOS_RECENTES);
+        // Eventos medidos à parte; null quando o perfil não vê eventos.
+        $ultimosEventos = $user->can('viewAny', Evento::class) ? Frequencia::ultimosEventos(self::ENSAIOS_RECENTES) : null;
         $naipes = Naipe::orderBy('ordem')->get(['id', 'nome', 'sigla', 'ordem'])->keyBy('id');
         $proximos = Ensaio::validos()->proximos()->limit(4)->get();
         $proximo = $proximos->first();
@@ -96,6 +98,11 @@ class PainelController extends Controller
                     ->values()
                 : []),
             'presencaNaipes' => Frequencia::porNaipe(null, null, $naipeId, $ultimos)
+                ->map(fn (array $l) => [...$l, 'naipe' => $naipes[$l['naipe_id']]->nome ?? '—', 'ordem' => $naipes[$l['naipe_id']]->ordem ?? 99])
+                ->sortBy('ordem')
+                ->values(),
+            'eventosRecentes' => $ultimosEventos === null ? null : count($ultimosEventos),
+            'presencaNaipesEventos' => $ultimosEventos === null ? null : Frequencia::porNaipe(null, null, $naipeId, $ultimosEventos, Frequencia::EVENTOS)
                 ->map(fn (array $l) => [...$l, 'naipe' => $naipes[$l['naipe_id']]->nome ?? '—', 'ordem' => $naipes[$l['naipe_id']]->ordem ?? 99])
                 ->sortBy('ordem')
                 ->values(),

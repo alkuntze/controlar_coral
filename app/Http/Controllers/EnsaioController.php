@@ -11,14 +11,12 @@ use App\Models\Ensaio;
 use App\Models\GrupoWhatsapp;
 use App\Models\Naipe;
 use App\Models\Presenca;
-use App\Support\Auditoria\Auditoria;
+use App\Services\Chamada;
 use App\Support\Paginacao;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -177,62 +175,9 @@ class EnsaioController extends Controller
                 : 'A chamada só pode ser feita a partir do dia do ensaio.');
         }
 
-        $dados = $request->validate([
-            'presencas' => ['required', 'array'],
-            'presencas.*.coralista_id' => ['required', 'integer', 'distinct'],
-            'presencas.*.status' => ['nullable', Rule::enum(StatusPresenca::class)],
-        ]);
+        $dados = $request->validate(Chamada::regras());
 
-        $user = $request->user();
-        $linhas = collect($dados['presencas']);
-        $existentes = $ensaio->presencas()->get()->keyBy('coralista_id');
-        $coralistas = Coralista::query()
-            ->naoAnonimizados()
-            ->whereIn('id', $linhas->pluck('coralista_id'))
-            ->get()
-            ->keyBy('id');
-
-        // Chefe de naipe só marca o próprio naipe (o do dia da chamada, se já houver registro).
-        $permitido = fn (Coralista $c) => ! $user->restritoAoNaipe()
-            || ($existentes->get($c->id)?->naipe_id ?? $c->naipe_id) === $user->naipeRestrito();
-
-        abort_if($coralistas->count() !== $linhas->count() || $coralistas->contains(fn ($c) => ! $permitido($c)), 403);
-
-        $antes = $existentes->mapWithKeys(fn (Presenca $p) => [$p->coralista_id => $p->status->label()]);
-
-        Auditoria::semRegistro(fn () => DB::transaction(function () use ($linhas, $ensaio, $existentes, $coralistas, $user) {
-            foreach ($linhas as $linha) {
-                $id = (int) $linha['coralista_id'];
-                $existente = $existentes->get($id);
-
-                if (empty($linha['status'])) {
-                    $existente?->delete();
-
-                    continue;
-                }
-
-                Presenca::updateOrCreate(
-                    ['ensaio_id' => $ensaio->id, 'coralista_id' => $id],
-                    [
-                        'status' => $linha['status'],
-                        'naipe_id' => $existente?->naipe_id ?? $coralistas[$id]->naipe_id,
-                        'user_id' => $user->id,
-                    ],
-                );
-            }
-        }));
-
-        // Um registro por chamada, só com quem mudou: "Maria Silva" → Falta / Presente.
-        $depois = $ensaio->presencas()->get()->mapWithKeys(fn (Presenca $p) => [$p->coralista_id => $p->status->label()]);
-        $nomes = Coralista::whereIn('id', $antes->keys()->merge($depois->keys()))->pluck('nome', 'id');
-        $mudou = $antes->keys()->merge($depois->keys())->unique()->filter(fn ($id) => $antes->get($id) !== $depois->get($id));
-
-        Auditoria::complementar(
-            $ensaio,
-            $mudou->mapWithKeys(fn ($id) => [$nomes[$id] ?? "#{$id}" => $antes->get($id)])->all(),
-            $mudou->mapWithKeys(fn ($id) => [$nomes[$id] ?? "#{$id}" => $depois->get($id)])->all(),
-            'Chamada',
-        );
+        Chamada::salvar($ensaio, $dados['presencas'], $request->user());
 
         return back()->with('sucesso', 'Chamada salva.');
     }

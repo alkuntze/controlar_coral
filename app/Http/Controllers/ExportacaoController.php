@@ -70,10 +70,11 @@ class ExportacaoController extends Controller
         Gate::authorize('verFrequencia');
 
         [$de, $ate, $naipeId] = FrequenciaController::periodo($request);
-        $relatorio = FrequenciaController::relatorio($de, $ate, $naipeId);
-        $this->registrar('Frequência', 'CSV', $relatorio['porCoralista']->count(), $this->periodo($de, $ate, $naipeId));
+        $origem = FrequenciaController::origem($request);
+        $relatorio = FrequenciaController::relatorio($de, $ate, $naipeId, $origem);
+        $this->registrar("Frequência nos {$origem}", 'CSV', $relatorio['porCoralista']->count(), $this->periodo($de, $ate, $naipeId));
 
-        return Csv::baixar("frequencia-{$de->format('Y-m-d')}-a-{$ate->format('Y-m-d')}.csv",
+        return Csv::baixar("frequencia-{$origem}-{$de->format('Y-m-d')}-a-{$ate->format('Y-m-d')}.csv",
             ['Coralista', 'Naipe', 'Chamadas', 'Presenças', 'Atrasos', 'Faltas', 'Faltas justificadas', '% de presença'],
             $relatorio['porCoralista']->sortBy('nome', SORT_NATURAL | SORT_FLAG_CASE)->map(fn (array $l) => [
                 $l['nome'],
@@ -93,13 +94,15 @@ class ExportacaoController extends Controller
         Gate::authorize('verFrequencia');
 
         [$de, $ate, $naipeId] = FrequenciaController::periodo($request);
-        $this->registrar('Frequência', 'PDF / impressão', null, $this->periodo($de, $ate, $naipeId));
+        $origem = FrequenciaController::origem($request);
+        $this->registrar("Frequência nos {$origem}", 'PDF / impressão', null, $this->periodo($de, $ate, $naipeId));
 
         return view('impressao.frequencia', [
-            'titulo' => 'Frequência nos ensaios',
+            'titulo' => "Frequência nos {$origem}",
+            'origem' => $origem,
             'subtitulo' => "De {$de->format('d/m/Y')} a {$ate->format('d/m/Y')}"
                 .($naipeId ? ' · '.Naipe::find($naipeId)?->nome : ''),
-            ...FrequenciaController::relatorio($de, $ate, $naipeId),
+            ...FrequenciaController::relatorio($de, $ate, $naipeId, $origem),
         ]);
     }
 

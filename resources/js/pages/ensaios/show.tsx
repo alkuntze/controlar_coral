@@ -2,7 +2,6 @@ import { Head, Link, router } from '@inertiajs/react';
 import {
     CalendarCheck,
     CalendarX,
-    CheckCheck,
     Clock,
     MapPin,
     MessageCircle,
@@ -10,11 +9,11 @@ import {
     Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useChamada } from '@/components/chamada';
+import type { CoralistaChamada, StatusPresenca } from '@/components/chamada';
 import LinkHistorico from '@/components/link-historico';
-import MiniaturaCoralista from '@/components/miniatura-coralista';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import AppLayout from '@/layouts/app-layout';
 import { confirmar } from '@/lib/alertas';
 import {
@@ -22,7 +21,6 @@ import {
     formatarDataComDia,
     formatarHorario,
 } from '@/lib/formatos';
-import { cn } from '@/lib/utils';
 import {
     cancelar,
     chamada as rotaChamada,
@@ -32,8 +30,6 @@ import {
 } from '@/routes/ensaios';
 import { index as whatsapp } from '@/routes/whatsapp';
 import type { BreadcrumbItem } from '@/types';
-
-type Status = 'presente' | 'atraso' | 'falta' | 'falta_justificada';
 
 type Ensaio = {
     id: number;
@@ -46,19 +42,11 @@ type Ensaio = {
     aceita_chamada: boolean;
 };
 
-type Coralista = {
-    id: number;
-    nome: string;
-    miniatura: string | null;
-    naipe_id: number;
-    subnaipe: string | null;
-};
-
 type Props = {
     ensaio: Ensaio;
     naipes: { id: number; nome: string; sigla: string }[];
-    coralistas: Coralista[];
-    chamada: Record<number, Status>;
+    coralistas: CoralistaChamada[];
+    chamada: Record<number, StatusPresenca>;
     /** coralista_id → motivo da ausência avisada que cobre a data. */
     ausencias: Record<number, string>;
     podeEditar: boolean;
@@ -86,40 +74,6 @@ function mensagemEnsaio(ensaio: Ensaio): string {
         .join('\n');
 }
 
-const opcoes: {
-    valor: Status;
-    curto: string;
-    longo: string;
-    cor: string;
-}[] = [
-    {
-        valor: 'presente',
-        curto: 'P',
-        longo: 'Presente',
-        cor: 'data-[state=on]:bg-green-600 data-[state=on]:text-white',
-    },
-    {
-        valor: 'atraso',
-        curto: 'A',
-        longo: 'Atraso',
-        cor: 'data-[state=on]:bg-amber-500 data-[state=on]:text-white',
-    },
-    {
-        valor: 'falta',
-        curto: 'F',
-        longo: 'Falta',
-        cor: 'data-[state=on]:bg-red-600 data-[state=on]:text-white',
-    },
-    {
-        valor: 'falta_justificada',
-        curto: 'FJ',
-        longo: 'Justificada',
-        cor: 'data-[state=on]:bg-sky-600 data-[state=on]:text-white',
-    },
-];
-
-type Marcacoes = Record<number, Status | null>;
-
 export default function EnsaioShow({
     ensaio,
     naipes,
@@ -131,63 +85,32 @@ export default function EnsaioShow({
     podeFazerChamada,
     podeEnviarWhatsapp,
 }: Props) {
-    // Quem avisou ausência já vem como falta justificada, se ainda não tem chamada.
-    const inicial = useMemo<Marcacoes>(
+    const editavel = podeFazerChamada && ensaio.aceita_chamada;
+    const avisos = useMemo(
         () =>
             Object.fromEntries(
-                coralistas.map((c) => [
-                    c.id,
-                    chamada[c.id] ??
-                        (ausencias[c.id] ? 'falta_justificada' : null),
+                Object.entries(ausencias).map(([id, motivo]) => [
+                    id,
+                    `Avisou: ${motivo}`,
                 ]),
             ),
-        [coralistas, chamada, ausencias],
+        [ausencias],
     );
-    const [marcacoes, setMarcacoes] = useState<Marcacoes>(inicial);
-    const [naipeFiltro, setNaipeFiltro] = useState<number | null>(null);
-    const [salvando, setSalvando] = useState(false);
-
-    const editavel = podeFazerChamada && ensaio.aceita_chamada;
-    const alterado = coralistas.some(
-        (c) => marcacoes[c.id] !== (chamada[c.id] ?? null),
-    );
-    const visiveis = coralistas.filter(
-        (c) => naipeFiltro === null || c.naipe_id === naipeFiltro,
-    );
-    const semMarcacao = visiveis.filter((c) => !marcacoes[c.id]).length;
-
-    const contagem = (status: Status) =>
-        coralistas.filter((c) => marcacoes[c.id] === status).length;
-
-    const marcar = (id: number, status: Status | null) =>
-        setMarcacoes((atual) => ({ ...atual, [id]: status }));
-
-    const todosPresentes = () =>
-        setMarcacoes((atual) => {
-            const novo = { ...atual };
-            visiveis.forEach((c) => {
-                novo[c.id] ??= 'presente';
-            });
-
-            return novo;
-        });
-
-    const salvar = () => {
-        router.post(
-            rotaChamada(ensaio.id).url,
-            {
-                presencas: coralistas.map((c) => ({
-                    coralista_id: c.id,
-                    status: marcacoes[c.id] ?? null,
-                })),
-            },
-            {
-                preserveScroll: true,
-                onStart: () => setSalvando(true),
-                onFinish: () => setSalvando(false),
-            },
-        );
-    };
+    const { secao, rodape } = useChamada({
+        naipes,
+        coralistas,
+        chamada,
+        avisos,
+        editavel,
+        avisoFechada: ensaio.aceita_chamada
+            ? null
+            : ensaio.cancelado
+              ? 'Ensaio cancelado: não há chamada e ele não entra no % de presença.'
+              : 'A chamada abre no dia do ensaio. Ausências avisadas já aparecem marcadas abaixo.',
+        url: rotaChamada(ensaio.id).url,
+        metodo: 'post',
+        vazio: 'Nenhum coralista ativo.',
+    });
 
     const [alternando, setAlternando] = useState(false);
 
@@ -333,221 +256,10 @@ export default function EnsaioShow({
                     </p>
                 )}
 
-                <section className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <h3 className="text-lg font-medium">Chamada</h3>
-                        {editavel && semMarcacao > 0 && (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={todosPresentes}
-                            >
-                                <CheckCheck /> Marcar os {semMarcacao} restantes
-                                como presentes
-                            </Button>
-                        )}
-                    </div>
-
-                    {!ensaio.aceita_chamada && (
-                        <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                            {ensaio.cancelado
-                                ? 'Ensaio cancelado: não há chamada e ele não entra no % de presença.'
-                                : 'A chamada abre no dia do ensaio. Ausências avisadas já aparecem marcadas abaixo.'}
-                        </p>
-                    )}
-
-                    {naipes.length > 1 && (
-                        <div className="flex flex-wrap gap-2">
-                            <FiltroNaipe
-                                ativo={naipeFiltro === null}
-                                onClick={() => setNaipeFiltro(null)}
-                            >
-                                Todos
-                            </FiltroNaipe>
-                            {naipes.map((n) => (
-                                <FiltroNaipe
-                                    key={n.id}
-                                    ativo={naipeFiltro === n.id}
-                                    onClick={() => setNaipeFiltro(n.id)}
-                                >
-                                    {n.nome}
-                                </FiltroNaipe>
-                            ))}
-                        </div>
-                    )}
-
-                    {naipes
-                        .filter(
-                            (n) => naipeFiltro === null || n.id === naipeFiltro,
-                        )
-                        .map((naipe) => {
-                            const doNaipe = coralistas.filter(
-                                (c) => c.naipe_id === naipe.id,
-                            );
-
-                            if (doNaipe.length === 0) {
-                                return null;
-                            }
-
-                            const presentes = doNaipe.filter(
-                                (c) =>
-                                    marcacoes[c.id] === 'presente' ||
-                                    marcacoes[c.id] === 'atraso',
-                            ).length;
-
-                            return (
-                                <div
-                                    key={naipe.id}
-                                    className="overflow-hidden rounded-lg border"
-                                >
-                                    <div className="flex items-center justify-between bg-muted/50 px-4 py-2 text-sm font-medium">
-                                        <span>{naipe.nome}</span>
-                                        <span className="text-muted-foreground">
-                                            {presentes}/{doNaipe.length}{' '}
-                                            presentes
-                                        </span>
-                                    </div>
-                                    <ul className="divide-y">
-                                        {doNaipe.map((c) => (
-                                            <LinhaChamada
-                                                key={c.id}
-                                                coralista={c}
-                                                status={marcacoes[c.id]}
-                                                ausencia={ausencias[c.id]}
-                                                editavel={editavel}
-                                                onChange={(s) =>
-                                                    marcar(c.id, s)
-                                                }
-                                            />
-                                        ))}
-                                    </ul>
-                                </div>
-                            );
-                        })}
-
-                    {coralistas.length === 0 && (
-                        <p className="p-8 text-center text-muted-foreground">
-                            Nenhum coralista ativo.
-                        </p>
-                    )}
-                </section>
+                {secao}
             </div>
 
-            {editavel && coralistas.length > 0 && (
-                <div className="sticky bottom-0 z-10 border-t bg-background/95 px-4 py-3 backdrop-blur">
-                    <div className="flex max-w-3xl items-center justify-between gap-3">
-                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                            {opcoes.map((o) => (
-                                <span key={o.valor}>
-                                    <span className="font-semibold">
-                                        {contagem(o.valor)}
-                                    </span>{' '}
-                                    <span className="text-muted-foreground">
-                                        {o.curto}
-                                    </span>
-                                </span>
-                            ))}
-                            {alterado && (
-                                <span className="text-amber-600 dark:text-amber-400">
-                                    não salva
-                                </span>
-                            )}
-                        </div>
-                        <Button
-                            onClick={salvar}
-                            disabled={salvando || !alterado}
-                        >
-                            Salvar chamada
-                        </Button>
-                    </div>
-                </div>
-            )}
+            {rodape}
         </AppLayout>
-    );
-}
-
-function FiltroNaipe({
-    ativo,
-    onClick,
-    children,
-}: {
-    ativo: boolean;
-    onClick: () => void;
-    children: React.ReactNode;
-}) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            className={cn(
-                'rounded-full border px-3 py-1 text-sm transition-colors',
-                ativo
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'hover:bg-muted',
-            )}
-        >
-            {children}
-        </button>
-    );
-}
-
-function LinhaChamada({
-    coralista,
-    status,
-    ausencia,
-    editavel,
-    onChange,
-}: {
-    coralista: Coralista;
-    status: Status | null;
-    ausencia?: string;
-    editavel: boolean;
-    onChange: (status: Status | null) => void;
-}) {
-    return (
-        <li className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 items-center gap-3">
-                <MiniaturaCoralista
-                    nome={coralista.nome}
-                    src={coralista.miniatura}
-                    className="size-10"
-                />
-                <div className="min-w-0">
-                    <p className="truncate font-medium">
-                        {coralista.nome}
-                        {coralista.subnaipe && (
-                            <span className="ml-2 text-xs text-muted-foreground">
-                                {coralista.subnaipe}
-                            </span>
-                        )}
-                    </p>
-                    {ausencia && (
-                        <p className="text-xs text-sky-700 dark:text-sky-300">
-                            Avisou: {ausencia}
-                        </p>
-                    )}
-                </div>
-            </div>
-            <ToggleGroup
-                type="single"
-                variant="outline"
-                value={status ?? ''}
-                onValueChange={(v) => onChange((v || null) as Status | null)}
-                disabled={!editavel}
-                className="w-full shrink-0 sm:w-auto"
-            >
-                {opcoes.map((o) => (
-                    <ToggleGroupItem
-                        key={o.valor}
-                        value={o.valor}
-                        aria-label={o.longo}
-                        className={cn('h-10 flex-1 px-3 sm:flex-none', o.cor)}
-                    >
-                        <span className="sm:hidden">{o.curto}</span>
-                        <span className="hidden sm:inline">{o.longo}</span>
-                    </ToggleGroupItem>
-                ))}
-            </ToggleGroup>
-        </li>
     );
 }

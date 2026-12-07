@@ -52,6 +52,7 @@ final class Permissoes
             'palco' => 'Mapa do palco',
             'excluir' => 'Excluir',
             'confirmar' => 'Lançar confirmação de presença',
+            'chamada' => 'Fazer chamada (depois do evento)',
         ]],
         'avisos' => ['rotulo' => 'Avisos', 'acoes' => [
             'ver' => 'Ver',

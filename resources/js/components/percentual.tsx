@@ -1,7 +1,14 @@
 import { cn } from '@/lib/utils';
 
 /** Barra de % de presença. Abaixo de 75% fica âmbar; abaixo de 50%, vermelha. */
-export default function Percentual({ valor }: { valor: number }) {
+export default function Percentual({
+    valor,
+    compacto = false,
+}: {
+    valor: number;
+    /** Barra menor, para duas colunas lado a lado. */
+    compacto?: boolean;
+}) {
     const cor =
         valor < 50
             ? 'bg-red-500'
@@ -11,7 +18,12 @@ export default function Percentual({ valor }: { valor: number }) {
 
     return (
         <div className="flex items-center gap-2">
-            <div className="h-2 w-20 overflow-hidden rounded-full bg-muted">
+            <div
+                className={cn(
+                    'h-2 overflow-hidden rounded-full bg-muted',
+                    compacto ? 'w-10' : 'w-20',
+                )}
+            >
                 <div
                     className={cn('h-full rounded-full', cor)}
                     style={{ width: `${Math.min(100, valor)}%` }}

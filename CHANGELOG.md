@@ -9,6 +9,20 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.3.0] - 2026-12-07
+
+### Adicionado
+- Chamada depois do evento (presente, atraso, falta, falta justificada), em página própria aberta pelo quadro "Chamada" na página do evento. Entram só os coralistas da escala; evento sem escala abre com os coralistas ativos.
+- Ausência avisada na data do evento e confirmação "não vai" já chegam como falta justificada.
+- A chamada abre no dia do evento. O chefe de naipe faz só o próprio naipe. Tudo fica registrado no log do sistema.
+- Nova permissão "Fazer chamada (depois do evento)", no grupo Eventos. Quem já tinha a chamada dos ensaios (Regente, Secretária e Chefe de naipe nos perfis padrão) recebe a nova automaticamente.
+- Tela Frequência com abas "Ensaios" e "Eventos"; a exportação CSV e a impressão seguem a aba escolhida.
+- Painel: "Presença por naipe" mostra lado a lado os últimos 3 ensaios e os últimos 3 eventos.
+- Ficha do coralista: quadro "Frequência nos últimos 3 meses", com ensaios e eventos.
+
+### Alterado
+- Deploy: a migration cria a tabela de presenças dos eventos e concede a permissão nova aos perfis citados. Não altera dados existentes, ninguém perde acesso e roda sozinha na subida; não há passo manual.
+
 ## [2.2.0] - 2026-12-07
 
 ### Adicionado
@@ -68,7 +82,8 @@ Primeira versão em produção.
 - Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
 - Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
 
-[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.2.0...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/alkuntze/controlar_coral/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/alkuntze/controlar_coral/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/alkuntze/controlar_coral/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/alkuntze/controlar_coral/compare/v2.0.0...v2.0.1

@@ -45,6 +45,16 @@ type Props =
               percentual: number;
               total: number;
           }[];
+          /** Null quando o perfil não vê eventos. */
+          eventosRecentes: number | null;
+          presencaNaipesEventos:
+              | {
+                    naipe_id: number;
+                    naipe: string;
+                    percentual: number;
+                    total: number;
+                }[]
+              | null;
           atrasos: {
               coralista_id: number;
               nome: string;
@@ -100,8 +110,27 @@ export default function Dashboard(props: Props) {
         proximosEventos,
         ausenciasProximo,
         presencaNaipes,
+        eventosRecentes,
+        presencaNaipesEventos,
         atrasos,
     } = props;
+    const comEventos = presencaNaipesEventos !== null;
+    // Uma linha por naipe, com o % dos ensaios e o dos eventos lado a lado.
+    const linhasPresenca = [...presencaNaipes, ...(presencaNaipesEventos ?? [])]
+        .filter(
+            (n, i, todos) =>
+                todos.findIndex((m) => m.naipe_id === n.naipe_id) === i,
+        )
+        .map((n) => ({
+            naipe_id: n.naipe_id,
+            naipe: n.naipe,
+            ensaios: presencaNaipes.find((m) => m.naipe_id === n.naipe_id),
+            eventos: presencaNaipesEventos?.find(
+                (m) => m.naipe_id === n.naipe_id,
+            ),
+        }));
+    const quantos = (n: number | null, um: string, varios: string) =>
+        n === 1 ? `último ${um}` : `últimos ${n} ${varios}`;
     const ultimos =
         ensaiosRecentes === 1
             ? 'no último ensaio'
@@ -212,23 +241,80 @@ export default function Dashboard(props: Props) {
                     </Bloco>
                 )}
 
-                <Bloco titulo={`Presença ${ultimos}`} icone={Users}>
-                    {presencaNaipes.length === 0 ? (
+                <Bloco titulo="Presença por naipe" icone={Users}>
+                    {linhasPresenca.length === 0 ? (
                         <Vazio>Ainda não há chamada registrada.</Vazio>
                     ) : (
-                        <ul className="space-y-2">
-                            {presencaNaipes.map((n) => (
-                                <li
-                                    key={n.naipe_id}
-                                    className="flex items-center justify-between gap-4"
-                                >
-                                    <span className="font-medium">
-                                        {n.naipe}
-                                    </span>
-                                    <Percentual valor={n.percentual} />
-                                </li>
-                            ))}
-                        </ul>
+                        <table className="w-full text-sm">
+                            <thead>
+                                <tr className="text-left text-xs text-muted-foreground">
+                                    <th className="pb-2 font-normal">Naipe</th>
+                                    <th className="pb-2 font-normal">
+                                        Ensaios
+                                        <span className="block">
+                                            (
+                                            {quantos(
+                                                ensaiosRecentes,
+                                                'ensaio',
+                                                'ensaios',
+                                            )}
+                                            )
+                                        </span>
+                                    </th>
+                                    {comEventos && (
+                                        <th className="pb-2 font-normal">
+                                            Eventos
+                                            <span className="block">
+                                                (
+                                                {quantos(
+                                                    eventosRecentes,
+                                                    'evento',
+                                                    'eventos',
+                                                )}
+                                                )
+                                            </span>
+                                        </th>
+                                    )}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {linhasPresenca.map((n) => (
+                                    <tr key={n.naipe_id}>
+                                        <td className="py-1 pr-2 font-medium">
+                                            {n.naipe}
+                                        </td>
+                                        <td className="py-1 pr-2">
+                                            {n.ensaios ? (
+                                                <Percentual
+                                                    valor={n.ensaios.percentual}
+                                                    compacto={comEventos}
+                                                />
+                                            ) : (
+                                                <span className="text-muted-foreground">
+                                                    —
+                                                </span>
+                                            )}
+                                        </td>
+                                        {comEventos && (
+                                            <td className="py-1">
+                                                {n.eventos ? (
+                                                    <Percentual
+                                                        valor={
+                                                            n.eventos.percentual
+                                                        }
+                                                        compacto
+                                                    />
+                                                ) : (
+                                                    <span className="text-muted-foreground">
+                                                        —
+                                                    </span>
+                                                )}
+                                            </td>
+                                        )}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     )}
                 </Bloco>
 

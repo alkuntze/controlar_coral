@@ -68,6 +68,8 @@ erDiagram
     obras ||--o{ evento_obras : ""
     eventos ||--o{ evento_escalas : escala
     eventos ||--o{ evento_posicoes : "mapa de palco"
+    eventos ||--o{ evento_presencas : chamada
+    coralistas ||--o{ evento_presencas : ""
     ocasioes |o--o{ eventos : ""
 
     avisos }o--o{ naipes : aviso_naipe
@@ -375,6 +377,15 @@ Sem filtro de situação, a lista mostra só as obras em uso (em estudo e pronta
 Únicos: (`evento_id`, `fileira`, `coluna`) e (`evento_id`, `coralista_id`).
 "Copiar o mapa de outro evento" é uma ação da tela, sem tabela própria.
 
+**`evento_presencas`**: chamada depois do evento, para a frequência nos eventos (2026-12-07, migration `2026_12_10_000001`).
+Única por (`evento_id`, `coralista_id`). Mesmas colunas e regras de `presencas` (sem `observacao`):
+`evento_id`, `coralista_id`, `naipe_id` (naipe no dia), `status` (`StatusPresenca`), `user_id`.
+- Entra na chamada só quem está na escala; evento sem escala abre com os coralistas ativos. Quem já tem registro continua.
+- Ausência avisada na data e confirmação "não vai" chegam marcadas como falta justificada (dá para trocar).
+- A chamada abre no dia do evento; permissão `eventos.chamada` (a migration deu a todo perfil que já tinha `ensaios.chamada`).
+- A frequência dos eventos é **medida à parte** da dos ensaios (`Frequencia` com origem `eventos`): abas na tela Frequência,
+  colunas lado a lado no painel e na ficha do coralista. Gravação comum às duas chamadas: `App\Services\Chamada`.
+
 **Regras dos eventos** (Entrega 4, 2026-12-05, migration `2026_12_05_000001`):
 - Setlist: a tela manda a lista inteira a cada mudança (a ordem é refeita de 1 a N). A mesma obra pode aparecer
   duas vezes; obras arquivadas não aparecem para incluir. Obra que está em algum setlist não pode ser excluída (FK `restrict`).
@@ -522,6 +533,7 @@ sozinhos: o administrador de cada coral marca (ou uma migration acrescenta, se f
 | Log do sistema | `atividades` |
 | Solistas | `obra_solistas`, `coralistas.solista` |
 | Vários corais e perfis | `corais`, `perfis`, `coral_usuarios`, `coral_id` nas tabelas raiz |
+| Frequência nos eventos | `evento_presencas` |
 
 A exportação CSV/PDF e a LGPD não criam tabelas novas: as colunas de consentimento já entram na Entrega 1.
 

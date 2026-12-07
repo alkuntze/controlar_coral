@@ -1,7 +1,7 @@
 @extends('impressao.layout')
 
 @section('conteudo')
-    <p>{{ $ensaios }} ensaio(s) com chamada no período. Atraso conta como presença no %.</p>
+    <p>{{ $realizados }} {{ $origem === 'eventos' ? 'evento(s)' : 'ensaio(s)' }} com chamada no período. Atraso conta como presença no %.@if ($origem === 'eventos') Só conta quem estava na escala.@endif</p>
 
     <h2>Por naipe</h2>
     <table>

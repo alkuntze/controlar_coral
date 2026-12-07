@@ -12,6 +12,7 @@ use App\Models\Naipe;
 use App\Models\Obra;
 use App\Models\ObraSolista;
 use App\Models\User;
+use App\Services\Frequencia;
 use App\Support\Acesso\AcessosDoUsuario;
 use App\Support\Auditoria\Auditoria;
 use App\Support\Idade;
@@ -170,6 +171,14 @@ class CoralistaController extends Controller
                     'restrito' => $coralista->vinculo->perfil->so_proprio_naipe,
                     'ativo' => $coralista->vinculo->ativo && $coralista->vinculo->user->ativo,
                 ] : null,
+            ] : null,
+            // % de presença nos últimos 3 meses, ensaios e eventos em separado.
+            'frequencia' => $user->can('verFrequencia') ? [
+                'de' => today()->subMonths(3)->toDateString(),
+                'ate' => today()->toDateString(),
+                ...collect(Frequencia::origens())->mapWithKeys(fn (string $origem) => [
+                    $origem => Frequencia::porCoralista(today()->subMonths(3), today(), origem: $origem, coralistaIds: [$coralista->id])->first(),
+                ]),
             ] : null,
             // Dispositivos e último acesso da conta ligada: só o administrador geral.
             'acessos' => $coralista->vinculo && $user->isAdministradorGeral()

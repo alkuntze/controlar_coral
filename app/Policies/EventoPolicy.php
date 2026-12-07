@@ -48,4 +48,10 @@ class EventoPolicy
     {
         return $user->pode('eventos.confirmar');
     }
+
+    /** Chamada depois do evento (o restrito faz só a do próprio naipe: recorte no controller). */
+    public function chamada(User $user, Evento $evento): bool
+    {
+        return $user->pode('eventos.chamada');
+    }
 }

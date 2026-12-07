@@ -46,7 +46,7 @@ final class PerfisPadrao
             [
                 'chave' => 'chefe_naipe',
                 'nome' => 'Chefe de naipe',
-                'descricao' => 'Só o naipe que lidera: chamada, ausências, confirmações e avisos do naipe.',
+                'descricao' => 'Só o naipe que lidera: chamadas (ensaios e eventos), ausências, confirmações e avisos do naipe.',
                 'permissoes' => [
                     'coralistas.ver', 'coralistas.exportar',
                     'naipes.ver',
@@ -54,7 +54,7 @@ final class PerfisPadrao
                     'ausencias.ver', 'ausencias.lancar', 'ausencias.excluir',
                     'frequencia.ver',
                     'repertorio.ver',
-                    'eventos.ver', 'eventos.confirmar',
+                    'eventos.ver', 'eventos.confirmar', 'eventos.chamada',
                     'avisos.ver', 'avisos.cadastrar',
                 ],
                 'so_proprio_naipe' => true,

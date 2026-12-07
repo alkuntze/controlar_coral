@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Coralista;
-use App\Models\Ensaio;
 use App\Models\Naipe;
 use App\Services\Frequencia;
 use App\Support\Paginacao;
@@ -15,7 +14,7 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** % de presença por naipe e por coralista num período. A exportação usa o mesmo relatório. */
+/** % de presença por naipe e por coralista num período, nos ensaios ou nos eventos (abas). A exportação usa o mesmo relatório. */
 class FrequenciaController extends Controller
 {
     public function __invoke(Request $request): Response
@@ -24,14 +23,16 @@ class FrequenciaController extends Controller
 
         $user = $request->user();
         [$de, $ate, $naipeId] = self::periodo($request);
+        $origem = self::origem($request);
         $naipes = Naipe::orderBy('ordem')->get(['id', 'nome']);
-        $relatorio = self::relatorio($de, $ate, $naipeId);
+        $relatorio = self::relatorio($de, $ate, $naipeId, $origem);
 
         return Inertia::render('ensaios/frequencia', [
             'filtros' => [
                 'de' => $de->toDateString(),
                 'ate' => $ate->toDateString(),
                 'naipe' => $naipeId ? (string) $naipeId : '',
+                'origem' => $origem,
             ],
             ...$relatorio,
             'porCoralista' => Paginacao::colecao($relatorio['porCoralista'], $request),
@@ -55,19 +56,27 @@ class FrequenciaController extends Controller
         ];
     }
 
-    /** @return array{ensaios: int, porNaipe: Collection<int, array<string, mixed>>, porCoralista: Collection<int, array<string, mixed>>} */
-    public static function relatorio(CarbonInterface $de, CarbonInterface $ate, ?int $naipeId): array
+    /** Ensaios (padrão) ou eventos. */
+    public static function origem(Request $request): string
+    {
+        $origem = (string) $request->query('origem');
+
+        return in_array($origem, Frequencia::origens(), true) ? $origem : Frequencia::ENSAIOS;
+    }
+
+    /** @return array{realizados: int, porNaipe: Collection<int, array<string, mixed>>, porCoralista: Collection<int, array<string, mixed>>} */
+    public static function relatorio(CarbonInterface $de, CarbonInterface $ate, ?int $naipeId, string $origem = Frequencia::ENSAIOS): array
     {
         $naipes = Naipe::orderBy('ordem')->get(['id', 'nome', 'sigla', 'ordem'])->keyBy('id');
-        $porCoralista = Frequencia::porCoralista($de, $ate, $naipeId);
+        $porCoralista = Frequencia::porCoralista($de, $ate, $naipeId, origem: $origem);
         $coralistas = Coralista::with('naipe:id,sigla')
             ->whereIn('id', $porCoralista->pluck('coralista_id'))
             ->get(['id', 'nome', 'naipe_id', 'anonimizado_em'])
             ->keyBy('id');
 
         return [
-            'ensaios' => Ensaio::validos()->whereDate('data', '>=', $de)->whereDate('data', '<=', $ate)->whereHas('presencas')->count(),
-            'porNaipe' => Frequencia::porNaipe($de, $ate, $naipeId)
+            'realizados' => Frequencia::realizados($de, $ate, $origem),
+            'porNaipe' => Frequencia::porNaipe($de, $ate, $naipeId, origem: $origem)
                 ->map(fn (array $l) => [...$l, 'naipe' => $naipes[$l['naipe_id']]->nome ?? '—'])
                 ->sortBy(fn (array $l) => $naipes[$l['naipe_id']]->ordem ?? 99)
                 ->values(),
