@@ -6,6 +6,7 @@ use App\Enums\Canal;
 use App\Enums\Confirmacao;
 use App\Enums\Perfil;
 use App\Enums\SituacaoCoralista;
+use App\Models\Atividade;
 use App\Models\Coralista;
 use App\Models\Envio;
 use App\Models\Evento;
@@ -253,5 +254,72 @@ class EventosTest extends TestCase
         $this->actingAs($this->secretaria())->delete(route('obras.destroy', $obra))->assertSessionHas('erro');
 
         $this->assertModelExists($obra);
+    }
+
+    public function test_confirmar_todos_so_muda_quem_esta_a_confirmar(): void
+    {
+        [$ana, $bia, $caio] = Coralista::factory()->count(3)->sequence(['nome' => 'Ana'], ['nome' => 'Bia'], ['nome' => 'Caio'])->create();
+        $evento = $this->eventoComEscala($ana, $bia, $caio);
+        $evento->escala()->where('coralista_id', $bia->id)->update(['confirmacao' => Confirmacao::Recusado]);
+
+        $this->actingAs($this->secretaria())->post(route('eventos.confirmacao.todos', $evento))
+            ->assertSessionHas('sucesso', '2 coralistas confirmados.');
+
+        $this->assertSame(
+            ['Ana' => 'confirmado', 'Bia' => 'recusado', 'Caio' => 'confirmado'],
+            $evento->escala()->with('coralista')->get()->mapWithKeys(fn ($e) => [$e->coralista->nome => $e->confirmacao->value])->sortKeys()->all(),
+        );
+        $this->assertNotNull($evento->escala()->where('coralista_id', $ana->id)->value('confirmado_em'));
+
+        // Um registro só no log, com quem mudou.
+        $log = Atividade::where('alvo_tipo', 'evento')->latest('id')->first();
+        $this->assertSame('Confirmar todos', $log->detalhes['contexto']);
+        $this->assertSame(['Ana' => 'Confirmado', 'Caio' => 'Confirmado'], $log->depois);
+        $this->assertSame(0, Atividade::where('alvo_tipo', 'evento_escala')->where('acao', 'alterou')->count());
+
+        $this->actingAs($this->secretaria())->post(route('eventos.confirmacao.todos', $evento))
+            ->assertSessionHas('erro');
+    }
+
+    public function test_confirmar_todos_de_um_naipe(): void
+    {
+        [$s, $t] = Naipe::factory()->count(2)->create();
+        $ana = Coralista::factory()->create(['naipe_id' => $s->id]);
+        $beto = Coralista::factory()->create(['naipe_id' => $t->id]);
+        $evento = $this->eventoComEscala($ana, $beto);
+
+        $this->actingAs($this->secretaria())->post(route('eventos.confirmacao.todos', $evento), ['naipe_id' => $s->id]);
+
+        $this->assertSame(Confirmacao::Confirmado, $evento->escala()->where('coralista_id', $ana->id)->sole()->confirmacao);
+        $this->assertSame(Confirmacao::Pendente, $evento->escala()->where('coralista_id', $beto->id)->sole()->confirmacao);
+    }
+
+    public function test_chefe_de_naipe_confirma_todos_so_do_proprio_naipe(): void
+    {
+        [$s, $t] = Naipe::factory()->count(2)->create();
+        $ana = Coralista::factory()->create(['naipe_id' => $s->id]);
+        $beto = Coralista::factory()->create(['naipe_id' => $t->id]);
+        $evento = $this->eventoComEscala($ana, $beto);
+
+        // Mesmo pedindo outro naipe (ou nenhum), fica no próprio.
+        $this->actingAs(User::factory()->chefeDe($s)->create())
+            ->post(route('eventos.confirmacao.todos', $evento), ['naipe_id' => $t->id]);
+
+        $this->assertSame(Confirmacao::Confirmado, $evento->escala()->where('coralista_id', $ana->id)->sole()->confirmacao);
+        $this->assertSame(Confirmacao::Pendente, $evento->escala()->where('coralista_id', $beto->id)->sole()->confirmacao);
+    }
+
+    public function test_confirmar_todos_exige_permissao_e_naipe_do_coral(): void
+    {
+        $evento = $this->eventoComEscala(Coralista::factory()->create());
+
+        $this->actingAs(User::factory()->comPerfil('Pastor')->create())
+            ->post(route('eventos.confirmacao.todos', $evento))->assertForbidden();
+
+        $naipeDeFora = $this->noOutroCoral(fn () => Naipe::factory()->create());
+        $this->actingAs($this->secretaria())
+            ->post(route('eventos.confirmacao.todos', $evento), ['naipe_id' => $naipeDeFora->id])
+            ->assertSessionHasErrors('naipe_id');
+        $this->assertSame(Confirmacao::Pendente, $evento->escala()->sole()->confirmacao);
     }
 }

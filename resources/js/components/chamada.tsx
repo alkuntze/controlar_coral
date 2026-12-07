@@ -264,7 +264,8 @@ export function useChamada({
     return { secao, rodape };
 }
 
-function FiltroNaipe({
+/** Botões "Todos / Soprano / Contralto…" para mostrar um naipe só. */
+export function FiltroNaipe({
     ativo,
     onClick,
     children,

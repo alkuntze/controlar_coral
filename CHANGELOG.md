@@ -9,6 +9,16 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.4.0] - 2026-12-07
+
+### Adicionado
+- Escala dos eventos: filtro por naipe (Todos, Soprano etc.) na parte "Escala" da página do evento e na página de montar/alterar a escala.
+- Botão "Confirmar todos (N)" na parte "Escala" do evento: passa a confirmado só quem está "a confirmar" (quem avisou que não vai continua como está). Respeita o naipe filtrado, pede confirmação antes e grava um único registro no log do sistema ("Confirmar todos").
+- O chefe de naipe confirma só o próprio naipe. Usa a permissão que já existe para lançar confirmação; não há permissão nova.
+
+### Alterado
+- Deploy: sem migration e sem passo manual.
+
 ## [2.3.0] - 2026-12-07
 
 ### Adicionado
@@ -82,7 +92,8 @@ Primeira versão em produção.
 - Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
 - Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
 
-[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.3.0...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/alkuntze/controlar_coral/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/alkuntze/controlar_coral/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/alkuntze/controlar_coral/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/alkuntze/controlar_coral/compare/v2.0.1...v2.1.0

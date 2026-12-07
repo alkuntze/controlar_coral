@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { FiltroNaipe } from '@/components/chamada';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -34,6 +35,10 @@ export default function EscalaEvento({
 }: Props) {
     const [marcados, setMarcados] = useState(() => new Set(escalados));
     const [salvando, setSalvando] = useState(false);
+    const [naipeFiltro, setNaipeFiltro] = useState<number | null>(null);
+    const naipesComCoralistas = naipes.filter((n) =>
+        coralistas.some((c) => c.naipe_id === n.id),
+    );
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Eventos', href: index() },
@@ -103,10 +108,33 @@ export default function EscalaEvento({
                     description={`${evento.titulo} · ${formatarDataComDia(evento.data)} às ${evento.hora_inicio}. Quem entra fica “a confirmar”.`}
                 />
 
+                {naipesComCoralistas.length > 1 && (
+                    <div className="flex flex-wrap gap-2">
+                        <FiltroNaipe
+                            ativo={naipeFiltro === null}
+                            onClick={() => setNaipeFiltro(null)}
+                        >
+                            Todos
+                        </FiltroNaipe>
+                        {naipesComCoralistas.map((n) => (
+                            <FiltroNaipe
+                                key={n.id}
+                                ativo={naipeFiltro === n.id}
+                                onClick={() => setNaipeFiltro(n.id)}
+                            >
+                                {n.nome}
+                            </FiltroNaipe>
+                        ))}
+                    </div>
+                )}
+
                 {naipes.map((n) => {
                     const lista = coralistas.filter((c) => c.naipe_id === n.id);
 
-                    if (lista.length === 0) {
+                    if (
+                        lista.length === 0 ||
+                        (naipeFiltro !== null && naipeFiltro !== n.id)
+                    ) {
                         return null;
                     }
 

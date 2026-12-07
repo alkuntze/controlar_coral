@@ -9,6 +9,7 @@ use App\Models\Coralista;
 use App\Models\Evento;
 use App\Models\Naipe;
 use App\Support\Auditoria\Auditoria;
+use App\Support\CoralAtual;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -133,5 +134,42 @@ class EventoEscalaController extends Controller
         });
 
         return back();
+    }
+
+    /**
+     * "Confirmar todos": quem está a confirmar passa a confirmado (quem disse que não vai continua).
+     * Opcionalmente só um naipe; o perfil restrito fica sempre no próprio naipe. Um registro só no log.
+     */
+    public function confirmarTodos(Request $request, Evento $evento): RedirectResponse
+    {
+        Gate::authorize('confirmar', $evento);
+
+        $user = $request->user();
+        $dados = $request->validate(['naipe_id' => ['nullable', 'integer', CoralAtual::existe('naipes')]]);
+        $naipeId = $user->restritoAoNaipe() ? $user->naipeRestrito() : ($dados['naipe_id'] ?? null);
+
+        $pendentes = $evento->escala()
+            ->with('coralista:id,nome,naipe_id')
+            ->where('confirmacao', Confirmacao::Pendente)
+            ->when($naipeId, fn ($q, $id) => $q->whereHas('coralista', fn ($c) => $c->where('naipe_id', $id)))
+            ->get();
+
+        if ($pendentes->isEmpty()) {
+            return back()->with('erro', 'Não há ninguém a confirmar.');
+        }
+
+        Auditoria::semRegistro(fn () => $evento->escala()
+            ->whereKey($pendentes->modelKeys())
+            ->update(['confirmacao' => Confirmacao::Confirmado, 'confirmado_em' => now(), 'user_id' => $user->id]));
+
+        $nomes = $pendentes->mapWithKeys(fn ($e) => [$e->coralista->nome => null]);
+        Auditoria::complementar(
+            $evento,
+            $nomes->map(fn () => Confirmacao::Pendente->label())->all(),
+            $nomes->map(fn () => Confirmacao::Confirmado->label())->all(),
+            'Confirmar todos',
+        );
+
+        return back()->with('sucesso', $pendentes->count() === 1 ? '1 coralista confirmado.' : "{$pendentes->count()} coralistas confirmados.");
     }
 }

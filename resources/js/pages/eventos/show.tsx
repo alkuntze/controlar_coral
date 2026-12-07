@@ -3,6 +3,7 @@ import {
     ArrowDown,
     ArrowUp,
     CalendarDays,
+    CheckCheck,
     ClipboardCheck,
     Copy,
     LayoutGrid,
@@ -18,6 +19,7 @@ import {
     X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { FiltroNaipe } from '@/components/chamada';
 import Exportar from '@/components/exportar';
 import LinkHistorico from '@/components/link-historico';
 import StatusObraBadge from '@/components/status-obra-badge';
@@ -41,6 +43,7 @@ import {
     setlist as rotaSetlist,
 } from '@/routes/eventos';
 import { edit as verChamada } from '@/routes/eventos/chamada';
+import { todos as rotaConfirmarTodos } from '@/routes/eventos/confirmacao';
 import { edit as editarEscala } from '@/routes/eventos/escala';
 import { show as verPalco } from '@/routes/eventos/palco';
 import { index as whatsapp } from '@/routes/whatsapp';
@@ -649,6 +652,57 @@ function Escala({
         inicial.filter((e) => (estado[e.coralista_id] ?? e.confirmacao) === c)
             .length;
 
+    const [naipeFiltro, setNaipeFiltro] = useState<number | null>(null);
+    const naipesNaEscala = naipes.filter((n) =>
+        inicial.some((e) => e.naipe_id === n.id),
+    );
+    const podeConfirmarNaipe = (naipeId: number) =>
+        podeConfirmar &&
+        (naipeConfirmavel === null || naipeConfirmavel === naipeId);
+    // "Confirmar todos" vale para quem aparece na tela (naipe filtrado) e pode ser confirmado.
+    const aConfirmar = inicial.filter(
+        (e) =>
+            (naipeFiltro === null || e.naipe_id === naipeFiltro) &&
+            podeConfirmarNaipe(e.naipe_id) &&
+            (estado[e.coralista_id] ?? e.confirmacao) === 'pendente',
+    );
+    const [confirmandoTodos, setConfirmandoTodos] = useState(false);
+
+    const confirmarTodos = async () => {
+        const naipe = naipes.find((n) => n.id === naipeFiltro)?.nome;
+        const ok = await confirmar({
+            titulo: `Confirmar ${aConfirmar.length} coralista(s)${naipe ? ` de ${naipe}` : ''}?`,
+            texto: 'Quem está “a confirmar” passa a confirmado. Quem disse que não vai continua como está.',
+            botao: 'Confirmar todos',
+            botaoVoltar: 'Voltar',
+        });
+
+        if (!ok) {
+            return;
+        }
+
+        router.post(
+            rotaConfirmarTodos(eventoId).url,
+            { naipe_id: naipeFiltro },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onStart: () => setConfirmandoTodos(true),
+                onFinish: () => setConfirmandoTodos(false),
+                onSuccess: () =>
+                    setEstado((s) => ({
+                        ...s,
+                        ...Object.fromEntries(
+                            aConfirmar.map((e) => [
+                                e.coralista_id,
+                                'confirmado' as Confirmacao,
+                            ]),
+                        ),
+                    })),
+            },
+        );
+    };
+
     return (
         <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -662,17 +716,48 @@ function Escala({
                         </p>
                     )}
                 </div>
-                {podeEditar && (
-                    <Button variant="outline" asChild>
-                        <Link href={editarEscala(eventoId)}>
-                            <UserPlus />{' '}
-                            {inicial.length > 0
-                                ? 'Alterar a escala'
-                                : 'Montar a escala'}
-                        </Link>
-                    </Button>
-                )}
+                <div className="flex flex-wrap gap-2">
+                    {aConfirmar.length > 0 && (
+                        <Button
+                            variant="outline"
+                            onClick={confirmarTodos}
+                            disabled={confirmandoTodos}
+                        >
+                            <CheckCheck /> Confirmar todos ({aConfirmar.length})
+                        </Button>
+                    )}
+                    {podeEditar && (
+                        <Button variant="outline" asChild>
+                            <Link href={editarEscala(eventoId)}>
+                                <UserPlus />{' '}
+                                {inicial.length > 0
+                                    ? 'Alterar a escala'
+                                    : 'Montar a escala'}
+                            </Link>
+                        </Button>
+                    )}
+                </div>
             </div>
+
+            {naipesNaEscala.length > 1 && (
+                <div className="flex flex-wrap gap-2">
+                    <FiltroNaipe
+                        ativo={naipeFiltro === null}
+                        onClick={() => setNaipeFiltro(null)}
+                    >
+                        Todos
+                    </FiltroNaipe>
+                    {naipesNaEscala.map((n) => (
+                        <FiltroNaipe
+                            key={n.id}
+                            ativo={naipeFiltro === n.id}
+                            onClick={() => setNaipeFiltro(n.id)}
+                        >
+                            {n.nome}
+                        </FiltroNaipe>
+                    ))}
+                </div>
+            )}
 
             {inicial.length === 0 ? (
                 <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
@@ -682,14 +767,14 @@ function Escala({
                 naipes.map((n) => {
                     const doNaipe = inicial.filter((e) => e.naipe_id === n.id);
 
-                    if (doNaipe.length === 0) {
+                    if (
+                        doNaipe.length === 0 ||
+                        (naipeFiltro !== null && naipeFiltro !== n.id)
+                    ) {
                         return null;
                     }
 
-                    const editavel =
-                        podeConfirmar &&
-                        (naipeConfirmavel === null ||
-                            naipeConfirmavel === n.id);
+                    const editavel = podeConfirmarNaipe(n.id);
 
                     return (
                         <div key={n.id} className="rounded-lg border">

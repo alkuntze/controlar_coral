@@ -90,6 +90,7 @@ Route::middleware(['auth', 'verified', 'coral'])->group(function () {
     Route::get('eventos/{evento}/escala', [EventoEscalaController::class, 'edit'])->name('eventos.escala.edit');
     Route::put('eventos/{evento}/escala', [EventoEscalaController::class, 'update'])->name('eventos.escala.update');
     Route::post('eventos/{evento}/confirmacao', [EventoEscalaController::class, 'confirmar'])->name('eventos.confirmacao');
+    Route::post('eventos/{evento}/confirmacao/todos', [EventoEscalaController::class, 'confirmarTodos'])->name('eventos.confirmacao.todos');
     Route::get('eventos/{evento}/chamada', [EventoChamadaController::class, 'edit'])->name('eventos.chamada.edit');
     Route::put('eventos/{evento}/chamada', [EventoChamadaController::class, 'update'])->name('eventos.chamada.update');
     Route::get('eventos/{evento}/palco', [EventoPalcoController::class, 'show'])->name('eventos.palco.show');
