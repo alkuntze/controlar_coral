@@ -11,6 +11,8 @@ type Props = {
     defaultValue?: string | null;
     required?: boolean;
     className?: string;
+    /** Avisa a data válida (aaaa-mm-dd) ou null a cada mudança. */
+    onDataChange?: (iso: string | null) => void;
 };
 
 /** aaaa-mm-dd → dd/mm/aaaa */
@@ -67,8 +69,14 @@ export default function DataInput({
     defaultValue,
     required,
     className,
+    onDataChange,
 }: Props) {
-    const [texto, setTexto] = useState(paraTexto(defaultValue));
+    const [texto, setTextoInterno] = useState(paraTexto(defaultValue));
+
+    const setTexto = (novo: string) => {
+        setTextoInterno(novo);
+        onDataChange?.(paraIso(novo));
+    };
     const calendario = useRef<HTMLInputElement>(null);
     const iso = paraIso(texto);
 

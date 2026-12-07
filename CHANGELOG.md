@@ -9,6 +9,14 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.1.0] - 2026-12-06
+
+### Adicionado
+- Idade do coralista no formato "AA anos, MM meses e DD dias", calculada a partir da data de nascimento: coluna "Idade" na lista de coralistas e linha abaixo da data de nascimento na ficha.
+- No formulário do coralista, a idade aparece em prévia e muda enquanto a data de nascimento é digitada.
+- Coluna "Idade" na exportação CSV e na impressão/PDF da lista de coralistas.
+- Quem nasceu em 29/02 completa ano em 28/02 nos anos que não são bissextos.
+
 ## [2.0.1] - 2026-12-06
 
 ### Corrigido
@@ -50,7 +58,8 @@ Primeira versão em produção.
 - Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
 - Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
 
-[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.0.1...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/alkuntze/controlar_coral/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/alkuntze/controlar_coral/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/alkuntze/controlar_coral/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/alkuntze/controlar_coral/compare/v1.0.0...v1.1.0

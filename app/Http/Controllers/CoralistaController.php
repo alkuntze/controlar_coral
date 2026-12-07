@@ -13,6 +13,7 @@ use App\Models\Obra;
 use App\Models\ObraSolista;
 use App\Models\User;
 use App\Support\Auditoria\Auditoria;
+use App\Support\Idade;
 use App\Support\Miniatura;
 use App\Support\Paginacao;
 use Illuminate\Http\RedirectResponse;
@@ -56,6 +57,7 @@ class CoralistaController extends Controller
                 'subnaipe' => $c->subnaipe?->nome,
                 'telefone' => $c->telefone,
                 'email' => $c->email,
+                'idade' => Idade::formatar($c->data_nascimento),
                 'situacao' => $c->situacao->value,
                 'situacao_label' => $c->situacao->label(),
                 'lider' => $c->naipeLiderado !== null,
@@ -151,6 +153,7 @@ class CoralistaController extends Controller
                 'naipe' => $coralista->naipe->nome,
                 'subnaipe' => $coralista->subnaipe?->nome,
                 'situacao_label' => $coralista->situacao->label(),
+                'idade' => Idade::formatar($coralista->data_nascimento),
                 'foto_url' => $coralista->foto_path ? route('coralistas.foto', $coralista) : null,
                 'consentimento_em' => $coralista->consentimento_em?->format('d/m/Y H:i'),
                 'anonimizado' => $coralista->anonimizado(),

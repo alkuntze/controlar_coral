@@ -55,6 +55,22 @@ class CoralistaControllerTest extends TestCase
         Storage::disk('local')->assertExists($coralista->foto_path);
     }
 
+    public function test_idade_aparece_na_lista_na_ficha_e_na_exportacao(): void
+    {
+        // Noite no horário de Brasília: em UTC já seria dia 7, mas a idade usa a data local.
+        $this->travelTo(now()->setTimezone('America/Sao_Paulo')->setDate(2026, 12, 6)->setTime(22, 30));
+        $coralista = Coralista::factory()->create(['data_nascimento' => '1973-10-24']);
+        $regente = $this->regente();
+        $idade = '53 anos, 1 mês e 12 dias';
+
+        $this->actingAs($regente)->get(route('coralistas.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('coralistas.data.0.idade', $idade));
+        $this->actingAs($regente)->get(route('coralistas.show', $coralista))
+            ->assertInertia(fn (Assert $page) => $page->where('coralista.idade', $idade));
+        $this->assertStringContainsString($idade, $this->actingAs($regente)->get(route('coralistas.exportar'))->streamedContent());
+        $this->actingAs($regente)->get(route('coralistas.imprimir'))->assertSee($idade);
+    }
+
     public function test_miniatura_da_foto_aparece_na_lista_e_na_chamada_e_sai_junto_com_a_foto(): void
     {
         Storage::fake('local');

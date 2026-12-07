@@ -42,6 +42,7 @@ type Linha = {
     subnaipe: string | null;
     telefone: string | null;
     email: string | null;
+    idade: string;
     situacao: string;
     situacao_label: string;
     lider: boolean;
@@ -164,6 +165,7 @@ export default function CoralistasIndex({
                         <TableRow>
                             <TableHead>Nome</TableHead>
                             <TableHead>Naipe</TableHead>
+                            <TableHead>Idade</TableHead>
                             <TableHead>Telefone</TableHead>
                             <TableHead>E-mail</TableHead>
                             <TableHead>Situação</TableHead>
@@ -173,7 +175,7 @@ export default function CoralistasIndex({
                         {coralistas.data.length === 0 && (
                             <TableRow>
                                 <TableCell
-                                    colSpan={5}
+                                    colSpan={6}
                                     className="py-8 text-center text-muted-foreground"
                                 >
                                     Nenhum coralista encontrado.
@@ -205,6 +207,9 @@ export default function CoralistasIndex({
                                     </div>
                                 </TableCell>
                                 <TableCell>{c.subnaipe ?? c.naipe}</TableCell>
+                                <TableCell className="text-sm whitespace-nowrap">
+                                    {c.idade}
+                                </TableCell>
                                 <TableCell className="whitespace-nowrap">
                                     {formatarTelefone(c.telefone)}
                                 </TableCell>

@@ -44,6 +44,7 @@ type Coralista = {
     email: string | null;
     telefone: string | null;
     data_nascimento: string | null;
+    idade: string;
     data_entrada: string;
     naipe: string;
     subnaipe: string | null;
@@ -91,11 +92,22 @@ type Props = {
 
 const hoje = () => new Date().toISOString().slice(0, 10);
 
-function Dado({ rotulo, valor }: { rotulo: string; valor: string | null }) {
+function Dado({
+    rotulo,
+    valor,
+    detalhe,
+}: {
+    rotulo: string;
+    valor: string | null;
+    detalhe?: string;
+}) {
     return (
         <div>
             <dt className="text-sm text-muted-foreground">{rotulo}</dt>
             <dd className="font-medium">{valor || '—'}</dd>
+            {detalhe && (
+                <dd className="text-sm text-muted-foreground">{detalhe}</dd>
+            )}
         </div>
     );
 }
@@ -185,6 +197,7 @@ export default function CoralistaShow({
                             <Dado
                                 rotulo="Nascimento"
                                 valor={formatarData(coralista.data_nascimento)}
+                                detalhe={coralista.idade}
                             />
                             <Dado
                                 rotulo="Entrada no coral"

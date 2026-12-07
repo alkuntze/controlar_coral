@@ -13,6 +13,7 @@ use App\Models\EventoObra;
 use App\Models\Naipe;
 use App\Support\Auditoria\Auditoria;
 use App\Support\Csv;
+use App\Support\Idade;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
@@ -33,7 +34,7 @@ class ExportacaoController extends Controller
         $this->registrar('Lista de coralistas', 'CSV', $coralistas->count(), $this->filtros($request));
 
         return Csv::baixar('coralistas-'.today()->format('Y-m-d').'.csv',
-            ['Nome', 'Naipe', 'Subnaipe', 'Situação', 'WhatsApp', 'E-mail', 'Nascimento', 'Entrada', 'Consentimento LGPD'],
+            ['Nome', 'Naipe', 'Subnaipe', 'Situação', 'WhatsApp', 'E-mail', 'Nascimento', 'Idade', 'Entrada', 'Consentimento LGPD'],
             $coralistas->map(fn (Coralista $c) => [
                 $c->nome,
                 $c->naipe->nome,
@@ -42,6 +43,7 @@ class ExportacaoController extends Controller
                 $c->telefone,
                 $c->email,
                 $c->data_nascimento?->format('d/m/Y'),
+                Idade::formatar($c->data_nascimento),
                 $c->data_entrada->format('d/m/Y'),
                 $c->consentimento_em?->format('d/m/Y') ?? 'Não',
             ]),

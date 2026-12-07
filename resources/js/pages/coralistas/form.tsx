@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { Opcao } from '@/components/ui/native-select';
 import AppLayout from '@/layouts/app-layout';
+import { formatarIdade } from '@/lib/idade';
 import { index, show, store, update } from '@/routes/coralistas';
 import type { BreadcrumbItem } from '@/types';
 
@@ -53,6 +54,10 @@ export default function CoralistaForm({ coralista, naipes, situacoes }: Props) {
     const [naipeId, setNaipeId] = useState<string>(
         String(coralista?.naipe_id ?? naipes[0]?.id ?? ''),
     );
+    const [nascimento, setNascimento] = useState<string | null>(
+        coralista?.data_nascimento ?? null,
+    );
+    const idade = formatarIdade(nascimento);
     const subnaipes =
         naipes.find((n) => String(n.id) === naipeId)?.subnaipes ?? [];
 
@@ -122,7 +127,13 @@ export default function CoralistaForm({ coralista, naipes, situacoes }: Props) {
                                         defaultValue={
                                             coralista?.data_nascimento
                                         }
+                                        onDataChange={setNascimento}
                                     />
+                                    {idade && (
+                                        <p className="text-sm text-muted-foreground">
+                                            {idade}
+                                        </p>
+                                    )}
                                     <InputError
                                         message={errors.data_nascimento}
                                     />
