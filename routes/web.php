@@ -98,6 +98,7 @@ Route::middleware(['auth', 'verified', 'coral'])->group(function () {
     Route::get('eventos/{evento}/exportar', [ExportacaoController::class, 'eventoCsv'])->name('eventos.exportar');
     Route::get('eventos/{evento}/imprimir', [ExportacaoController::class, 'eventoImpressao'])->name('eventos.imprimir');
     Route::post('eventos/{evento}/palco/copiar', [EventoPalcoController::class, 'copiar'])->name('eventos.palco.copiar');
+    Route::get('eventos/{evento}/palco/imprimir', [ExportacaoController::class, 'palcoImpressao'])->name('eventos.palco.imprimir');
 
     Route::resource('avisos', AvisoController::class)->parameters(['avisos' => 'aviso']);
     Route::post('avisos/{aviso}/email', [AvisoController::class, 'enviarEmail'])->name('avisos.email');

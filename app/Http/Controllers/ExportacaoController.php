@@ -147,13 +147,38 @@ class ExportacaoController extends Controller
             'cantam' => $escala->where('confirmacao', '!=', Confirmacao::Recusado)
                 ->groupBy(fn (EventoEscala $e) => $e->coralista->naipe->nome),
             'naoVao' => $escala->where('confirmacao', Confirmacao::Recusado)->values(),
-            'palco' => $evento->temPalco() ? [
-                'fileiras' => $evento->palco_fileiras,
-                'colunas' => $evento->palco_colunas,
-                'lugares' => $evento->posicoes()->get()
-                    ->mapWithKeys(fn ($p) => ["{$p->fileira}-{$p->coluna}" => $nomes[$p->coralista_id] ?? null]),
-            ] : null,
+            'palco' => $this->palco($evento, $nomes),
         ]);
+    }
+
+    /** Folha só com o mapa do palco (A4 deitado). */
+    public function palcoImpressao(Evento $evento): View
+    {
+        Gate::authorize('view', $evento);
+
+        $this->registrar('Mapa do palco', 'PDF / impressão', null, alvo: $evento);
+        $escala = $this->escala($evento);
+
+        return view('impressao.palco', [
+            'titulo' => "Mapa do palco · {$evento->titulo}",
+            'subtitulo' => "{$evento->tipo->label()} · ".ucfirst($evento->data->translatedFormat('l, d/m/Y')).' às '.Ensaio::hora($evento->hora_inicio),
+            'palco' => $this->palco($evento, $escala->mapWithKeys(fn (EventoEscala $e) => [$e->coralista_id => $e->coralista])),
+            'naoVao' => $escala->where('confirmacao', Confirmacao::Recusado)->values(),
+        ]);
+    }
+
+    /**
+     * @param  Collection<int, Coralista>  $nomes  coralista_id → coralista (com naipe e subnaipe)
+     * @return array{fileiras: int, colunas: int, lugares: Collection<string, Coralista|null>}|null
+     */
+    private function palco(Evento $evento, Collection $nomes): ?array
+    {
+        return $evento->temPalco() ? [
+            'fileiras' => $evento->palco_fileiras,
+            'colunas' => $evento->palco_colunas,
+            'lugares' => $evento->posicoes()->get()
+                ->mapWithKeys(fn ($p) => ["{$p->fileira}-{$p->coluna}" => $nomes[$p->coralista_id] ?? null]),
+        ] : null;
     }
 
     /** @param array<string, mixed> $filtros */

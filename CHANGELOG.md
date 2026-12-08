@@ -9,6 +9,21 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.6.0] - 2026-12-07
+
+### Adicionado
+- Mapa do palco, botão "Imprimir": folha só com o mapa, em A4 deitado, com as cores dos naipes, o fundo do palco em cima e a frente (público) embaixo, e a lista de quem não vai. A impressão fica registrada no log do sistema.
+- Mapa do palco, botão "Imagem para WhatsApp": gera uma imagem (PNG) do mapa com o nome do coral, o evento, a data e os nomes coloridos por naipe. No celular abre o compartilhar do aparelho (basta escolher o WhatsApp); no computador baixa a imagem e avisa como anexá-la no WhatsApp Web.
+- Mapas com mais de 10 colunas usam células mais estreitas na imagem, para caberem.
+- Os dois botões só aparecem com o mapa salvo e ficam desativados enquanto houver alterações não salvas.
+
+### Alterado
+- A folha de impressão do evento continua trazendo o mapa, agora com o mesmo desenho da impressão do mapa.
+- Deploy: sem migration, sem permissão nova e sem passo manual.
+
+### Corrigido
+- Nome com parênteses era abreviado de forma errada no mapa (aparecia "Lucimar (."); agora aparece "Lucimar".
+
 ## [2.5.0] - 2026-12-07
 
 ### Adicionado
@@ -113,7 +128,8 @@ Primeira versão em produção.
 - Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
 - Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
 
-[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.5.0...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/alkuntze/controlar_coral/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/alkuntze/controlar_coral/compare/v2.4.1...v2.5.0
 [2.4.1]: https://github.com/alkuntze/controlar_coral/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/alkuntze/controlar_coral/compare/v2.3.0...v2.4.0

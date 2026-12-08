@@ -20,7 +20,8 @@ export function nomeCurto(nome: string): string {
         .split(/\s+/)
         .filter(
             (p) =>
-                p &&
+                // Só palavras que começam com letra: "(Ludengue)" ou "-" não viram inicial.
+                /^\p{L}/u.test(p) &&
                 !['da', 'de', 'do', 'das', 'dos', 'e'].includes(
                     p.toLowerCase(),
                 ),

@@ -1,5 +1,13 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { Copy, Minus, Plus, Shuffle, UserMinus } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import {
+    Copy,
+    ImageDown,
+    Minus,
+    Plus,
+    Printer,
+    Shuffle,
+    UserMinus,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import Heading from '@/components/heading';
 import MiniaturaCoralista from '@/components/miniatura-coralista';
@@ -8,12 +16,14 @@ import { NativeSelect } from '@/components/ui/native-select';
 import type { Opcao } from '@/components/ui/native-select';
 import { useArrastar } from '@/hooks/use-arrastar';
 import AppLayout from '@/layouts/app-layout';
-import { avisarErro, confirmar } from '@/lib/alertas';
-import { formatarDataComDia } from '@/lib/formatos';
+import { avisarErro, avisarSucesso, confirmar } from '@/lib/alertas';
+import { formatarData, formatarDataComDia } from '@/lib/formatos';
+import { gerarImagemPalco } from '@/lib/imagem-palco';
+import type { LugarImagem } from '@/lib/imagem-palco';
 import { corDoNaipe, nomeCurto } from '@/lib/naipes';
 import { cn } from '@/lib/utils';
 import { index, show } from '@/routes/eventos';
-import { copiar, update } from '@/routes/eventos/palco';
+import { copiar, imprimir, update } from '@/routes/eventos/palco';
 import type { BreadcrumbItem } from '@/types';
 
 type Cantor = {
@@ -156,6 +166,78 @@ export default function PalcoEvento({
         { title: evento.titulo, href: show(evento.id) },
         { title: 'Mapa do palco', href: '#' },
     ];
+
+    // Impressão e imagem usam o mapa salvo: com alterações pendentes, pede para salvar antes.
+    const coral = usePage().props.auth.coral?.nome ?? '';
+    const temMapaSalvo = evento.palco_fileiras !== null;
+    const [gerandoImagem, setGerandoImagem] = useState(false);
+
+    const enviarImagem = async () => {
+        const lugares: Record<string, LugarImagem> = {};
+
+        posicoes.forEach((p) => {
+            const c = porId.get(p.coralista_id);
+            const sigla = c ? (naipePorId.get(c.naipe_id)?.sigla ?? '') : '';
+
+            if (c) {
+                lugares[chave(p.fileira, p.coluna)] = {
+                    nome: c.nome,
+                    sigla,
+                    detalhe: c.subnaipe ?? sigla,
+                };
+            }
+        });
+
+        setGerandoImagem(true);
+
+        try {
+            const imagem = await gerarImagemPalco({
+                coral,
+                titulo: evento.titulo,
+                subtitulo: `${formatarDataComDia(evento.data)} às ${evento.hora_inicio}`,
+                fileiras: evento.palco_fileiras ?? fileiras,
+                colunas: evento.palco_colunas ?? colunas,
+                lugares,
+            });
+            const arquivo = new File(
+                [imagem],
+                `mapa-do-palco-${evento.data}.png`,
+                { type: 'image/png' },
+            );
+
+            // Celular (e alguns computadores): abre o compartilhar do aparelho, onde aparece o WhatsApp.
+            if (navigator.canShare?.({ files: [arquivo] })) {
+                try {
+                    await navigator.share({
+                        files: [arquivo],
+                        title: `Mapa do palco · ${evento.titulo}`,
+                        text: `Mapa do palco · ${evento.titulo} (${formatarData(evento.data)})`,
+                    });
+                } catch (erro) {
+                    if ((erro as Error).name !== 'AbortError') {
+                        throw erro;
+                    }
+                }
+
+                return;
+            }
+
+            // Sem compartilhamento de arquivos: baixa a imagem para anexar no WhatsApp Web.
+            const url = URL.createObjectURL(arquivo);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = arquivo.name;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            avisarSucesso(
+                'Imagem baixada. No WhatsApp, abra o grupo, clique no clipe (anexar) e escolha a imagem.',
+            );
+        } catch {
+            avisarErro('Não foi possível gerar a imagem do mapa.');
+        } finally {
+            setGerandoImagem(false);
+        }
+    };
 
     /** Põe a pessoa no lugar. Se estiver ocupado, troca: quem estava lá vai para o lugar antigo (ou sai do palco). */
     const moverPara = (id: number, k: string) => {
@@ -362,10 +444,50 @@ export default function PalcoEvento({
             <Head title={`Palco – ${evento.titulo}`} />
 
             <div className="space-y-6 p-4">
-                <Heading
-                    title="Mapa do palco"
-                    description={`${evento.titulo} · ${formatarDataComDia(evento.data)} às ${evento.hora_inicio}`}
-                />
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading
+                        title="Mapa do palco"
+                        description={`${evento.titulo} · ${formatarDataComDia(evento.data)} às ${evento.hora_inicio}`}
+                    />
+                    {temMapaSalvo && (
+                        <div className="flex flex-col items-end gap-1">
+                            <div className="flex flex-wrap gap-2">
+                                <Button
+                                    variant="outline"
+                                    asChild={!alterado}
+                                    disabled={alterado}
+                                >
+                                    {alterado ? (
+                                        <span>
+                                            <Printer /> Imprimir
+                                        </span>
+                                    ) : (
+                                        <a
+                                            href={imprimir(evento.id).url}
+                                            target="_blank"
+                                            rel="noopener"
+                                        >
+                                            <Printer /> Imprimir
+                                        </a>
+                                    )}
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    onClick={enviarImagem}
+                                    disabled={alterado || gerandoImagem}
+                                >
+                                    <ImageDown /> Imagem para WhatsApp
+                                </Button>
+                            </div>
+                            {alterado && (
+                                <p className="text-xs text-muted-foreground">
+                                    Salve o mapa para imprimir ou gerar a
+                                    imagem.
+                                </p>
+                            )}
+                        </div>
+                    )}
+                </div>
 
                 {cantores.length === 0 ? (
                     <>

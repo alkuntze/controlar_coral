@@ -322,4 +322,34 @@ class EventosTest extends TestCase
             ->assertSessionHasErrors('naipe_id');
         $this->assertSame(Confirmacao::Pendente, $evento->escala()->sole()->confirmacao);
     }
+
+    public function test_imprime_so_o_mapa_do_palco(): void
+    {
+        [$ana, $bia] = Coralista::factory()->count(2)->sequence(['nome' => 'Ana Palco'], ['nome' => 'Bia Recusou'])->create();
+        $evento = $this->eventoComEscala($ana, $bia);
+        $evento->forceFill(['palco_fileiras' => 2, 'palco_colunas' => 3])->save();
+        $evento->posicoes()->create(['coralista_id' => $ana->id, 'fileira' => 1, 'coluna' => 2]);
+        $evento->escala()->where('coralista_id', $bia->id)->update(['confirmacao' => Confirmacao::Recusado]);
+
+        $this->actingAs(User::factory()->comPerfil('Pastor')->create())
+            ->get(route('eventos.palco.imprimir', $evento))
+            ->assertOk()
+            ->assertSee("Mapa do palco · {$evento->titulo}")
+            ->assertSee('Ana Palco')
+            ->assertSee('Não vão: Bia Recusou')
+            ->assertSee('size: A4 landscape', false);
+
+        $this->assertDatabaseHas('atividades', ['acao' => 'exportou', 'alvo_tipo' => 'evento', 'alvo_id' => $evento->id]);
+    }
+
+    public function test_impressao_do_palco_sem_mapa_e_de_outro_coral(): void
+    {
+        $evento = Evento::factory()->create();
+
+        $this->actingAs($this->secretaria())->get(route('eventos.palco.imprimir', $evento))
+            ->assertOk()->assertSee('ainda não foi montado');
+
+        $deFora = $this->noOutroCoral(fn () => Evento::factory()->create());
+        $this->actingAs($this->secretaria())->get(route('eventos.palco.imprimir', $deFora))->assertNotFound();
+    }
 }
