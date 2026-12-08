@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { useRef } from 'react';
 import DataInput from '@/components/data-input';
 import Exportar from '@/components/exportar';
 import Heading from '@/components/heading';
@@ -43,7 +44,16 @@ type Totais = {
 };
 
 type Props = {
-    filtros: { de: string; ate: string; naipe: string; origem: Origem };
+    filtros: {
+        de: string;
+        ate: string;
+        naipe: string;
+        origem: Origem;
+        /** Aba Eventos: um evento só (id) ou "" para todos. */
+        evento: string;
+    };
+    /** Aba Eventos: eventos do período com chamada ("24/12/2026 às 19:30 · Título"). */
+    eventos: Opcao[];
     /** Ensaios ou eventos com chamada no período. */
     realizados: number;
     porNaipe: (Totais & { naipe_id: number; naipe: string })[];
@@ -101,8 +111,20 @@ export default function Frequencia({
     porNaipe,
     porCoralista,
     naipes,
+    eventos: eventosDoPeriodo,
 }: Props) {
     const eventos = filtros.origem === 'eventos';
+    const formulario = useRef<HTMLFormElement>(null);
+    const eventoEscolhido = eventosDoPeriodo.find(
+        (e) => String(e.value) === filtros.evento,
+    );
+
+    // Na aba Eventos, mudar as datas (ou o evento) já aplica o filtro e atualiza a lista de eventos.
+    const aplicarSeMudou = (valor: string | null, atual: string) => {
+        if (eventos && valor && valor !== atual) {
+            formulario.current?.requestSubmit();
+        }
+    };
 
     const filtrar = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -129,7 +151,11 @@ export default function Frequencia({
                         <Link
                             key={a.valor}
                             href={frequencia({
-                                query: { ...filtros, origem: a.valor },
+                                query: {
+                                    ...filtros,
+                                    evento: '',
+                                    origem: a.valor,
+                                },
                             })}
                             preserveScroll
                             className={cn(
@@ -150,7 +176,8 @@ export default function Frequencia({
                 />
 
                 <form
-                    key={`${filtros.de}-${filtros.ate}`}
+                    key={`${filtros.de}-${filtros.ate}-${filtros.evento}`}
+                    ref={formulario}
                     onSubmit={filtrar}
                     className="grid gap-4 sm:grid-cols-4 sm:items-end"
                 >
@@ -161,6 +188,9 @@ export default function Frequencia({
                             id="de"
                             name="de"
                             defaultValue={filtros.de}
+                            onDataChange={(iso) =>
+                                aplicarSeMudou(iso, filtros.de)
+                            }
                         />
                     </div>
                     <div className="grid gap-2">
@@ -169,6 +199,9 @@ export default function Frequencia({
                             id="ate"
                             name="ate"
                             defaultValue={filtros.ate}
+                            onDataChange={(iso) =>
+                                aplicarSeMudou(iso, filtros.ate)
+                            }
                         />
                     </div>
                     {naipes.length > 0 && (
@@ -184,12 +217,36 @@ export default function Frequencia({
                         </div>
                     )}
                     <Button type="submit">Filtrar</Button>
+                    {eventos && (
+                        <div className="grid gap-2 sm:col-span-4">
+                            <Label htmlFor="evento">Evento</Label>
+                            <NativeSelect
+                                id="evento"
+                                name="evento"
+                                vazio={
+                                    eventosDoPeriodo.length === 0
+                                        ? 'Nenhum evento com chamada no período'
+                                        : `Todos os eventos do período (${eventosDoPeriodo.length})`
+                                }
+                                opcoes={eventosDoPeriodo}
+                                defaultValue={filtros.evento}
+                                onChange={(e) =>
+                                    aplicarSeMudou(
+                                        e.target.value || 'todos',
+                                        filtros.evento || 'todos',
+                                    )
+                                }
+                            />
+                        </div>
+                    )}
                 </form>
 
                 <p className="text-sm text-muted-foreground">
-                    {realizados === 0
-                        ? `Nenhum ${eventos ? 'evento' : 'ensaio'} com chamada no período.`
-                        : `${realizados} ${eventos ? 'evento(s)' : 'ensaio(s)'} com chamada no período.`}
+                    {eventoEscolhido
+                        ? `Só o evento ${eventoEscolhido.label}.`
+                        : realizados === 0
+                          ? `Nenhum ${eventos ? 'evento' : 'ensaio'} com chamada no período.`
+                          : `${realizados} ${eventos ? 'evento(s)' : 'ensaio(s)'} com chamada no período.`}
                 </p>
 
                 {porNaipe.length > 0 && (

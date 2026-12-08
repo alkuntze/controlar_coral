@@ -71,8 +71,9 @@ class ExportacaoController extends Controller
 
         [$de, $ate, $naipeId] = FrequenciaController::periodo($request);
         $origem = FrequenciaController::origem($request);
-        $relatorio = FrequenciaController::relatorio($de, $ate, $naipeId, $origem);
-        $this->registrar("Frequência nos {$origem}", 'CSV', $relatorio['porCoralista']->count(), $this->periodo($de, $ate, $naipeId));
+        $evento = FrequenciaController::evento($request, $de, $ate, $origem);
+        $relatorio = FrequenciaController::relatorio($de, $ate, $naipeId, $origem, $evento?->id);
+        $this->registrar("Frequência nos {$origem}", 'CSV', $relatorio['porCoralista']->count(), $this->periodo($de, $ate, $naipeId, $evento));
 
         return Csv::baixar("frequencia-{$origem}-{$de->format('Y-m-d')}-a-{$ate->format('Y-m-d')}.csv",
             ['Coralista', 'Naipe', 'Chamadas', 'Presenças', 'Atrasos', 'Faltas', 'Faltas justificadas', '% de presença'],
@@ -95,14 +96,15 @@ class ExportacaoController extends Controller
 
         [$de, $ate, $naipeId] = FrequenciaController::periodo($request);
         $origem = FrequenciaController::origem($request);
-        $this->registrar("Frequência nos {$origem}", 'PDF / impressão', null, $this->periodo($de, $ate, $naipeId));
+        $evento = FrequenciaController::evento($request, $de, $ate, $origem);
+        $this->registrar("Frequência nos {$origem}", 'PDF / impressão', null, $this->periodo($de, $ate, $naipeId, $evento));
 
         return view('impressao.frequencia', [
             'titulo' => "Frequência nos {$origem}",
             'origem' => $origem,
-            'subtitulo' => "De {$de->format('d/m/Y')} a {$ate->format('d/m/Y')}"
+            'subtitulo' => ($evento ? FrequenciaController::rotuloEvento($evento) : "De {$de->format('d/m/Y')} a {$ate->format('d/m/Y')}")
                 .($naipeId ? ' · '.Naipe::find($naipeId)?->nome : ''),
-            ...FrequenciaController::relatorio($de, $ate, $naipeId, $origem),
+            ...FrequenciaController::relatorio($de, $ate, $naipeId, $origem, $evento?->id),
         ]);
     }
 
@@ -179,11 +181,12 @@ class ExportacaoController extends Controller
     }
 
     /** @return array<string, string|null> */
-    private function periodo(CarbonInterface $de, CarbonInterface $ate, ?int $naipeId): array
+    private function periodo(CarbonInterface $de, CarbonInterface $ate, ?int $naipeId, ?Evento $evento = null): array
     {
         return [
             'Período' => "{$de->format('d/m/Y')} a {$ate->format('d/m/Y')}",
             'Naipe' => $naipeId ? Naipe::find($naipeId)?->nome : 'Todos',
+            ...($evento ? ['Evento' => FrequenciaController::rotuloEvento($evento)] : []),
         ];
     }
 

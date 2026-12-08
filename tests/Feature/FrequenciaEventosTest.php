@@ -224,4 +224,52 @@ class FrequenciaEventosTest extends TestCase
         $this->actingAs($secretaria)->get(route('frequencia', ['origem' => 'eventos']))
             ->assertInertia(fn (Assert $page) => $page->where('realizados', 0)->has('porCoralista.data', 0));
     }
+
+    public function test_aba_eventos_filtra_um_evento_mesmo_com_dois_no_mesmo_dia(): void
+    {
+        [$ana, $bia] = Coralista::factory()->count(2)->sequence(['nome' => 'Ana'], ['nome' => 'Bia'])->create();
+        $secretaria = $this->secretaria();
+        $manha = $this->eventoCom([$ana, $bia], ['titulo' => 'Culto da manhã', 'hora_inicio' => '09:00']);
+        $noite = $this->eventoCom([$ana], ['titulo' => 'Culto da noite', 'hora_inicio' => '19:30']);
+        $this->eventoCom([$ana], ['titulo' => 'Sem chamada']);
+        $this->chamada($secretaria, $manha, [$ana->id => 'presente', $bia->id => 'falta']);
+        $this->chamada($secretaria, $noite, [$ana->id => 'falta']);
+        $dia = today()->format('d/m/Y');
+
+        // A lista traz só os eventos do período com chamada, na ordem do dia.
+        $this->actingAs($secretaria)->get(route('frequencia', ['origem' => 'eventos']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('eventos', [
+                    ['value' => $manha->id, 'label' => "{$dia} às 09:00 · Culto da manhã"],
+                    ['value' => $noite->id, 'label' => "{$dia} às 19:30 · Culto da noite"],
+                ])
+                ->where('realizados', 2));
+
+        $this->actingAs($secretaria)->get(route('frequencia', ['origem' => 'eventos', 'evento' => $noite->id]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filtros.evento', (string) $noite->id)
+                ->where('realizados', 1)
+                ->has('porCoralista.data', 1)
+                ->where('porCoralista.data.0.nome', 'Ana')
+                ->where('porCoralista.data.0.faltas', 1));
+
+        $csv = $this->actingAs($secretaria)->get(route('frequencia.exportar', ['origem' => 'eventos', 'evento' => $noite->id]))->streamedContent();
+        $this->assertStringNotContainsString('Bia', $csv);
+        $this->actingAs($secretaria)->get(route('frequencia.imprimir', ['origem' => 'eventos', 'evento' => $noite->id]))
+            ->assertSee("{$dia} às 19:30 · Culto da noite");
+    }
+
+    public function test_evento_fora_do_periodo_ou_na_aba_ensaios_e_ignorado(): void
+    {
+        $ana = Coralista::factory()->create();
+        $secretaria = $this->secretaria();
+        $antigo = $this->eventoCom([$ana], ['data' => today()->subYear()]);
+        $this->chamada($secretaria, $antigo, [$ana->id => 'presente']);
+
+        $this->actingAs($secretaria)->get(route('frequencia', ['origem' => 'eventos', 'evento' => $antigo->id]))
+            ->assertInertia(fn (Assert $page) => $page->where('filtros.evento', '')->has('eventos', 0)->where('realizados', 0));
+
+        $this->actingAs($secretaria)->get(route('frequencia', ['evento' => $antigo->id]))
+            ->assertInertia(fn (Assert $page) => $page->where('filtros.evento', '')->has('eventos', 0));
+    }
 }

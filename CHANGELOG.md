@@ -9,6 +9,17 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.5.0] - 2026-12-07
+
+### Adicionado
+- Frequência, aba Eventos: novo campo "Evento" com a lista dos eventos do período que têm chamada (ex.: "24/12/2026 às 19:30 · Título", para distinguir dois eventos no mesmo dia).
+- Ao trocar as datas, a lista de eventos se atualiza sozinha.
+- Escolhendo um evento, os quadros por naipe e por coralista, o CSV e a impressão mostram só ele; a impressão traz o evento no subtítulo.
+
+### Alterado
+- Um evento fora do período escolhido é ignorado (volta a valer todos os eventos do período).
+- Deploy: sem migration, sem permissão nova e sem passo manual.
+
 ## [2.4.1] - 2026-12-07
 
 ### Corrigido
@@ -102,7 +113,8 @@ Primeira versão em produção.
 - Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
 - Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
 
-[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.4.1...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/alkuntze/controlar_coral/compare/v2.4.1...v2.5.0
 [2.4.1]: https://github.com/alkuntze/controlar_coral/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/alkuntze/controlar_coral/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/alkuntze/controlar_coral/compare/v2.2.0...v2.3.0
