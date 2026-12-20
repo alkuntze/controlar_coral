@@ -26,5 +26,7 @@ export function usePermissoes() {
         veEventos: pode('eventos.ver'),
         veAvisos: pode('avisos.ver'),
         enviaWhatsapp: pode('whatsapp.enviar'),
+        veInscricoes: pode('inscricoes.ver'),
+        testaVoz: pode('coralistas.teste_voz'),
     };
 }

@@ -1,0 +1,262 @@
+/* Página pública de inscrição. Carregado só por ela: nada aqui vale para o sistema. */
+@import '@fontsource/alegreya/latin-800.css';
+@import '@fontsource/alegreya-sans/latin-400.css';
+@import '@fontsource/alegreya-sans/latin-500.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
+
+.inscricao {
+    --titulo: 'Alegreya', Georgia, serif;
+    --tinta: #14181b;
+    --tinta-suave: #525c63;
+    --traco: #c3cbd0;
+
+    container-type: inline-size;
+    min-height: var(--altura, 100svh);
+    background: #fff;
+    color: var(--tinta);
+    font-family: 'Alegreya Sans', ui-sans-serif, system-ui, sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.5;
+}
+
+.inscricao h1,
+.inscricao h2 {
+    font-family: var(--titulo);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+}
+
+.inscricao h1 {
+    font-size: clamp(2.5rem, 11cqw, 3.5rem);
+}
+
+.inscricao h2 {
+    font-size: 2.25rem;
+}
+
+/* Capa em cima (celular) ou fixa ao lado (telas largas). */
+.inscricao-capa {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    min-height: 22rem;
+    padding: 1.5rem 1.5rem 1.75rem;
+    overflow: hidden;
+    background: var(--cor-capa);
+    color: #fff;
+}
+
+.inscricao-foto {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Véu na cor do coral: mais denso embaixo, onde fica o texto. */
+.inscricao-capa[data-foto]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--cor-capa) 96%, transparent) 0%,
+        color-mix(in srgb, var(--cor-capa) 82%, transparent) 38%,
+        color-mix(in srgb, var(--cor-capa) 45%, transparent) 70%,
+        color-mix(in srgb, var(--cor-capa) 78%, transparent) 100%
+    );
+}
+
+.inscricao-vozes {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    /* No celular a chamada fica logo abaixo: as linhas somem antes do texto. */
+    mask-image: linear-gradient(#000 35%, transparent 62%);
+}
+
+.inscricao-vozes path {
+    fill: none;
+    stroke: var(--cor-voz);
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.inscricao-logo {
+    width: auto;
+    max-width: 13rem;
+    height: 4.5rem;
+    object-fit: contain;
+    object-position: left center;
+}
+
+.inscricao-logo[data-placa] {
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.5rem;
+    background: #fff;
+}
+
+.inscricao-corpo {
+    display: flex;
+    flex-direction: column;
+    padding: 2.25rem 1.5rem 1.5rem;
+}
+
+.inscricao-corpo > * {
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+}
+
+@container (min-width: 60rem) {
+    .inscricao-vozes {
+        mask-image: none;
+    }
+
+    .inscricao-divisao {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        align-items: start;
+    }
+
+    .inscricao-capa {
+        position: sticky;
+        top: 0;
+        height: var(--altura, 100svh);
+        padding: 3rem;
+    }
+
+    .inscricao h1 {
+        font-size: clamp(3.25rem, 5.4cqw, 5.25rem);
+    }
+
+    .inscricao-logo {
+        max-width: 18rem;
+        height: 6.5rem;
+    }
+
+    .inscricao-corpo {
+        min-height: var(--altura, 100svh);
+        padding: 4rem 3rem 1.5rem;
+    }
+}
+
+/* Campos: altos e com letra de 16 px ou mais (abaixo disso o iPhone dá zoom sozinho). */
+.inscricao :is(input:not([type='hidden'], [type='date']), textarea) {
+    font-size: 1.125rem;
+}
+
+.inscricao input:not([type='hidden'], [type='checkbox'], [type='date']) {
+    height: 3.25rem;
+}
+
+.inscricao
+    :is(
+        input:not([type='hidden'], [type='checkbox'], [type='date']),
+        textarea
+    ) {
+    padding-inline: 0.875rem;
+    border-radius: 0.5rem;
+    background: #fff;
+    box-shadow: none;
+}
+
+.inscricao :is(input, textarea, button[role='checkbox']) {
+    border-color: #8b969d;
+}
+
+.inscricao [data-slot='label'] {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.inscricao button[aria-label='Abrir calendário'] {
+    height: 3.25rem;
+    width: 3rem;
+}
+
+.inscricao :is(input, textarea, button, a, summary):focus-visible {
+    outline: 3px solid var(--cor-legivel);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.inscricao [data-erro] {
+    font-size: 1rem;
+}
+
+.inscricao-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.5rem 1.5rem;
+    border-radius: 0.5rem;
+    background: var(--cor);
+    color: var(--cor-texto);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s;
+}
+
+.inscricao-botao:hover {
+    filter: brightness(0.92);
+}
+
+.inscricao-botao:disabled {
+    cursor: progress;
+    opacity: 0.65;
+}
+
+/* Um único momento de movimento, na chegada: as vozes se desenham (ou a foto assenta). */
+@media (prefers-reduced-motion: no-preference) {
+    .inscricao-vozes path {
+        stroke-dasharray: 1;
+        animation: inscricao-voz 1.8s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+    }
+
+    .inscricao-vozes path:nth-child(2) {
+        animation-delay: 0.12s;
+    }
+
+    .inscricao-vozes path:nth-child(3) {
+        animation-delay: 0.24s;
+    }
+
+    .inscricao-vozes path:nth-child(4) {
+        animation-delay: 0.36s;
+    }
+
+    .inscricao-foto {
+        animation: inscricao-foto 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+}
+
+@keyframes inscricao-voz {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes inscricao-foto {
+    from {
+        transform: scale(1.06);
+    }
+}

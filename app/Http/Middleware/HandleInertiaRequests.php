@@ -46,7 +46,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'versao' => config('app.version'),
+            // A página pública não informa a versão do sistema.
+            'versao' => $request->routeIs('inscricao.*') ? null : config('app.version'),
             'auth' => [
                 'user' => $request->user(),
                 // Chaves de permissão no coral atual (App\Support\Acesso\Permissoes). O backend sempre confere de novo.

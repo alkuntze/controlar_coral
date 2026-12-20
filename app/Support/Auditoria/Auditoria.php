@@ -29,7 +29,7 @@ class Auditoria
     private const IGNORADOS = ['id', 'created_at', 'updated_at', 'remember_token', 'busca', 'path', 'mime'];
 
     /** Colunas registradas só como "mudou", sem o valor. */
-    private const OCULTOS = ['password', 'two_factor_secret', 'two_factor_recovery_codes', 'token_publico'];
+    private const OCULTOS = ['password', 'two_factor_secret', 'two_factor_recovery_codes', 'token_publico', 'anotacoes'];
 
     private static int $pausas = 0;
 
@@ -209,7 +209,9 @@ class Auditoria
     /** Valor guardável em JSON: enum vira o valor, data vira texto, segredo vira OCULTO. */
     private static function normalizar(Model $model, string $campo, mixed $valor): mixed
     {
-        if (in_array($campo, self::OCULTOS, true)) {
+        $sigilosos = method_exists($model, 'camposSigilosos') ? $model->camposSigilosos() : [];
+
+        if (in_array($campo, [...self::OCULTOS, ...$sigilosos], true)) {
             return $valor === null || $valor === '' ? null : self::OCULTO;
         }
 

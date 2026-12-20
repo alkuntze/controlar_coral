@@ -9,6 +9,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -41,5 +42,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Formulário público aberto por muito tempo: volta para ele (o que foi digitado continua) em vez da página de erro.
+        $exceptions->respond(function (Response $resposta, Throwable $e, Request $request) {
+            return $resposta->getStatusCode() === 419 && $request->routeIs('inscricao.*')
+                ? back()->with('erro', 'A página ficou aberta por muito tempo. Envie de novo, por favor.')
+                : $resposta;
+        });
     })->create();

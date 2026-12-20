@@ -138,7 +138,7 @@ class ObraController extends Controller
                     ->with(['naipe:id,sigla', 'subnaipe:id,nome'])->orderBy('nome')->get()
                     ->map(fn (Coralista $c) => ['coralista_id' => $c->id, 'nome' => $c->nome, 'voz' => $c->subnaipe?->nome ?? $c->naipe->sigla])
                 : [],
-            'naipes' => Naipe::with('subnaipes:id,naipe_id,nome')->orderBy('ordem')->get(['id', 'nome']),
+            'naipes' => Naipe::definitivos()->with('subnaipes:id,naipe_id,nome')->orderBy('ordem')->get(['id', 'nome']),
             'podeEditar' => $podeEditar,
             'podeEnviarWhatsapp' => $request->user()->can('enviar', GrupoWhatsapp::class),
         ]);

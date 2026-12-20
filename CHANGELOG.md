@@ -9,6 +9,29 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.7.0] - 2026-12-20
+
+### Adicionado
+- Página pública de inscrição para cada coral, sem login, em um domínio só dela (`coral-inscricao.allkbyte.com.br/adventus`) ou, sem esse domínio configurado, em `/inscricao/adventus`. A tela é dividida, com logo, foto, cor e textos configuráveis e uma prévia antes de publicar.
+- Cada pessoa se inscreve uma vez por ano, identificada pelo WhatsApp ou pelo e-mail. Para menores de idade, pede os dados do responsável. Há consentimento LGPD e proteções contra robôs e limite de inscrições por IP.
+- Novo menu "Inscrições": lista, ficha do inscrito, situações, períodos de inscrição, exportação em CSV, aviso no painel quando há inscrições novas e opção de apagar as não aprovadas depois do período.
+- Aprovar uma inscrição cria o coralista no naipe "A definir".
+- Novos coralistas: baixar os contatos em arquivo .vcf, convite do grupo do WhatsApp, marcar "No grupo", exportar em CSV e imprimir a lista.
+- Divulgação da inscrição: QR Code (PNG, PNG transparente e SVG), imagem para story, imagem para post e cartaz A4.
+- Teste de voz, feito uma vez por pessoa, para novos e veteranos. Dá para marcar "Já fez o teste" em lote, e há uma seção na ficha e um selo na lista de coralistas.
+- Perfil padrão "Diretor", com as mesmas permissões do Regente.
+- Permissões novas: ver, gerenciar e configurar inscrições, e teste de voz dos coralistas.
+- Em Corais, campo com o endereço da inscrição do coral.
+
+### Corrigido
+- A mensagem de erro de caixa de marcar obrigatória não sumia depois de marcar a caixa.
+
+### Deploy
+- Tem migration (roda sozinha no boot). Ela só acrescenta: cria as tabelas de inscrição e teste de voz, o endereço de cada coral existente, o naipe "A definir" e o perfil Diretor (onde ainda não existe um perfil da direção). Os perfis que já cadastram ou editam coralistas ganham as permissões novas. Os demais dados não mudam.
+- Variável nova no ambiente: `INSCRICAO_DOMINIO` (domínio da página pública, sem `https://`). Mantenha `SESSION_DOMAIN=null`.
+- Para usar o domínio próprio: criar o DNS e adicionar o segundo domínio no EasyPanel, na porta 8080. Veja o passo 8 de [docs/implantacao.md](docs/implantacao.md).
+- Revise o termo de consentimento antes de divulgar a página.
+
 ## [2.6.0] - 2026-12-07
 
 ### Adicionado
@@ -128,7 +151,8 @@ Primeira versão em produção.
 - Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
 - Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
 
-[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.6.0...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/alkuntze/controlar_coral/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/alkuntze/controlar_coral/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/alkuntze/controlar_coral/compare/v2.4.1...v2.5.0
 [2.4.1]: https://github.com/alkuntze/controlar_coral/compare/v2.4.0...v2.4.1

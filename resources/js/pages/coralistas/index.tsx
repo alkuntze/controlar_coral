@@ -9,6 +9,7 @@ import Paginacao from '@/components/paginacao';
 import type { Paginado } from '@/components/paginacao';
 import SituacaoBadge from '@/components/situacao-badge';
 import SolistaBadge from '@/components/solista-badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -47,6 +48,8 @@ type Linha = {
     situacao_label: string;
     lider: boolean;
     solista: boolean;
+    /** Ainda no naipe "A definir". */
+    teste_pendente: boolean;
 };
 
 type Filtros = {
@@ -202,6 +205,14 @@ export default function CoralistasIndex({
                                             )}
                                             {c.solista && (
                                                 <SolistaBadge className="ml-2" />
+                                            )}
+                                            {c.teste_pendente && (
+                                                <Badge
+                                                    variant="outline"
+                                                    className="ml-2"
+                                                >
+                                                    Teste de voz pendente
+                                                </Badge>
                                             )}
                                         </div>
                                     </div>

@@ -16,6 +16,12 @@ use App\Http\Controllers\ExportacaoController;
 use App\Http\Controllers\FrequenciaController;
 use App\Http\Controllers\GrupoWhatsappController;
 use App\Http\Controllers\ImportacaoCoralistaController;
+use App\Http\Controllers\Inscricoes\InscricaoController;
+use App\Http\Controllers\Inscricoes\InscricaoDivulgacaoController;
+use App\Http\Controllers\Inscricoes\InscricaoGrupoController;
+use App\Http\Controllers\Inscricoes\InscricaoPaginaController;
+use App\Http\Controllers\Inscricoes\InscricaoPeriodoController;
+use App\Http\Controllers\Inscricoes\InscricaoPublicaController;
 use App\Http\Controllers\KitPublicoController;
 use App\Http\Controllers\NaipeController;
 use App\Http\Controllers\ObraArquivoController;
@@ -23,9 +29,29 @@ use App\Http\Controllers\ObraController;
 use App\Http\Controllers\ObraSolistaController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\TesteVozController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\WhatsappController;
+use App\Http\Middleware\ProtegerInscricao;
+use App\Support\Inscricao\DominioDeInscricao;
 use Illuminate\Support\Facades\Route;
+
+// Inscrição pública de interessados, sem login. Em produção fica num domínio só dela (INSCRICAO_DOMINIO),
+// onde nenhuma outra rota responde (DominioDeInscricao); sem o domínio, em /inscricao. Vem antes da raiz do sistema.
+$inscricaoPublica = function () {
+    Route::get('/', [InscricaoPublicaController::class, 'index'])->name('index');
+    Route::get('{slug}', [InscricaoPublicaController::class, 'show'])->name('show');
+    Route::post('{slug}', [InscricaoPublicaController::class, 'store'])->middleware('throttle:inscricao')->name('store');
+    Route::get('{slug}/enviada', [InscricaoPublicaController::class, 'enviada'])->name('enviada');
+    Route::get('{slug}/imagem/{imagem}/{versao}', [InscricaoPublicaController::class, 'imagem'])
+        ->whereIn('imagem', ['logo', 'fundo'])->where('versao', '[a-f0-9]{8}')->name('imagem');
+};
+$dominioInscricao = DominioDeInscricao::host();
+($dominioInscricao ? Route::domain($dominioInscricao) : Route::prefix('inscricao'))
+    ->middleware(['throttle:300,1', ProtegerInscricao::class])
+    ->where(['slug' => '[a-z0-9-]+'])
+    ->name('inscricao.')
+    ->group($inscricaoPublica);
 
 // Não há página pública: a raiz leva ao painel, e quem não está logado cai no login.
 Route::redirect('/', '/dashboard')->name('home');
@@ -61,6 +87,33 @@ Route::middleware(['auth', 'verified', 'coral'])->group(function () {
     Route::get('coralistas/{coralista}/dados', DadosPessoaisController::class)->name('coralistas.dados');
     Route::get('coralistas/{coralista}/foto', [CoralistaController::class, 'foto'])->name('coralistas.foto');
     Route::get('coralistas/{coralista}/miniatura', [CoralistaController::class, 'miniatura'])->name('coralistas.miniatura');
+
+    Route::get('testes-voz', [TesteVozController::class, 'index'])->name('testes-voz.index');
+    Route::post('testes-voz/ja-feito', [TesteVozController::class, 'jaFeito'])->name('testes-voz.ja-feito');
+    Route::get('testes-voz/{coralista}', [TesteVozController::class, 'create'])->name('testes-voz.create');
+    Route::post('testes-voz/{coralista}', [TesteVozController::class, 'store'])->name('testes-voz.store');
+
+    // Antes de inscricoes/{inscricao}.
+    Route::prefix('inscricoes')->name('inscricoes.')->group(function () {
+        Route::get('exportar', [InscricaoController::class, 'csv'])->name('exportar');
+        Route::get('divulgacao', InscricaoDivulgacaoController::class)->name('divulgacao');
+        Route::get('pagina', [InscricaoPaginaController::class, 'edit'])->name('pagina.edit');
+        Route::post('pagina', [InscricaoPaginaController::class, 'update'])->name('pagina.update');
+        Route::get('pagina/{imagem}', [InscricaoPaginaController::class, 'imagem'])->whereIn('imagem', ['logo', 'fundo'])->name('pagina.imagem');
+        Route::get('novos', [InscricaoGrupoController::class, 'index'])->name('novos.index');
+        Route::post('novos', [InscricaoGrupoController::class, 'marcar'])->name('novos.marcar');
+        Route::get('novos/contatos', [InscricaoGrupoController::class, 'contatos'])->name('novos.contatos');
+        Route::get('novos/exportar', [InscricaoGrupoController::class, 'csv'])->name('novos.exportar');
+        Route::get('novos/imprimir', [InscricaoGrupoController::class, 'imprimir'])->name('novos.imprimir');
+        Route::resource('periodos', InscricaoPeriodoController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::post('periodos/{periodo}/limpar', [InscricaoPeriodoController::class, 'limpar'])->name('periodos.limpar');
+        Route::get('/', [InscricaoController::class, 'index'])->name('index');
+        Route::get('{inscricao}', [InscricaoController::class, 'show'])->name('show');
+        Route::put('{inscricao}', [InscricaoController::class, 'update'])->name('update');
+        Route::delete('{inscricao}', [InscricaoController::class, 'destroy'])->name('destroy');
+        Route::get('{inscricao}/aprovar', [InscricaoController::class, 'aprovacao'])->name('aprovar');
+        Route::post('{inscricao}/aprovar', [InscricaoController::class, 'aprovar'])->name('aprovar.store');
+    });
 
     Route::get('naipes', [NaipeController::class, 'index'])->name('naipes.index');
     Route::put('naipes/{naipe}/lider', [NaipeController::class, 'definirLider'])->name('naipes.lider');

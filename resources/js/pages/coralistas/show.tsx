@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Download, Pencil, ShieldX } from 'lucide-react';
+import { Download, Mic, Pencil, ShieldX } from 'lucide-react';
 import AcessoCoralista from '@/components/acesso-coralista';
 import type { Acesso } from '@/components/acesso-coralista';
 import AcessosUsuario from '@/components/acessos-usuario';
@@ -12,6 +12,7 @@ import LinkHistorico from '@/components/link-historico';
 import Percentual from '@/components/percentual';
 import SituacaoBadge from '@/components/situacao-badge';
 import SolistaBadge from '@/components/solista-badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -40,6 +41,7 @@ import {
     situacao as rotaSituacao,
 } from '@/routes/coralistas';
 import { show as verObra } from '@/routes/obras';
+import { create as registrarTeste } from '@/routes/testes-voz';
 import type { BreadcrumbItem } from '@/types';
 
 type Coralista = {
@@ -82,8 +84,21 @@ type HistoricoSituacao = {
     por: string | null;
 };
 
+type TesteVoz = {
+    id: number;
+    /** Null: feito antes do sistema. */
+    data: string | null;
+    naipe: string;
+    observacoes: string | null;
+    por: string | null;
+};
+
 type Props = {
     coralista: Coralista;
+    testesVoz: TesteVoz[];
+    /** Ativo e ainda no naipe "A definir". */
+    testePendente: boolean;
+    podeTestarVoz: boolean;
     historicoNaipes: HistoricoNaipe[];
     historicoSituacoes: HistoricoSituacao[];
     /** Obras em que sola. */
@@ -162,6 +177,9 @@ function Dado({
 
 export default function CoralistaShow({
     coralista,
+    testesVoz,
+    testePendente,
+    podeTestarVoz,
     historicoNaipes,
     historicoSituacoes,
     solos,
@@ -203,6 +221,11 @@ export default function CoralistaShow({
                                     <LiderBadge naipe={coralista.lidera} />
                                 )}
                                 {coralista.solista && <SolistaBadge />}
+                                {testePendente && (
+                                    <Badge variant="outline">
+                                        Teste de voz pendente
+                                    </Badge>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -401,6 +424,55 @@ export default function CoralistaShow({
                                             <span className="ml-2 text-sm text-muted-foreground italic">
                                                 {s.observacao}
                                             </span>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                )}
+
+                {(testesVoz.length > 0 || podeTestarVoz) && (
+                    <section className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="font-medium">Teste de voz</h3>
+                            {podeTestarVoz && (
+                                <Button
+                                    size="sm"
+                                    variant={
+                                        testePendente ? 'default' : 'outline'
+                                    }
+                                    asChild
+                                >
+                                    <Link href={registrarTeste(coralista.id)}>
+                                        <Mic />{' '}
+                                        {testesVoz.length > 0
+                                            ? 'Novo teste'
+                                            : 'Registrar teste'}
+                                    </Link>
+                                </Button>
+                            )}
+                        </div>
+                        {testesVoz.length === 0 ? (
+                            <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                                Ainda não fez o teste de voz.
+                            </p>
+                        ) : (
+                            <ul className="divide-y rounded-lg border">
+                                {testesVoz.map((t) => (
+                                    <li key={t.id} className="space-y-1 p-3">
+                                        <p className="font-medium">{t.naipe}</p>
+                                        <p className="text-sm text-muted-foreground">
+                                            {t.data
+                                                ? `Feito em ${t.data}`
+                                                : 'Feito antes do sistema'}
+                                            {t.por &&
+                                                `, registrado por ${t.por}`}
+                                        </p>
+                                        {t.observacoes && (
+                                            <p className="text-sm whitespace-pre-line">
+                                                {t.observacoes}
+                                            </p>
                                         )}
                                     </li>
                                 ))}

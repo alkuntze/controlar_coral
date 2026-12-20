@@ -18,6 +18,12 @@ final class Permissoes
             'importar' => 'Importar planilha',
             'exportar' => 'Exportar (CSV e PDF)',
             'dados_pessoais' => 'Dados pessoais (LGPD: baixar e excluir)',
+            'teste_voz' => 'Registrar teste de voz',
+        ]],
+        'inscricoes' => ['rotulo' => 'Inscrições de interessados', 'acoes' => [
+            'ver' => 'Ver, exportar e divulgar',
+            'gerenciar' => 'Analisar, aprovar e excluir',
+            'configurar' => 'Período e página de inscrição',
         ]],
         'naipes' => ['rotulo' => 'Naipes', 'acoes' => [
             'ver' => 'Ver',

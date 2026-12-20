@@ -11,6 +11,7 @@ use App\Models\CoralistaSituacao;
 use App\Models\Naipe;
 use App\Models\Obra;
 use App\Models\ObraSolista;
+use App\Models\TesteVoz;
 use App\Models\User;
 use App\Services\Frequencia;
 use App\Support\Acesso\AcessosDoUsuario;
@@ -45,7 +46,7 @@ class CoralistaController extends Controller
         ];
 
         $coralistas = Coralista::query()
-            ->with(['naipe:id,nome,sigla', 'subnaipe:id,nome', 'naipeLiderado:id,lider_coralista_id'])
+            ->with(['naipe:id,nome,sigla,provisorio', 'subnaipe:id,nome', 'naipeLiderado:id,lider_coralista_id'])
             ->filtrados($user, $filtros)
             ->orderBy('nome')
             ->paginate(Paginacao::porPagina($request))
@@ -64,6 +65,7 @@ class CoralistaController extends Controller
                 'situacao_label' => $c->situacao->label(),
                 'lider' => $c->naipeLiderado !== null,
                 'solista' => $c->solista,
+                'teste_pendente' => $c->naipe->provisorio,
             ]);
 
         return Inertia::render('coralistas/index', [
@@ -147,7 +149,7 @@ class CoralistaController extends Controller
 
         $user = $request->user();
 
-        $coralista->load(['solos.obra:id,titulo', 'naipe', 'subnaipe', 'naipeLiderado', 'vinculo.user', 'vinculo.perfil', 'historicoNaipes.naipe', 'historicoNaipes.subnaipe', 'historicoNaipes.user', 'historicoSituacoes.user']);
+        $coralista->load(['solos.obra:id,titulo', 'naipe', 'subnaipe', 'naipeLiderado', 'vinculo.user', 'vinculo.perfil', 'historicoNaipes.naipe', 'historicoNaipes.subnaipe', 'historicoNaipes.user', 'historicoSituacoes.user', 'testesVoz.naipe', 'testesVoz.subnaipe', 'testesVoz.user']);
 
         return Inertia::render('coralistas/show', [
             'coralista' => [
@@ -162,6 +164,15 @@ class CoralistaController extends Controller
                 'lidera' => $coralista->naipeLiderado?->nome,
                 'whatsapp' => $coralista->aceitaWhatsapp() && $user->can('contatar', $coralista) ? $coralista->telefone : null,
             ],
+            'testesVoz' => $coralista->testesVoz->map(fn (TesteVoz $t) => [
+                'id' => $t->id,
+                'data' => $t->data?->format('d/m/Y'),
+                'naipe' => $t->subnaipe ? "{$t->naipe->nome} ({$t->subnaipe->nome})" : $t->naipe->nome,
+                'observacoes' => $user->can('testarVoz', Coralista::class) ? $t->observacoes : null,
+                'por' => $t->user?->name,
+            ]),
+            'testePendente' => $coralista->naipe->provisorio && $coralista->situacao === SituacaoCoralista::Ativo,
+            'podeTestarVoz' => ! $coralista->anonimizado() && $user->can('testarVoz', Coralista::class),
             // Acesso ao sistema: só o administrador vê e concede.
             'acesso' => $user->can('create', User::class) ? [
                 'usuario' => $coralista->vinculo ? [

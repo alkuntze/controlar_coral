@@ -128,11 +128,12 @@ ou o administrador geral (ao criar um coral).
 ### Corais e isolamento
 
 - **Tabelas raiz** têm `coral_id` (FK, not null no PostgreSQL, índice): `naipes`, `coralistas`, `ensaios`, `ausencias_avisadas`,
-  `obras`, `ocasioes`, `eventos`, `avisos`, `grupos_whatsapp`, `envios` e `atividades` (null = registro da plataforma).
+  `obras`, `ocasioes`, `eventos`, `avisos`, `grupos_whatsapp`, `envios`, `inscricao_periodos`, `inscricao_paginas`, `inscricoes`
+  e `atividades` (null = registro da plataforma).
   Os models delas usam o trait `PertenceAoCoral`: escopo global `coral_id = coral atual` e preenchimento automático ao criar.
   **Falha fechada**: numa requisição web sem coral definido, a consulta lança `CoralNaoDefinido` em vez de trazer tudo.
 - **Tabelas filhas** não têm `coral_id` (`subnaipes`, `presencas`, `coralista_*`, `obra_arquivos`, `obra_ocasiao`, `obra_solistas`,
-  `evento_*`, `aviso_naipe`): são sempre acessadas pela tabela pai. `Subnaipe` e `ObraArquivo` usam `PertenceAoCoralPeloPai`.
+  `evento_*`, `aviso_naipe`, `testes_voz`): são sempre acessadas pela tabela pai. `Subnaipe` e `ObraArquivo` usam `PertenceAoCoralPeloPai`.
 - **Coral atual** (`App\Support\CoralAtual`): definido pelo middleware `coral` a partir da sessão (`coral_id`). Quem está num
   coral só entra direto; quem está em mais de um escolhe na tela **Escolha o coral** e troca no topo do menu.
   Rotas sem coral (`coral:opcional`): escolha e cadastro de corais e Configurações da conta.
@@ -141,14 +142,16 @@ ou o administrador geral (ao criar um coral).
 - **Campos únicos por coral**: `naipes (coral_id, sigla)`, `ocasioes (coral_id, nome)`, `grupos_whatsapp (coral_id, nome)`.
 - **Arquivos novos** vão para `corais/{id}/…` no disco. Os antigos ficam onde estão (o caminho está gravado no banco).
 - **Link público do kit** (`/k/{token}`): sem login; o coral vem da obra do arquivo.
-- **Coral novo** (`Coral::criarComPadroes`): nasce com os naipes S, C, T e B (subnaipes 1 e 2), as ocasiões litúrgicas e os 5 perfis padrão.
+- **Página pública de inscrição**: sem login; o coral vem do `corais.slug` no endereço. Ver [Inscrições e teste de voz](#inscrições-e-teste-de-voz).
+- **Coral novo** (`Coral::criarComPadroes`): nasce com os naipes S, C, T e B (subnaipes 1 e 2), o naipe "A definir", o `slug`,
+  as ocasiões litúrgicas e os 6 perfis padrão.
 - **Migração da instalação que já existia** (`2026_12_09_000003`): tudo vai para o coral 1 (nome de `APP_NAME`), com os perfis
   padrão; cada usuário ganha o vínculo no perfil equivalente ao antigo (`users.perfil`, `coralista_id`, `ativo`) e o master entra
   como Administrador. Confere as contagens e desfaz tudo se não baterem. Conferência depois: `php artisan coral:conferir-migracao`.
 
 ### Coralistas e naipes
 
-**`naipes`**: seed com Soprano, Contralto, Tenor e Baixo.
+**`naipes`**: seed com Soprano, Contralto, Tenor, Baixo e "A definir".
 
 | Coluna | Tipo | Observação |
 |---|---|---|
@@ -156,6 +159,7 @@ ou o administrador geral (ao criar um coral).
 | `sigla` | string(3), único | S |
 | `ordem` | smallint | Ordem de exibição |
 | `lider_coralista_id` | FK null, único → `coralistas` | Líder do naipe (um por naipe), sempre um coralista do próprio naipe e não desligado |
+| `provisorio` | boolean | O naipe "A definir" (sigla AD): novos coralistas até o teste de voz. Sem líder, sem subnaipe e fora dos kits |
 
 **Liderança de naipe** (decidido em 2026-12-03): liderar é um fato do coral, ligado ao coralista, e não depende de login.
 - O regente define o líder na tela Naipes. Mudar de naipe ou ser desligado tira a liderança.
@@ -215,6 +219,31 @@ ou o administrador geral (ao criar um coral).
 | `inicio` | date |
 | `motivo` | string null |
 | `user_id` | FK null → `users` |
+
+### Inscrições e teste de voz
+
+Formulário público dos interessados em entrar no coral (`2026_12_18_000001`). Uma inscrição por ano e por pessoa,
+identificada pelo WhatsApp **ou** pelo e-mail. Contato repetido recebe a mesma confirmação, sem gravar nada: a página não
+revela quem já se inscreveu. Situações (`SituacaoInscricao`): `nova`, `em_contato`, `aprovada`, `recusada`.
+
+| Tabela | Colunas |
+|---|---|
+| `corais.slug` | Único. Final do endereço público; vale de um ano para o outro |
+| `inscricao_periodos` | `ano` (único por coral), `abre_em`, `encerra_em`, `mensagem` |
+| `inscricao_paginas` | Uma por coral: `logo_path`, `fundo_path`, `foco`, `cor`, `chamada`, `apoio`, `informacoes` |
+| `inscricoes` | `periodo_id`, `nome`, `email`, `telefone`, `data_nascimento`, `experiencia`, responsável (menor de idade), `situacao`, `anotacoes`, consentimento, `coralista_id`, `analisado_por/em`, `no_grupo_por/em`. Únicos: `(periodo_id, telefone)` e `(periodo_id, email)` |
+| `testes_voz` | `coralista_id`, `data` (null = feito antes do sistema), `naipe_id`, `subnaipe_id`, `observacoes`, `user_id` |
+
+- **Aprovar** cria o coralista no naipe "A definir", com o consentimento da inscrição. Só então ele aparece em **Novos coralistas**,
+  de onde a direção baixa os contatos (`.vcf`) ou manda o convite do grupo. "No grupo" é marcado à mão.
+- **Teste de voz**: uma vez por pessoa, sem repetição anual. No novo, escolhe o naipe (`Coralista::trocarNaipe`);
+  no veterano, confirma. Pendente = coralista ativo sem linha em `testes_voz`.
+- **Domínio** (`INSCRICAO_DOMINIO`): nele, só as rotas `inscricao.*` e `/up` respondem (`DominioDeInscricao`). Vazio, a página fica em `/inscricao/{slug}`.
+- **Proteções**: campo-isca e tempo mínimo (`AntiRobo`), limite por IP, imagens regravadas no servidor (`ImagemPublica`) e
+  cabeçalhos (`ProtegerInscricao`). Os dados pessoais da inscrição nunca vão para o log (`Inscricao::camposSigilosos`).
+- **QR Code**: o servidor calcula a matriz e o navegador desenha (`resources/js/lib/qrcode.ts`). Mudou o desenho? Confira com um decodificador.
+- **LGPD**: excluir a inscrição apaga de vez; depois do período dá para apagar as não aprovadas; anonimizar o coralista apaga
+  também a inscrição e as observações dos testes.
 
 ### Agenda: ensaios e presença
 
@@ -477,7 +506,7 @@ Decisões (2026-12-03):
 
 Como registrar:
 - Models com o trait `Auditavel` (`app/Models/Concerns`) registram sozinhos inclusão, alteração e exclusão.
-  Hoje: `User`, `Coral`, `PerfilAcesso`, `Vinculo`, `Coralista`, `Naipe`, `Subnaipe`, `Ensaio`, `AusenciaAvisada`, `Obra`, `ObraArquivo`, `Evento`, `EventoEscala`, `Aviso`, `GrupoWhatsapp`.
+  Hoje: `User`, `Coral`, `PerfilAcesso`, `Vinculo`, `Coralista`, `Naipe`, `Subnaipe`, `Ensaio`, `AusenciaAvisada`, `Obra`, `ObraArquivo`, `Evento`, `EventoEscala`, `Aviso`, `GrupoWhatsapp`, `Inscricao`, `InscricaoPeriodo`, `InscricaoPagina`.
   Todo model com trait precisa de alias no morph map e pode sobrescrever `descricaoAuditoria()`.
 - Operações em massa (query builder, `sync`, apagar e recriar listas) não disparam eventos: o controller usa
   `Auditoria::semRegistro()` e registra um resumo com `Auditoria::complementar()` (junta na alteração do mesmo registro na mesma requisição)
@@ -508,12 +537,13 @@ O perfil Administrador e o administrador geral passam em tudo (`Gate::before`), 
 **"Só o próprio naipe"** (`so_proprio_naipe`): a pessoa vê e age só no naipe que o coralista ligado a ela lidera
 (`User::naipeRestrito()`, `alcancaNaipe()`). Sem liderar um naipe, não vê nada.
 
-Perfis com que todo coral nasce (`App\Support\Acesso\PerfisPadrao`), iguais aos perfis fixos de antes:
+Perfis com que todo coral nasce (`App\Support\Acesso\PerfisPadrao`), os fixos de antes mais o Diretor:
 
 | Perfil | O que pode |
 |---|---|
 | Administrador | Tudo, inclusive usuários, perfis e log. Fixo |
 | Regente | Tudo menos usuários, perfis e log |
+| Diretor | Igual ao regente |
 | Secretária | Como a regente, sem mexer na estrutura dos naipes. Faz a chamada de todos os naipes |
 | Chefe de naipe | Só o próprio naipe: ver coralistas, exportar, chamada, ausências, frequência, confirmações, ver repertório e eventos, avisos do naipe |
 | Pastor | Só consulta: ensaios, frequência, repertório, eventos e avisos. Sem dados pessoais dos coralistas |
@@ -534,6 +564,7 @@ sozinhos: o administrador de cada coral marca (ou uma migration acrescenta, se f
 | Solistas | `obra_solistas`, `coralistas.solista` |
 | Vários corais e perfis | `corais`, `perfis`, `coral_usuarios`, `coral_id` nas tabelas raiz |
 | Frequência nos eventos | `evento_presencas` |
+| Inscrições e teste de voz | `inscricao_periodos`, `inscricao_paginas`, `inscricoes`, `testes_voz`, `corais.slug`, `naipes.provisorio` |
 
 A exportação CSV/PDF e a LGPD não criam tabelas novas: as colunas de consentimento já entram na Entrega 1.
 

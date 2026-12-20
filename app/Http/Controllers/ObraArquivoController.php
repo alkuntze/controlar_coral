@@ -29,7 +29,7 @@ class ObraArquivoController extends Controller
 
         $dados = $request->validate([
             'tipo' => ['required', Rule::enum(TipoArquivo::class)],
-            'naipe_id' => ['nullable', CoralAtual::existe('naipes')],
+            'naipe_id' => ['nullable', CoralAtual::existe('naipes')->where('provisorio', '0')],
             'subnaipe_id' => ['nullable', Rule::exists('subnaipes', 'id')->where('naipe_id', $request->input('naipe_id'))],
             'titulo' => ['nullable', 'string', 'max:120'],
             'arquivo' => ['required', 'file', 'max:'.self::LIMITE_KB, 'mimes:'.implode(',', $tipo->extensoes())],

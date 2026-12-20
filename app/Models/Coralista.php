@@ -87,7 +87,23 @@ class Coralista extends Model
         return ! $this->anonimizado() && $this->situacao !== SituacaoCoralista::Desligado;
     }
 
-    /** Usuário do sistema ligado a este coralista (ex.: chefe de naipe que também canta). */
+    /** Testes de voz, do mais novo para o mais antigo (em geral, um só). */
+    public function testesVoz(): HasMany
+    {
+        return $this->hasMany(TesteVoz::class)->orderByDesc('id');
+    }
+
+    public function ultimoTesteVoz(): HasOne
+    {
+        return $this->hasOne(TesteVoz::class)->latestOfMany();
+    }
+
+    /** Inscrição que deu origem ao cadastro, se entrou pela página pública. */
+    public function inscricao(): HasOne
+    {
+        return $this->hasOne(Inscricao::class)->latestOfMany();
+    }
+
     /** Obras em que sola. */
     public function solos(): HasMany
     {
@@ -228,6 +244,9 @@ class Coralista extends Model
             $this->mudarSituacao(SituacaoCoralista::Desligado, now(), 'Exclusão de dados (LGPD)', $por);
 
             $this->solos()->delete();
+            $this->testesVoz()->update(['observacoes' => null]);
+            // A inscrição repete os dados pessoais: sai junto, sem copiá-los para o log.
+            Inscricao::where('coralista_id', $this->id)->get()->each(fn (Inscricao $i) => $i->apagar());
 
             $this->forceFill([
                 'nome' => "Coralista removido #{$this->id}",

@@ -28,6 +28,7 @@ No painel de DNS do domínio (HostGator ou onde o domínio estiver), crie um reg
 | Nome | Tipo | Valor |
 |---|---|---|
 | `coral` | A | IP da VPS (o mesmo da landing page allkbyte.com.br) |
+| `coral-inscricao` | A | O mesmo IP (página pública de inscrição, passo 8) |
 
 Aguarde a propagação. O EasyPanel só emite o certificado HTTPS depois que o domínio aponta para a VPS.
 
@@ -160,6 +161,34 @@ Configure também SPF e DKIM do domínio, conforme o provedor indicar, para os e
 
 Enquanto o SMTP não estiver pronto, use `MAIL_MAILER=log`: o sistema funciona e os e-mails só vão para o log.
 
+## 8. Página pública de inscrição
+
+O formulário dos interessados usa um segundo domínio, no **mesmo serviço** `coral`. Nesse domínio só existem as páginas
+de inscrição: login, painel e qualquer outro endereço respondem 404.
+
+1. **DNS:** registro A `coral-inscricao` com o IP da VPS.
+2. **EasyPanel**, serviço `coral`, aba **Domains**: acrescente `coral-inscricao.allkbyte.com.br`, com HTTPS e a **porta 8080**.
+3. **Environment:** `INSCRICAO_DOMINIO=coral-inscricao.allkbyte.com.br` (sem `https://`). Mantenha `SESSION_DOMAIN=null`.
+4. **Deploy.**
+
+**No sistema, nesta ordem:**
+
+1. **Corais → Editar:** ajuste o "Endereço da inscrição" (ex.: `adventus`). Trocar depois invalida links e QR Codes já divulgados.
+2. **Usuários:** dê o perfil **Diretor** a quem é da direção. A atualização cria esse perfil nos corais que não têm um.
+3. **WhatsApp:** confira se o grupo do coral está cadastrado com o link de convite.
+4. **Inscrições → Página de inscrição:** logo, foto, cor e textos. A foto fica pública: use só com a autorização de quem aparece nela.
+5. **Inscrições → Novo período:** ano, abertura e encerramento.
+6. Faça uma inscrição de teste pelo celular e depois a exclua.
+7. **Inscrições → Divulgação e QR Code:** baixe as imagens e leia o QR Code com a câmera antes de imprimir.
+
+**Conferências:**
+
+- `https://coral-inscricao.allkbyte.com.br/login` deve dar 404.
+- No **Log do sistema**, o IP da inscrição de teste deve ser o do visitante, e não o do proxy. O limite de envios (10 por minuto
+  e 60 por hora) é por IP: se todos aparecerem com o mesmo, um visitante bloqueia os outros.
+- O texto do termo de uso dos dados fica em `resources/js/components/inscricao/termo.tsx`. O coral precisa revisar antes de divulgar.
+  Se mudar o texto, mude também `Inscricao::VERSAO_TERMO`.
+
 ## Problemas comuns
 
 | Sintoma | Causa provável |
@@ -171,4 +200,5 @@ Enquanto o SMTP não estiver pronto, use `MAIL_MAILER=log`: o sistema funciona e
 | "invalid mount target, must be an absolute path" | Espaço antes ou depois do caminho do volume. Digite `/var/www/html/storage/app` sem copiar |
 | Partituras e fotos somem depois de um deploy | Falta o volume em `/var/www/html/storage/app` (passo 3.5) |
 | Upload de arquivo grande falha | O limite é 20 MB por arquivo, de propósito. Áudios maiores: exporte em MP3 |
+| A página de inscrição dá 404 | `INSCRICAO_DOMINIO` diferente do domínio cadastrado, endereço do coral errado ou coral desativado |
 | Link de partitura mandado no WhatsApp não abre | O link usa o endereço por onde o sistema foi acessado. Gere as mensagens acessando pelo domínio público |

@@ -98,3 +98,12 @@ export function formatarTamanho(bytes: number): string {
 
     return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
 }
+
+/** Data ISO (2027-02-28) → "28 de fevereiro". */
+export function formatarDiaEMes(data: string): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'UTC',
+    }).format(new Date(`${data.slice(0, 10)}T00:00:00Z`));
+}

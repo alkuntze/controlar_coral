@@ -181,6 +181,6 @@ class UsuarioControllerTest extends TestCase
     public function test_formulario_oferece_os_perfis_do_coral(): void
     {
         $this->actingAs(User::factory()->admin()->create())->get(route('usuarios.create'))
-            ->assertInertia(fn (Assert $page) => $page->has('perfis', 5));
+            ->assertInertia(fn (Assert $page) => $page->has('perfis', 6));
     }
 }

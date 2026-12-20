@@ -22,7 +22,8 @@ class NaipeController extends Controller
     {
         Gate::authorize('viewAny', Naipe::class);
 
-        $naipes = Naipe::with(['subnaipes', 'lider:id,nome', 'coralistas' => fn ($q) => $q
+        // "A definir" não tem líder nem subnaipes: a lista de quem está nele fica em Testes de voz.
+        $naipes = Naipe::definitivos()->with(['subnaipes', 'lider:id,nome', 'coralistas' => fn ($q) => $q
             ->naoAnonimizados()
             ->where('situacao', '!=', SituacaoCoralista::Desligado)
             ->orderBy('nome')
@@ -54,6 +55,7 @@ class NaipeController extends Controller
     public function definirLider(Request $request, Naipe $naipe): RedirectResponse
     {
         Gate::authorize('update', Naipe::class);
+        abort_if($naipe->provisorio, 404);
 
         $dados = $request->validate([
             'coralista_id' => ['nullable', 'integer', CoralAtual::existe('coralistas')
@@ -73,6 +75,7 @@ class NaipeController extends Controller
     public function storeSubnaipe(Naipe $naipe): RedirectResponse
     {
         Gate::authorize('update', Naipe::class);
+        abort_if($naipe->provisorio, 404);
 
         $dados = request()->validate([
             'nome' => ['required', 'string', 'max:20', Rule::unique('subnaipes')->where('naipe_id', $naipe->id)],

@@ -4,10 +4,12 @@ import {
     ChartBar,
     Cake,
     Church,
+    ClipboardList,
     LayoutGrid,
     Library,
     Megaphone,
     MessageCircle,
+    Mic,
     Music,
     ScrollText,
     ShieldCheck,
@@ -33,9 +35,11 @@ import { index as coraisIndex } from '@/routes/corais';
 import { aniversariantes, index as coralistasIndex } from '@/routes/coralistas';
 import { index as ensaiosIndex } from '@/routes/ensaios';
 import { index as eventosIndex } from '@/routes/eventos';
+import { index as inscricoesIndex } from '@/routes/inscricoes';
 import { index as naipesIndex } from '@/routes/naipes';
 import { index as obrasIndex } from '@/routes/obras';
 import { index as perfisIndex } from '@/routes/perfis';
+import { index as testesVozIndex } from '@/routes/testes-voz';
 import { index as usuariosIndex } from '@/routes/usuarios';
 import { index as whatsappIndex } from '@/routes/whatsapp';
 import type { NavItem } from '@/types';
@@ -72,6 +76,16 @@ export function AppSidebar() {
             { title: 'Coralistas', href: coralistasIndex(), icon: Users },
             { title: 'Aniversariantes', href: aniversariantes(), icon: Cake },
         ),
+        ...item(p.veInscricoes, {
+            title: 'Inscrições',
+            href: inscricoesIndex(),
+            icon: ClipboardList,
+        }),
+        ...item(p.testaVoz, {
+            title: 'Testes de voz',
+            href: testesVozIndex(),
+            icon: Mic,
+        }),
         ...item(p.veNaipes, {
             title: 'Naipes',
             href: naipesIndex(),

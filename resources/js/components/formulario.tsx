@@ -125,6 +125,13 @@ export default function Formulario({
         }
     };
 
+    // Checkbox do Radix: o campo escondido só recebe "click", sem "input".
+    const aoMarcar = (e: FormEvent<HTMLFormElement>) => {
+        if (e.target instanceof HTMLInputElement) {
+            aoCorrigir(e);
+        }
+    };
+
     const aoReceberErros: Props['onError'] = (erros) => {
         onError?.(erros);
 
@@ -146,6 +153,7 @@ export default function Formulario({
             {...props}
             onInvalidCapture={aoInvalidar}
             onInputCapture={aoCorrigir}
+            onClickCapture={aoMarcar}
             onError={aoReceberErros}
         >
             {(slot) => (

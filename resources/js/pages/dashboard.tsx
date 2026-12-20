@@ -1,5 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
-import { AlarmClock, CalendarDays, Church, UserX, Users } from 'lucide-react';
+import {
+    AlarmClock,
+    CalendarDays,
+    Church,
+    ClipboardList,
+    UserX,
+    Users,
+} from 'lucide-react';
 import Percentual from '@/components/percentual';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
@@ -9,12 +16,15 @@ import { dashboard } from '@/routes';
 import { show as coralistaShow } from '@/routes/coralistas';
 import { index as ensaiosIndex, show as ensaioShow } from '@/routes/ensaios';
 import { index as eventosIndex, show as eventoShow } from '@/routes/eventos';
+import { index as inscricoesIndex } from '@/routes/inscricoes';
 import type { BreadcrumbItem } from '@/types';
 
 type Props =
     | { vazio: true; mensagem: string }
     | {
           vazio: false;
+          /** Null quando não há nenhuma nova ou o perfil não vê inscrições. */
+          inscricoesNovas: number | null;
           ensaiosRecentes: number;
           destaqueAtrasos: number;
           proximosEnsaios: {
@@ -104,6 +114,7 @@ export default function Dashboard(props: Props) {
     }
 
     const {
+        inscricoesNovas,
         ensaiosRecentes,
         destaqueAtrasos,
         proximosEnsaios,
@@ -141,6 +152,22 @@ export default function Dashboard(props: Props) {
             <Head title="Painel" />
 
             <div className="grid gap-4 p-4 md:grid-cols-2">
+                {inscricoesNovas !== null && (
+                    <Link
+                        href={inscricoesIndex({ query: { situacao: 'nova' } })}
+                        className="flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4 hover:bg-primary/10 md:col-span-2"
+                    >
+                        <ClipboardList className="size-5 shrink-0" />
+                        <span>
+                            <span className="font-medium">
+                                {inscricoesNovas === 1
+                                    ? '1 inscrição nova'
+                                    : `${inscricoesNovas} inscrições novas`}
+                            </span>{' '}
+                            para analisar
+                        </span>
+                    </Link>
+                )}
                 <Bloco titulo="Próximos ensaios" icone={CalendarDays}>
                     {proximosEnsaios.length === 0 ? (
                         <Vazio>

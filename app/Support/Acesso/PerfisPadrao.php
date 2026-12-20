@@ -4,7 +4,7 @@ namespace App\Support\Acesso;
 
 /**
  * Perfis com que todo coral nasce. Reproduzem as regras dos perfis fixos anteriores
- * (admin, regente, secretaria, chefe_naipe), mais o Pastor, só de consulta.
+ * (admin, regente, secretaria, chefe_naipe), mais o Diretor (como a regência) e o Pastor, só de consulta.
  */
 final class PerfisPadrao
 {
@@ -31,6 +31,14 @@ final class PerfisPadrao
                 'chave' => 'regente',
                 'nome' => 'Regente',
                 'descricao' => 'Dia a dia do coral: coralistas, naipes, agenda, chamada, repertório, eventos e avisos.',
+                'permissoes' => $semAdministracao,
+                'so_proprio_naipe' => false,
+                'administrador' => false,
+            ],
+            [
+                'chave' => 'diretor',
+                'nome' => 'Diretor',
+                'descricao' => 'Direção do coral: o mesmo acesso da regência, inclusive inscrições e teste de voz.',
                 'permissoes' => $semAdministracao,
                 'so_proprio_naipe' => false,
                 'administrador' => false,

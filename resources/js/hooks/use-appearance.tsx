@@ -46,7 +46,10 @@ const applyTheme = (appearance: Appearance): void => {
         return;
     }
 
-    const isDark = isDarkMode(appearance);
+    // A página pública de inscrição é sempre clara (app.blade.php).
+    const isDark =
+        document.documentElement.dataset.tema !== 'claro' &&
+        isDarkMode(appearance);
 
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';

@@ -199,8 +199,9 @@ class MultiCoralTest extends TestCase
         $ana = User::where('email', 'regente@novo.local')->sole();
         $this->assertTrue($ana->vinculos()->sole()->perfil->administrador);
         $this->assertSame($novo->id, $ana->vinculos()->sole()->coral_id);
-        $this->assertSame(4, Naipe::withoutGlobalScopes()->where('coral_id', $novo->id)->count());
-        $this->assertSame(5, $novo->perfis()->count());
+        // Os 4 naipes e o "A definir".
+        $this->assertSame(5, Naipe::withoutGlobalScopes()->where('coral_id', $novo->id)->count());
+        $this->assertSame(6, $novo->perfis()->count());
     }
 
     public function test_so_o_administrador_geral_gerencia_corais(): void

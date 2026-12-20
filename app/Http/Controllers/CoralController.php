@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -153,7 +155,9 @@ class CoralController extends Controller
         Gate::authorize('administrarPlataforma');
 
         return Inertia::render('corais/form', [
-            'coral' => $coral->only(['id', 'nome', 'igreja', 'cidade', 'ativo']),
+            'coral' => $coral->only(['id', 'nome', 'slug', 'igreja', 'cidade', 'ativo']),
+            // Início do endereço público, para mostrar ao lado do campo.
+            'inicioDoLink' => Str::beforeLast($coral->urlInscricao(), $coral->slug),
         ]);
     }
 
@@ -166,7 +170,16 @@ class CoralController extends Controller
             'igreja' => ['nullable', 'string', 'max:255'],
             'cidade' => ['nullable', 'string', 'max:255'],
             'ativo' => ['boolean'],
-        ]);
+            'slug' => ['required', 'string', 'max:60', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique('corais')->ignore($coral->id),
+                function (string $campo, mixed $valor, \Closure $falha) {
+                    if (Coral::slugReservado((string) $valor)) {
+                        $falha('Este endereço é usado pelo sistema. Escolha outro.');
+                    }
+                }],
+        ], [
+            'slug.regex' => 'Use só letras minúsculas sem acento, números e hífen. Ex.: adventus.',
+            'slug.unique' => 'Outro coral já usa este endereço.',
+        ], ['slug' => 'endereço da inscrição']);
 
         $coral->update([...$dados, 'ativo' => $request->boolean('ativo')]);
 

@@ -1,10 +1,10 @@
 import { Camera, ImageUp, LoaderCircle, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { reduzirImagem } from '@/lib/imagem';
 
 /** Lado maior da foto depois de reduzida: suficiente para foto de rosto, ~100 KB. */
 const LADO_MAXIMO = 800;
-const QUALIDADE_JPEG = 0.85;
 
 type Props = {
     /** Nome do campo enviado no formulário. */
@@ -13,32 +13,6 @@ type Props = {
     atualUrl?: string | null;
     alt: string;
 };
-
-/** Lê a imagem escolhida e devolve um JPEG reduzido. */
-async function reduzir(arquivo: File): Promise<File> {
-    const bitmap = await createImageBitmap(arquivo);
-    const escala = Math.min(
-        1,
-        LADO_MAXIMO / Math.max(bitmap.width, bitmap.height),
-    );
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * escala);
-    canvas.height = Math.round(bitmap.height * escala);
-    canvas
-        .getContext('2d')!
-        .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-
-    const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, 'image/jpeg', QUALIDADE_JPEG),
-    );
-
-    if (!blob) {
-        throw new Error('Não foi possível processar a imagem.');
-    }
-
-    return new File([blob], 'foto.jpg', { type: 'image/jpeg' });
-}
 
 /**
  * Campo de foto pensado para o celular: "Tirar foto" abre a câmera direto e "Galeria" abre as fotos.
@@ -62,7 +36,7 @@ export default function FotoInput({ name, atualUrl, alt }: Props) {
         setProcessando(true);
 
         try {
-            const reduzida = await reduzir(arquivo);
+            const reduzida = await reduzirImagem(arquivo, LADO_MAXIMO);
             const transferencia = new DataTransfer();
             transferencia.items.add(reduzida);
             campoEnviado.current.files = transferencia.files;

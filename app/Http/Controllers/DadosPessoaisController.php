@@ -9,7 +9,9 @@ use App\Models\CoralistaNaipe;
 use App\Models\CoralistaSituacao;
 use App\Models\Envio;
 use App\Models\EventoEscala;
+use App\Models\Inscricao;
 use App\Models\Presenca;
+use App\Models\TesteVoz;
 use App\Support\Auditoria\Auditoria;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
@@ -57,6 +59,26 @@ class DadosPessoaisController extends Controller
                 'inicio' => $h->inicio->format('d/m/Y'),
                 'motivo' => $h->motivo,
             ]),
+            'inscricao' => Inscricao::with('periodo')->where('coralista_id', $coralista->id)->get()
+                ->map(fn (Inscricao $i) => [
+                    'ano' => $i->periodo->ano,
+                    'enviada_em' => $i->created_at->format('d/m/Y H:i'),
+                    'nome' => $i->nome,
+                    'whatsapp' => $i->telefone,
+                    'email' => $i->email,
+                    'experiencia' => $i->experiencia,
+                    'responsavel' => $i->responsavel_nome,
+                    'whatsapp_do_responsavel' => $i->responsavel_telefone,
+                    'anotacoes' => $i->anotacoes,
+                    'no_grupo_do_whatsapp_desde' => $i->no_grupo_em?->format('d/m/Y'),
+                ]),
+            'testes_de_voz' => $coralista->testesVoz()->with(['naipe', 'subnaipe'])->get()
+                ->map(fn (TesteVoz $t) => [
+                    'data' => $t->data?->format('d/m/Y'),
+                    'naipe' => $t->naipe->nome,
+                    'subnaipe' => $t->subnaipe?->nome,
+                    'observacoes' => $t->observacoes,
+                ]),
             'presencas_nos_ensaios' => Presenca::with('ensaio')->where('coralista_id', $coralista->id)->get()
                 ->sortBy(fn (Presenca $p) => $p->ensaio->data)
                 ->map(fn (Presenca $p) => ['ensaio' => $p->ensaio->data->format('d/m/Y'), 'registro' => $p->status->label()])

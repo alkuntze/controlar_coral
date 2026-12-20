@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+{{-- A página pública de inscrição é sempre clara; o resto segue a escolha da pessoa. --}}
+@php($publica = str_starts_with($page['component'] ?? '', 'inscricao/'))
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if ($publica) data-tema="claro" @endif @class(['dark' => ! $publica && ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +11,7 @@
             (function() {
                 const appearance = '{{ $appearance ?? "system" }}';
 
-                if (appearance === 'system') {
+                if (appearance === 'system' && document.documentElement.dataset.tema !== 'claro') {
                     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
                     if (prefersDark) {
@@ -30,7 +32,20 @@
             }
         </style>
 
-        <title inertia>{{ config('app.name', 'Gestão de Coral') }}</title>
+        <title inertia>{{ $page['props']['og']['titulo'] ?? config('app.name', 'Gestão de Coral') }}</title>
+        @isset($page['props']['og'])
+            {{-- Prévia do link no WhatsApp e nas redes sociais. --}}
+            <meta name="description" content="{{ $page['props']['og']['descricao'] }}">
+            <meta property="og:type" content="website">
+            <meta property="og:locale" content="pt_BR">
+            <meta property="og:title" content="{{ $page['props']['og']['titulo'] }}">
+            <meta property="og:description" content="{{ $page['props']['og']['descricao'] }}">
+            <meta property="og:url" content="{{ $page['props']['og']['url'] }}">
+            @if ($page['props']['og']['imagem'])
+                <meta property="og:image" content="{{ $page['props']['og']['imagem'] }}">
+                <meta name="twitter:card" content="summary_large_image">
+            @endif
+        @endisset
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">

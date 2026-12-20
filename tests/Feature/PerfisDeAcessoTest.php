@@ -36,10 +36,10 @@ class PerfisDeAcessoTest extends TestCase
             ->assertSessionHasErrors('permissoes.2');
 
         $this->actingAs(User::factory()->admin()->create())
-            ->post(route('perfis.store'), ['nome' => 'Diretor', 'permissoes' => ['eventos.ver', 'coralistas.ver']])
+            ->post(route('perfis.store'), ['nome' => 'Tesoureiro', 'permissoes' => ['eventos.ver', 'coralistas.ver']])
             ->assertRedirect(route('perfis.index'));
 
-        $perfil = $this->perfil('Diretor');
+        $perfil = $this->perfil('Tesoureiro');
         $this->assertSame(['coralistas.ver', 'eventos.ver'], $perfil->permissoes);
         $this->assertFalse($perfil->administrador);
     }
@@ -93,7 +93,7 @@ class PerfisDeAcessoTest extends TestCase
     {
         $this->actingAs(User::factory()->create())->get(route('perfis.index'))->assertForbidden();
         $this->actingAs(User::factory()->admin()->create())->get(route('perfis.index'))
-            ->assertInertia(fn (Assert $page) => $page->has('perfis', 5));
+            ->assertInertia(fn (Assert $page) => $page->has('perfis', 6));
     }
 
     public function test_pastor_so_consulta(): void

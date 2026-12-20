@@ -13,8 +13,8 @@ use Tests\TestCase;
  */
 class MigracaoMultiCoralTest extends TestCase
 {
-    /** As migrations do multi-coral, da última para a primeira. */
-    private const PASSOS = 3;
+    /** Da última migration até a primeira do multi-coral. Migration nova: some mais um. */
+    private const PASSOS = 5;
 
     protected function setUp(): void
     {
@@ -58,9 +58,10 @@ class MigracaoMultiCoralTest extends TestCase
         Artisan::call('migrate');
 
         $coral = DB::table('corais')->sole();
-        foreach (['naipes', 'coralistas', 'ocasioes'] as $tabela) {
+        // Um naipe do cenário mais o "A definir", criado pela migration da inscrição.
+        foreach (['naipes' => 2, 'coralistas' => 1, 'ocasioes' => 1] as $tabela => $total) {
             $this->assertSame(0, DB::table($tabela)->whereNull('coral_id')->count(), $tabela);
-            $this->assertSame(1, DB::table($tabela)->where('coral_id', $coral->id)->count(), $tabela);
+            $this->assertSame($total, DB::table($tabela)->where('coral_id', $coral->id)->count(), $tabela);
         }
 
         $this->assertSame($coral->id, DB::table('atividades')->where('acao', 'criou')->value('coral_id'));
@@ -79,7 +80,30 @@ class MigracaoMultiCoralTest extends TestCase
 
         // A conta passa a valer (a desativação agora é no coral).
         $this->assertTrue((bool) User::find($ids['secretaria'])->ativo);
-        $this->assertSame(5, DB::table('perfis')->count());
+        // Os cinco de antes mais o Diretor, da migration da inscrição.
+        $this->assertSame(6, DB::table('perfis')->count());
+    }
+
+    public function test_inscricao_cria_o_diretor_so_onde_falta(): void
+    {
+        Artisan::call('migrate:fresh');
+        Artisan::call('migrate:rollback', ['--step' => 1]);
+        $coral = fn (string $nome) => DB::table('corais')->insertGetId(['nome' => $nome, 'ativo' => true]);
+        $perfil = fn (int $coral, string $nome, array $permissoes, bool $naipe = false) => DB::table('perfis')->insert([
+            'coral_id' => $coral, 'nome' => $nome, 'permissoes' => json_encode($permissoes), 'so_proprio_naipe' => $naipe, 'administrador' => false,
+        ]);
+        $com = $coral('Com Diretora');
+        $sem = $coral('Sem Diretor');
+        $perfil($com, 'Diretora', ['eventos.ver']);
+        $perfil($sem, 'Chefe', ['coralistas.cadastrar'], true);
+
+        Artisan::call('migrate');
+
+        $permissoes = fn (string $nome) => json_decode(DB::table('perfis')->where('nome', $nome)->value('permissoes'), true);
+        $this->assertSame(['eventos.ver', 'inscricoes.ver', 'inscricoes.gerenciar', 'inscricoes.configurar', 'coralistas.teste_voz'], $permissoes('Diretora'));
+        $this->assertSame(['coralistas.cadastrar'], $permissoes('Chefe'));
+        $this->assertSame([$sem], DB::table('perfis')->where('nome', 'Diretor')->pluck('coral_id')->all());
+        $this->assertSame('sem-diretor', DB::table('corais')->where('id', $sem)->value('slug'));
     }
 
     public function test_rollback_devolve_o_estado_anterior(): void

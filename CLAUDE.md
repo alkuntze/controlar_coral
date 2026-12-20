@@ -43,6 +43,9 @@ Detalhes em docs/modelo-de-dados.md ("Corais e isolamento" e "Perfis de acesso")
 - Rota autenticada nova fica no grupo com o middleware `coral` (há teste que confere).
 - Autorização sempre por `$user->pode('modulo.acao')` nas policies e gates, nunca pelo nome do perfil. No front, `usePermissoes()`.
   Recorte "só o próprio naipe": `restritoAoNaipe()`, `naipeRestrito()`, `alcancaNaipe()`.
+- Página pública de inscrição: rotas `inscricao.*`, sem login, com o coral pelo `slug`. No domínio `INSCRICAO_DOMINIO` só elas respondem.
+  As telas recebem as URLs do servidor, nunca do Wayfinder, e nenhuma mostra dados de inscritos. Detalhes em "Inscrições e teste de voz" do modelo de dados.
+- Naipe "A definir" (`naipes.provisorio`): onde a lista é de naipes de verdade, usar `Naipe::definitivos()`.
 - Permissão nova entra no catálogo `App\Support\Acesso\Permissoes` e nos perfis padrão (`PerfisPadrao`).
 - Nome do coral nas telas, e-mails e impressões: `CoralAtual::coral()->nome`, não `config('app.name')`.
 - Testes: a `TestCase` cria o "Coral de Teste" com os perfis padrão (sem naipes nem ocasiões); `User::factory()` cria o vínculo
@@ -60,7 +63,7 @@ Detalhes em docs/modelo-de-dados.md ("Corais e isolamento" e "Perfis de acesso")
 - Não há mensalidade hoje, mas pode haver no futuro: o modelo de dados deve permitir adicionar cobrança depois
 
 ## Escopo da V1
-1. Login e perfis de acesso configuráveis por coral (padrão: administrador, regente, secretária, chefe de naipe, pastor)
+1. Login e perfis de acesso configuráveis por coral (padrão: administrador, regente, diretor, secretária, chefe de naipe, pastor)
 2. Coralistas: cadastro, naipe/subnaipe com histórico de troca, situação (ativo/afastado/desligado), importação CSV, aniversariantes
 3. Ensaios: agenda cadastrada manualmente (sem recorrência automática), chamada por naipe (presente, falta, falta justificada, atraso), ausência avisada lançada pela diretoria, % de presença por coralista e naipe
 4. Repertório: obras (título, compositor, arranjador, formação, idioma), partitura PDF, kits de ensaio em áudio por naipe, status (em estudo/pronta/arquivada), ocasião ou tempo litúrgico, busca
@@ -68,6 +71,7 @@ Detalhes em docs/modelo-de-dados.md ("Corais e isolamento" e "Perfis de acesso")
 6. Avisos: cadastro de avisos (todos ou por naipe) com histórico, e-mail
 7. **WhatsApp por "mensagem pronta"**: o sistema monta o texto (aviso, escala, link do kit) e abre o WhatsApp (link wa.me / compartilhamento) para a diretoria enviar ao grupo. Sem API oficial na V1
 8. Painel do regente, exportação CSV/PDF, LGPD (consentimento, exclusão de dados)
+9. Inscrição de interessados por página pública (análise e aprovação, QR Code, novos no grupo do WhatsApp) e teste de voz, feito uma vez por pessoa
 
 ## Fora da V1 (não implementar ainda)
 Financeiro, acesso dos coralistas, API oficial do WhatsApp, push, Pix, logística de viagem, ingressos.

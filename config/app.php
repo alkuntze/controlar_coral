@@ -20,6 +20,9 @@ return [
     | "versionador" (.claude/agents/versionador.md). Aparece no rodapé.
     */
 
+    // Domínio só das inscrições públicas (ex.: coral-inscricao.allkbyte.com.br). Vazio: ficam em /inscricao.
+    'inscricao_dominio' => env('INSCRICAO_DOMINIO'),
+
     'version' => trim((string) @file_get_contents(base_path('VERSION'))) ?: '0.0.0',
 
     /*

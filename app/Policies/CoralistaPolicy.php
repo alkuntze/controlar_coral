@@ -40,6 +40,12 @@ class CoralistaPolicy
         return $this->view($user, $coralista) && ! $coralista->anonimizado();
     }
 
+    /** Teste de voz: define o naipe, então não vale para perfil restrito a um naipe. */
+    public function testarVoz(User $user): bool
+    {
+        return $user->pode('coralistas.teste_voz') && ! $user->restritoAoNaipe();
+    }
+
     /** LGPD: entregar ao coralista os dados que o coral guarda sobre ele. */
     public function exportarDados(User $user, Coralista $coralista): bool
     {

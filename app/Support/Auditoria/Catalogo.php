@@ -5,6 +5,7 @@ namespace App\Support\Auditoria;
 use App\Enums\Confirmacao;
 use App\Enums\Perfil;
 use App\Enums\SituacaoCoralista;
+use App\Enums\SituacaoInscricao;
 use App\Enums\StatusObra;
 use App\Enums\TipoArquivo;
 use App\Enums\TipoEvento;
@@ -37,6 +38,9 @@ class Catalogo
         'coral' => ['Coral', 'corais.edit'],
         'perfil' => ['Perfil de acesso', 'perfis.edit'],
         'coral_usuario' => ['Usuário do coral', null],
+        'inscricao' => ['Inscrição', 'inscricoes.show'],
+        'inscricao_periodo' => ['Período de inscrição', 'inscricoes.periodos.edit'],
+        'inscricao_pagina' => ['Página de inscrição', null],
     ];
 
     public const CAMPOS = [
@@ -105,11 +109,30 @@ class Catalogo
         'email_enviado_em' => 'E-mail enviado em',
         'descricao' => 'Para quem é',
         'link_convite' => 'Link do grupo',
+        'slug' => 'Endereço da inscrição',
+        'provisorio' => 'Provisório',
+        'ano' => 'Ano',
+        'abre_em' => 'Abre em',
+        'encerra_em' => 'Encerra em',
+        'mensagem' => 'Mensagem',
+        'anotacoes' => 'Anotações',
+        'analisado_por' => 'Analisada por',
+        'analisado_em' => 'Analisada em',
+        'no_grupo_em' => 'No grupo do WhatsApp desde',
+        'no_grupo_por' => 'Marcado no grupo por',
+        'logo_path' => 'Logo',
+        'fundo_path' => 'Foto de fundo',
+        'foco' => 'Foco da foto',
+        'cor' => 'Cor',
+        'chamada' => 'Chamada',
+        'apoio' => 'Texto de apoio',
+        'informacoes' => 'Informações dos ensaios',
     ];
 
     /** "tipo.campo" → enum com label(). */
     public const ENUMS = [
         'coralista.situacao' => SituacaoCoralista::class,
+        'inscricao.situacao' => SituacaoInscricao::class,
         'user.perfil' => Perfil::class,
         'obra.status' => StatusObra::class,
         'obra_arquivo.tipo' => TipoArquivo::class,
@@ -126,6 +149,8 @@ class Catalogo
         'ocasiao_id' => [Ocasiao::class, 'nome'],
         'obra_id' => [Obra::class, 'titulo'],
         'user_id' => [User::class, 'name'],
+        'analisado_por' => [User::class, 'name'],
+        'no_grupo_por' => [User::class, 'name'],
         'evento_id' => [Evento::class, 'titulo'],
         'perfil_id' => [PerfilAcesso::class, 'nome'],
     ];

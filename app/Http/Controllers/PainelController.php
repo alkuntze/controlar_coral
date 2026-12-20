@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Confirmacao;
+use App\Enums\SituacaoInscricao;
 use App\Enums\StatusPresenca;
 use App\Models\AusenciaAvisada;
 use App\Models\Coralista;
 use App\Models\Ensaio;
 use App\Models\Evento;
+use App\Models\Inscricao;
 use App\Models\Naipe;
 use App\Models\Presenca;
 use App\Services\Frequencia;
@@ -56,6 +58,10 @@ class PainelController extends Controller
 
         return Inertia::render('dashboard', [
             'vazio' => false,
+            // Null: o perfil não vê inscrições, ou não há nenhuma nova (o aviso some).
+            'inscricoesNovas' => $user->can('viewAny', Inscricao::class)
+                ? (Inscricao::where('situacao', SituacaoInscricao::Nova)->count() ?: null)
+                : null,
             'ensaiosRecentes' => count($ultimos),
             'destaqueAtrasos' => self::DESTAQUE_ATRASOS,
             'proximosEnsaios' => $proximos->map(fn (Ensaio $e) => [
