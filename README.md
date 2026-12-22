@@ -13,9 +13,11 @@ Sistema web para a regência e a diretoria de um coral de igreja gerenciarem cor
 - [WhatsApp](docs/guia-whatsapp.md): grupos, mensagens prontas e mensagem individual.
 - [Inscrições](docs/guia-inscricoes.md): período, página pública, divulgação e QR Code, análise, aprovação e novos no grupo.
 - [Teste de voz](docs/guia-teste-de-voz.md): definir o naipe de quem entrou e confirmar o dos veteranos.
+- [Entrar, celular e lista de Coralistas vazia](docs/guia-entrar-e-celular.md): tela de login, "Adicionar à tela inicial" e impressões.
 
 **Referência técnica** (para quem mantém o sistema):
 
+- [Identidade visual](docs/identidade-visual.md): o símbolo Regente, a paleta índigo, tipografia e onde a marca aparece.
 - [Modelo de dados](docs/modelo-de-dados.md): tabelas, convenções, perfis de acesso e quais tabelas cada entrega cria.
 - [Implantação](docs/implantacao.md): EasyPanel, variáveis, domínios, backup e problemas comuns.
 - [Tutorial de implantação](docs/tutorial-implantacao.md): a primeira implantação, passo a passo.

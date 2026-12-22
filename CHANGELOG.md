@@ -9,6 +9,22 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.8.0] - 2026-12-22
+
+### Adicionado
+- Identidade visual nova, o "Regente", na paleta índigo: logo no menu, na tela de login, no ícone da aba do navegador e no ícone do aplicativo. As cores dos naipes, do WhatsApp e dos avisos de erro continuam as mesmas.
+- Dá para "Adicionar à tela inicial" no celular, e o sistema ganha um atalho com o ícone e o nome "Gestão de Coral", como um aplicativo.
+- A tela de login, no computador, ficou em duas colunas, com uma ilustração ao lado do formulário.
+- Em Coralistas, a lista vazia ganhou uma ilustração e uma mensagem que diferencia "nenhum coralista cadastrado ainda" de "a busca não encontrou ninguém".
+- O Regente também aparece no cabeçalho das impressões.
+
+### Alterado
+- Mais conforto no celular: botões, campos, listas de escolha, caixas de marcar e calendário ficam com altura maior (44 px) em telas estreitas, o que facilita tocar com o dedo.
+- O ícone de lupa da busca ficou centralizado nas listas, e os filtros "Só solistas" e "Falta adicionar" ficaram maiores.
+- Ajustes de aparência no celular na paginação, na chamada, no mapa do palco, no menu lateral e na escolha de tema (claro, escuro ou automático).
+- As cores do sistema, nos modos claro e escuro, passaram para o índigo.
+- A página pública de inscrição não mudou: continua com a identidade visual de cada coral.
+
 ## [2.7.0] - 2026-12-20
 
 ### Adicionado
@@ -151,7 +167,8 @@ Primeira versão em produção.
 - Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
 - Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
 
-[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.7.0...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.8.0...HEAD
+[2.8.0]: https://github.com/alkuntze/controlar_coral/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/alkuntze/controlar_coral/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/alkuntze/controlar_coral/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/alkuntze/controlar_coral/compare/v2.4.1...v2.5.0

@@ -199,7 +199,7 @@ function Botao({
             <Button
                 variant="outline"
                 size="icon"
-                className="size-8"
+                className="size-8 max-md:size-11"
                 disabled
                 aria-label={rotulo}
             >
@@ -212,7 +212,7 @@ function Botao({
         <Button
             variant="outline"
             size="icon"
-            className="size-8"
+            className="size-8 max-md:size-11"
             asChild
             title={rotulo}
         >

@@ -567,7 +567,7 @@ function Setlist({
 
             {podeEditar && (
                 <div className="relative">
-                    <Plus className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
+                    <Plus className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         value={busca}
                         onChange={(e) => setBusca(e.target.value)}
@@ -847,7 +847,7 @@ function Escala({
                                                                 )
                                                             }
                                                             className={cn(
-                                                                'cursor-pointer rounded border border-transparent px-2 py-1 text-xs font-medium transition-colors',
+                                                                'cursor-pointer rounded border border-transparent px-2 py-1 text-xs font-medium transition-colors max-md:min-h-11 max-md:px-3 max-md:text-sm',
                                                                 atual ===
                                                                     c.value
                                                                     ? estiloConfirmacao[

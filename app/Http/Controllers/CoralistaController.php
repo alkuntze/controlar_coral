@@ -74,6 +74,8 @@ class CoralistaController extends Controller
             'naipes' => Naipe::orderBy('ordem')->get(['id', 'nome']),
             'situacoes' => SituacaoCoralista::opcoes(),
             'podeGerenciar' => $user->can('create', Coralista::class),
+            // Para a tela diferenciar "nenhum cadastrado" de "a busca não achou" (só de apresentação).
+            'semCadastro' => Coralista::query()->filtrados($user, [])->doesntExist(),
         ]);
     }
 

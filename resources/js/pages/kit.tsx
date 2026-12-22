@@ -33,7 +33,7 @@ export default function Kit({ coral, obra, arquivo }: Props) {
             <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/40 p-4">
                 <div className="w-full max-w-md space-y-6 rounded-2xl border bg-background p-6 shadow-sm">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <AppLogoIcon className="size-5 fill-current" />
+                        <AppLogoIcon className="size-6" />
                         {coral}
                     </div>
 

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><mask id="msabia4" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><circle cx="29.5" cy="22" r="2.7" fill="#000"/></mask></defs><g mask="url(#msabia4)" fill="#a5a0f5"><circle cx="27" cy="25" r="16"/>
+<path d="M38 15L62 4.5Q64 8 61 10L40 30Z"/><path d="M41 31.5L62 34Q61 40 56 40L38 38Z"/>
+<path d="M12 28C3 40 6 54 2 64H33C47 56 47 40 40 33Z"/></g>
+<path d="M40 33C50 44 46 56 33 64H20C30 56 34 46 34 36Z" fill="#5b53b8"/></svg>

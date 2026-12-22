@@ -110,13 +110,13 @@ export default function DataInput({
                 value={texto}
                 required={required}
                 onChange={(e) => setTexto(mascarar(e.target.value))}
-                className="pr-10"
+                className="pr-10 max-md:pr-11"
             />
             <button
                 type="button"
                 onClick={abrirCalendario}
                 aria-label="Abrir calendário"
-                className="absolute top-0 right-0 flex h-9 w-10 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
+                className="absolute top-0 right-0 flex h-9 w-10 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground max-md:h-11 max-md:w-11"
             >
                 <CalendarDays className="size-4" />
             </button>

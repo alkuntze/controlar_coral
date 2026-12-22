@@ -409,7 +409,7 @@ export default function PalcoEvento({
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="size-8"
+                    className="size-8 max-md:size-11"
                     aria-label={`Menos ${rotulo.toLowerCase()}`}
                     disabled={valor <= 1}
                     onClick={() => mudar(valor - 1)}
@@ -422,7 +422,7 @@ export default function PalcoEvento({
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="size-8"
+                    className="size-8 max-md:size-11"
                     aria-label={`Mais ${rotulo.toLowerCase()}`}
                     disabled={valor >= maximo}
                     onClick={() => mudar(valor + 1)}
@@ -608,7 +608,7 @@ export default function PalcoEvento({
                                                 )
                                             }
                                             className={cn(
-                                                'cursor-grab rounded-full border px-3 py-1 text-sm disabled:cursor-default',
+                                                'cursor-grab rounded-full border px-3 py-1 text-sm disabled:cursor-default max-md:py-2.5',
                                                 arrastavel,
                                                 arraste?.id === c.id &&
                                                     'opacity-40',

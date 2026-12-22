@@ -279,7 +279,7 @@ export function FiltroNaipe({
             type="button"
             onClick={onClick}
             className={cn(
-                'rounded-full border px-3 py-1 text-sm transition-colors',
+                'rounded-full border px-3 py-1 text-sm transition-colors max-md:min-h-11 max-md:px-4',
                 ativo
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'hover:bg-muted',
@@ -342,7 +342,10 @@ function LinhaChamada({
                         key={o.valor}
                         value={o.valor}
                         aria-label={o.longo}
-                        className={cn('h-10 flex-1 px-3 sm:flex-none', o.cor)}
+                        className={cn(
+                            'h-10 flex-1 px-3 max-md:h-11 sm:flex-none',
+                            o.cor,
+                        )}
                     >
                         <span className="sm:hidden">{o.curto}</span>
                         <span className="hidden sm:inline">{o.longo}</span>

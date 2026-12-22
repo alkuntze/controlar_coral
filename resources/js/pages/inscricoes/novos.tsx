@@ -129,7 +129,7 @@ export default function NovosCoralistas({
                         grupo
                     </p>
                     <div className="flex flex-wrap items-center gap-3">
-                        <label className="flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+                        <label className="flex h-9 items-center gap-2 rounded-md border px-3 text-sm max-md:h-11">
                             <Checkbox
                                 checked={soFaltam}
                                 onCheckedChange={(v) => setSoFaltam(v === true)}

@@ -16,16 +16,12 @@ export function corDoNaipe(sigla: string | undefined): string {
 
 /** "Maria da Silva Souza" → "Maria S." (cabe na célula do palco). */
 export function nomeCurto(nome: string): string {
-    const partes = nome
-        .split(/\s+/)
-        .filter(
-            (p) =>
-                // Só palavras que começam com letra: "(Ludengue)" ou "-" não viram inicial.
-                /^\p{L}/u.test(p) &&
-                !['da', 'de', 'do', 'das', 'dos', 'e'].includes(
-                    p.toLowerCase(),
-                ),
-        );
+    const partes = nome.split(/\s+/).filter(
+        (p) =>
+            // Só palavras que começam com letra: "(Ludengue)" ou "-" não viram inicial.
+            /^\p{L}/u.test(p) &&
+            !['da', 'de', 'do', 'das', 'dos', 'e'].includes(p.toLowerCase()),
+    );
 
     if (partes.length <= 1) {
         return partes[0] ?? nome;
