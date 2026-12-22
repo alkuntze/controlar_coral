@@ -55,6 +55,10 @@ Detalhes em docs/modelo-de-dados.md ("Corais e isolamento" e "Perfis de acesso")
 - Fonte única: arquivo `VERSION` na raiz (semver), lido em `config('app.version')` e mostrado no rodapé (`components/rodape.tsx`).
 - Histórico em `CHANGELOG.md`. Quem decide o número e atualiza os dois é o agente `versionador` (`.claude/agents/versionador.md`):
   usar ao fechar uma entrega ou correção que vai para produção.
+- Logo depois dele, o agente `documentador` (`.claude/agents/documentador.md`) atualiza o README e `docs/` (guias de uso e referência técnica).
+- Tela criada ou alterada: antes do commit, o agente `web-designer` (`.claude/agents/web-designer.md`) revisa visual e usabilidade.
+  Ele também cuida da identidade visual (logo, favicon, `docs/identidade-visual.md`, `design/`) e propõe antes de mudar.
+- Os três agentes não fazem commit: a sessão principal faz quando o usuário autorizar.
 
 ## Contexto do coral
 - 20 a 100 coralistas, 4 naipes (S, C, T, B) com subdivisões (S1/S2 etc.)
