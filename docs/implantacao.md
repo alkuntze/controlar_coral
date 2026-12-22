@@ -70,7 +70,7 @@ php artisan db:seed --force
 O comando cria o administrador geral (master). Se `ADMIN_PASSWORD` ficou vazio, a senha aparece **uma única vez** no console: anote.
 
 Depois, entre com ele e cadastre o coral em **Corais → Novo coral**, com o e-mail do administrador do coral.
-O coral nasce com os 4 naipes, as ocasiões litúrgicas e os perfis de acesso padrão.
+O coral nasce com os 4 naipes (mais o "A definir"), as ocasiões litúrgicas e os 6 perfis de acesso padrão.
 
 Ele pode ser rodado de novo sem risco: não duplica dados nem troca a senha do administrador.
 

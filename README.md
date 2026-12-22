@@ -3,7 +3,22 @@
 Sistema web para a regência e a diretoria de um coral de igreja gerenciarem coralistas, ensaios, repertório e celebrações.
 
 - Escopo, stack e ambiente Docker: [CLAUDE.md](CLAUDE.md)
-- Modelo de dados da V1: [docs/modelo-de-dados.md](docs/modelo-de-dados.md)
+- Histórico de versões: [CHANGELOG.md](CHANGELOG.md)
+
+## Documentação
+
+**Guias de uso** (para a regência e a diretoria):
+
+- [Eventos e mapa do palco](docs/guia-eventos.md): setlist, escala, confirmações, impressão.
+- [WhatsApp](docs/guia-whatsapp.md): grupos, mensagens prontas e mensagem individual.
+- [Inscrições](docs/guia-inscricoes.md): período, página pública, divulgação e QR Code, análise, aprovação e novos no grupo.
+- [Teste de voz](docs/guia-teste-de-voz.md): definir o naipe de quem entrou e confirmar o dos veteranos.
+
+**Referência técnica** (para quem mantém o sistema):
+
+- [Modelo de dados](docs/modelo-de-dados.md): tabelas, convenções, perfis de acesso e quais tabelas cada entrega cria.
+- [Implantação](docs/implantacao.md): EasyPanel, variáveis, domínios, backup e problemas comuns.
+- [Tutorial de implantação](docs/tutorial-implantacao.md): a primeira implantação, passo a passo.
 
 ## Primeiros passos
 

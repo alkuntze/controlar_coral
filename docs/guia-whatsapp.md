@@ -7,7 +7,7 @@ O sistema monta a mensagem e abre o WhatsApp; você só confere e envia. Há doi
 
 **Quem pode usar:**
 
-| | Administrador, regente e secretária | Líder de naipe |
+| | Administrador, regente, diretor e secretária | Líder de naipe |
 |---|---|---|
 | Mensagem no grupo | Sim | Não (pode copiar o texto) |
 | Mensagem para uma pessoa | Sim, para qualquer coralista | Só para quem é do naipe dele |

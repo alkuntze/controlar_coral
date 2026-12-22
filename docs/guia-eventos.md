@@ -8,7 +8,7 @@ Os eventos são as missas, cultos e apresentações em que o coral canta. Cada e
 
 **Quem pode usar:**
 
-| | Administrador, regente e secretária | Líder de naipe |
+| | Administrador, regente, diretor e secretária | Líder de naipe |
 |---|---|---|
 | Cadastrar, editar e excluir eventos | Sim | Não |
 | Montar o setlist e a escala | Sim | Não |

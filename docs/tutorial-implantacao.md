@@ -67,6 +67,9 @@ docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_coral php-community-
    ```
    - [ ] O comando responde o IP da VPS.
 
+5. Crie também o registro da página pública de inscrição, igual ao anterior, mas com o nome `coral-inscricao`
+   (o mesmo IP da VPS). Ele só será usado no passo 7.
+
 > Se o Cloudflare estiver na frente do domínio, deixe o registro como **DNS only** (nuvem cinza) até o EasyPanel emitir o certificado.
 
 ---
@@ -125,6 +128,7 @@ docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_coral php-community-
    - `APP_URL=https://coral.allkbyte.com.br`
    - `APP_ENV=production` e `APP_DEBUG=false`
    - `MAIL_MAILER=log` (e-mail desligado por enquanto; os avisos vão pelo WhatsApp)
+   - `INSCRICAO_DOMINIO=coral-inscricao.allkbyte.com.br` (domínio da página pública de inscrição, sem `https://`; o domínio entra no EasyPanel no passo 7) e `SESSION_DOMAIN=null`
 5. **Valores com símbolos vão entre aspas duplas.** Sem aspas, um `#` vira comentário e o resto da linha some
    (a senha chega vazia e o deploy fica em "Waiting on default database connection"). Exemplo:
    `DB_PASSWORD="#$@abc123%(*)"`. Vale para senhas, nome do banco com hífen e `ADMIN_PASSWORD`.
@@ -176,8 +180,8 @@ docker exec -u 1000:1000 -e HOME=/tmp -w /var/www/controlar_coral php-community-
    ```
 3. O comando cria o administrador geral (master).
    - Se `ADMIN_PASSWORD` ficou vazio, a senha aparece **uma única vez** aqui. Anote antes de fechar o console.
-4. Entre no sistema com ele e cadastre o coral em **Corais → Novo coral**. O coral nasce com os 4 naipes,
-   as ocasiões litúrgicas e os perfis de acesso padrão.
+4. Entre no sistema com ele e cadastre o coral em **Corais → Novo coral**. O coral nasce com os 4 naipes
+   (mais o "A definir", usado nos novos coralistas), as ocasiões litúrgicas e os 6 perfis de acesso padrão.
 
 - [ ] Seed concluído sem erro.
 
@@ -210,6 +214,14 @@ Teste também o volume:
 
 Entre como administrador e cadastre a regente, a secretária e os líderes de naipe em **Usuários**.
 O administrador master fica reservado para manutenção.
+
+### Ligar a página pública de inscrição (quando quiser)
+
+A página onde os interessados se inscrevem usa um segundo domínio, no mesmo serviço `coral`:
+
+1. No EasyPanel, serviço `coral`, aba **Domains** → **Add Domain**: Host `coral-inscricao.allkbyte.com.br`, HTTPS ligado e Port **8080**.
+2. Confira que `INSCRICAO_DOMINIO` está em **Environment** (passo 4.2) e faça **Deploy**.
+3. Siga o restante em [implantacao.md, seção 8](implantacao.md#8-página-pública-de-inscrição) e depois o [guia de inscrições](guia-inscricoes.md).
 
 ### Ativar o deploy automático (opcional)
 
@@ -258,4 +270,5 @@ Configure SPF e DKIM do domínio para os e-mails não caírem no spam ([implanta
 | 502 Bad Gateway | A porta do domínio não é **8080**, ou o container ainda está subindo. Confira a aba **Domains** e os **Logs** |
 | `Defina ADMIN_EMAIL` ao rodar o seed | Falta `ADMIN_EMAIL` em **Environment**. Preencha, salve, faça **Deploy** e rode o seed de novo |
 | Os PDFs sumiram depois de um deploy | Falta o volume em `/var/www/html/storage/app` (passo 4.3). Os arquivos enviados antes dele não voltam: envie de novo |
+| A página de inscrição dá 404 | `INSCRICAO_DOMINIO` diferente do domínio cadastrado em **Domains**, ou o endereço do coral (**Corais → Editar**) está errado. Veja [implantacao.md, seção 8](implantacao.md#8-página-pública-de-inscrição) |
 | A landing page parou | Os serviços são independentes. Confira se o domínio `coral.allkbyte.com.br` não foi posto, sem querer, no serviço da landing page |

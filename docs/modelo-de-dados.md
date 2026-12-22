@@ -530,7 +530,7 @@ Como registrar:
 ## Perfis de acesso
 
 Cada coral tem os seus perfis. O perfil guarda as permissões marcadas, do catálogo fixo `App\Support\Acesso\Permissoes`
-(módulo → ações: coralistas, naipes, ensaios, ausências, frequência, repertório, eventos, avisos, WhatsApp, usuários e perfis, log).
+(módulo → ações: coralistas, inscrições, naipes, ensaios, ausências, frequência, repertório, eventos, avisos, WhatsApp, usuários e perfis, log).
 A autorização é sempre por `User::pode('modulo.acao')`, nas policies (`app/Policies`) e gates, **nunca pelo nome do perfil**.
 O perfil Administrador e o administrador geral passam em tudo (`Gate::before`), menos no gate `administrarPlataforma`.
 
