@@ -47,10 +47,10 @@
             @endif
         @endisset
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-        <link rel="manifest" href="/manifest.json">
+        <link rel="icon" href="/favicon.ico?v={{ config('app.version') }}" sizes="any">
+        <link rel="icon" href="/favicon.svg?v={{ config('app.version') }}" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{ config('app.version') }}">
+        <link rel="manifest" href="/manifest.json?v={{ config('app.version') }}">
         @unless ($publica)<meta name="theme-color" content="#4a3fd0">@endunless
 
         @viteReactRefresh

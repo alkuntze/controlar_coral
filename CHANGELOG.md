@@ -9,6 +9,14 @@ A versão atual fica no arquivo [VERSION](VERSION) e aparece no rodapé do siste
 
 ## [Não lançado]
 
+## [2.8.1] - 2026-12-22
+
+### Corrigido
+- O ícone novo (o "Regente") passa a aparecer na aba do navegador. Depois da versão 2.8.0, muita gente continuava vendo o ícone antigo, porque o navegador guardava a imagem por muito tempo. Agora o endereço do ícone muda a cada versão, então as próximas trocas aparecem sozinhas. O mesmo vale para o ícone do atalho no celular.
+
+### Observação para quem já usa
+- Quem já estava com o sistema aberto pode precisar fechar a aba e abrir de novo (ou recarregar a página com Ctrl+F5) para ver o ícone novo. No celular, se o atalho na tela inicial ainda mostrar o ícone antigo, remova-o e adicione de novo. Não há passo especial no deploy.
+
 ## [2.8.0] - 2026-12-22
 
 ### Adicionado
@@ -167,7 +175,8 @@ Primeira versão em produção.
 - Avisos com e-mail, mensagens prontas para o WhatsApp (grupo e individual).
 - Exportação CSV/PDF, LGPD (consentimento, baixar e excluir dados), log do sistema e paginação nas listas.
 
-[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.8.0...HEAD
+[Não lançado]: https://github.com/alkuntze/controlar_coral/compare/v2.8.1...HEAD
+[2.8.1]: https://github.com/alkuntze/controlar_coral/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/alkuntze/controlar_coral/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/alkuntze/controlar_coral/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/alkuntze/controlar_coral/compare/v2.5.0...v2.6.0
