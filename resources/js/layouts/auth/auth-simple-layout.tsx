@@ -39,7 +39,7 @@ export default function AuthSimpleLayout({
                                     className="flex flex-col items-center gap-2 font-medium lg:hidden"
                                 >
                                     <AppLogoIcon className="size-16" />
-                                    <span className="sr-only">
+                                    <span className="text-xl font-semibold tracking-tight">
                                         Gestão de Coral
                                     </span>
                                 </Link>
